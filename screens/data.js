@@ -459,7 +459,7 @@ window.MBS_CONTENT = {
       ],
       processLabel: 'How you join', processTitle: 'From application to full member',
       process: [
-        { title: 'Meet us first, if you like', text: "Want to see what we're like before you apply? Get in touch and come along to an event as a guest. Already sure? Then apply online straight away. The form takes a few minutes: your details, your degree, and a few lines on what you're hoping to get out of Munich Business Society." },
+        { title: 'Meet us first, if you like', text: "Want to see what we're like before you apply? Get in touch and come along to an event as a guest. Already sure? Then apply online straight away. The form only takes a few minutes if you have your CV and certificate of enrollment ready. We'll also ask for your details, your degree, the subject areas you're interested in and what you're hoping to get out of Munich Business Society." },
         { title: 'Interview', text: "Relaxed, to get to know each other. We want to hear about you, your degree and why Munich Business Society, and you can ask us anything about the society. You don't need to prepare a case." },
         { title: 'Admission decision', text: "After the interviews we decide together and let everyone know, whether it's a yes or a no." },
         { title: 'Full member right away', text: "Once you're in, you're a full member from day one: every format is open to you, you get to know the other members, and you can take on a role if you want one. No fee, and a vote at the next general meeting." }
@@ -536,13 +536,12 @@ window.MBS_CONTENT = {
       items: [
         { q: 'Which university is Munich Business Society part of?', a: "None, deliberately. Munich Business Society is a cross-university society. Students from every university in Munich apply on identical terms. We're not a faculty initiative and no single school owns us." },
         { q: "I don't study a business-related subject. Can I still join?", a: "Yes. We want students from engineering, law, computer science and every other subject who are heading into business. What matters is that you're serious about it." },
-        { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication is in English so nobody is left out.' },
+        { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication about an event is in the language of that event.' },
         { q: 'How much time does it take?', a: 'As much as you give it. The minimum is showing up to a few events a semester. Members who take a role typically spend two to four hours a week on it.' },
         { q: 'What does it cost?', a: "Nothing. Membership is 100% free. We review every application and let you know our decision. We're funded by sponsors and partners, not by charging students." },
         { q: "I'm here for one exchange semester. Is it worth joining?", a: 'Yes, absolutely. It costs nothing, and the network stays with you when you leave the city.' },
         { q: 'Do I need to be in my first year?', a: 'No. Whether you’re in your first bachelor semester or finishing your master’s thesis, you’re welcome. That mix is what makes it work.' },
         { q: 'Can I come to something before I join?', a: "Yes. Get in touch with us before the event and we'll let you know how to come along." },
-        { q: "What's the difference between a member and an alum?", a: 'Alumni keep access to the network and the mailing list, just without the expectation of attending regularly or taking on a role.' },
         { q: 'How do companies get involved?', a: 'Through the For Companies page. We work with employers on events, case challenges and projects, and share their openings with members.' }
       ],
       stillText: 'Still weighing it up? Get in touch and come to an event before you decide.',
@@ -593,8 +592,8 @@ window.MBS_CONTENT = {
       faqItems: [
         { q: 'Can I come to something before I join?', a: "Yes. Get in touch with us before the event and we'll let you know how to come along." },
         { q: 'Do I need to be in my first year?', a: 'No. Whether you’re in your first bachelor semester or finishing your master’s thesis, you’re welcome. That mix is what makes it work.' },
-        { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication is in English so nobody is left out.' },
-        { q: "What's the difference between a member and an alum?", a: 'Alumni keep access to the network and the mailing list, just without the expectation of attending regularly or taking on a role.' }
+        { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication about an event is in the language of that event.' },
+        { q: 'Do I need experience with cases?', a: "No. You don't need any prior knowledge, just curiosity, analytical thinking and an appetite for working on solutions together." }
       ]
     },
     contact: {
@@ -816,7 +815,7 @@ window.MBS_CONTENT = {
       ],
       processLabel: 'So wirst du Mitglied', processTitle: 'Von der Bewerbung bis zum Vollmitglied',
       process: [
-        { title: 'Erst kennenlernen, wenn du magst', text: 'Du willst uns erst erleben, bevor du dich bewirbst? Melde dich bei uns und komm als Gast zu einem Event. Du bist dir schon sicher? Dann bewirb dich direkt online. Das Formular dauert ein paar Minuten: deine Daten, dein Studium und ein paar Zeilen dazu, was du dir von der Munich Business Society erhoffst.' },
+        { title: 'Erst kennenlernen, wenn du magst', text: 'Du willst uns erst erleben, bevor du dich bewirbst? Melde dich bei uns und komm als Gast zu einem Event. Du bist dir schon sicher? Dann bewirb dich direkt online. Das Formular dauert nur ein paar Minuten, wenn du deinen Lebenslauf und deine Immatrikulationsbescheinigung bereithältst. Außerdem fragen wir nach deinen Daten, deinem Studium, deinen fachlichen Interessen und danach, was du dir von der Munich Business Society erhoffst.' },
         { title: 'Interview', text: 'Locker und zum gegenseitigen Kennenlernen. Wir wollen mehr über dich, dein Studium und deine Motivation erfahren, und du kannst uns alles über den Verein fragen. Einen Case musst du nicht vorbereiten.' },
         { title: 'Aufnahmeentscheidung', text: 'Nach den Interviews entscheiden wir gemeinsam und melden uns bei allen, egal ob Zu- oder Absage.' },
         { title: 'Vollmitglied ab sofort', text: 'Mit der Zusage bist du ab dem ersten Tag Vollmitglied: Alle Formate stehen dir offen, du lernst die anderen Mitglieder kennen und kannst eine Rolle übernehmen, wenn du willst. Kostenlos, mit Stimmrecht ab der nächsten Mitgliederversammlung.' }
@@ -893,13 +892,12 @@ window.MBS_CONTENT = {
       items: [
         { q: 'Zu welcher Hochschule gehört die Munich Business Society?', a: 'Zu keiner, bewusst. Die Munich Business Society ist ein hochschulübergreifender Verein. Studierende jeder Münchner Hochschule bewerben sich zu identischen Bedingungen. Wir sind keine Fakultätsinitiative, und keine einzelne Schule besitzt uns.' },
         { q: 'Ich studiere kein wirtschaftsbezogenes Fach. Kann ich trotzdem beitreten?', a: 'Ja. Wir wollen Studierende aus Ingenieurwesen, Jura, Informatik und jedem anderen Fach, die in die Wirtschaft wollen. Wichtig ist, dass du es ernst meinst.' },
-        { q: 'Ist alles auf Deutsch oder Englisch?', a: 'Beides. Events laufen in der Sprache, die zum Raum und zur:zum Speaker:in passt; schriftliche Kommunikation ist auf Englisch, damit niemand außen vor bleibt.' },
+        { q: 'Ist alles auf Deutsch oder Englisch?', a: 'Beides. Events laufen in der Sprache, die zum Raum und zur:zum Speaker:in passt; schriftlich kommunizieren wir in der Sprache des jeweiligen Events.' },
         { q: 'Wie viel Zeit kostet es?', a: 'So viel, wie du gibst. Das Minimum ist, zu ein paar Events im Semester zu kommen. Mitglieder mit einer Rolle wenden meist zwei bis vier Stunden pro Woche auf.' },
         { q: 'Was kostet es?', a: 'Nichts. Die Mitgliedschaft ist zu 100 % kostenlos. Wir prüfen jede Bewerbung und teilen dir unsere Entscheidung mit. Wir finanzieren uns über Sponsoren und Partner, nicht über die Studierenden.' },
         { q: 'Ich bin für ein Auslandssemester hier. Lohnt sich der Beitritt?', a: 'Ja, unbedingt. Es kostet nichts, und das Netzwerk bleibt, auch wenn du die Stadt verlässt.' },
         { q: 'Muss ich im ersten Semester sein?', a: "Nein. Ob erstes Bachelor-Semester oder Masterarbeit: Du bist willkommen. Genau diese Mischung macht's aus." },
         { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich vor dem Event bei uns, und wir sagen dir, wie du dabei sein kannst.' },
-        { q: 'Was ist der Unterschied zwischen Mitglied und Alumnus?', a: 'Alumni behalten Zugang zum Netzwerk und zum Verteiler, nur ohne die Erwartung, regelmäßig dabei zu sein oder eine Rolle zu übernehmen.' },
         { q: 'Wie werden Unternehmen Teil davon?', a: 'Über die Seite „Für Unternehmen". Wir arbeiten mit Arbeitgebern an Events, Case-Challenges und Projekten, und teilen ihre Stellen mit Mitgliedern.' }
       ],
       stillText: 'Noch am Abwägen? Melde dich bei uns und komm zu einem Event, bevor du entscheidest.',
@@ -948,8 +946,8 @@ window.MBS_CONTENT = {
       faqItems: [
         { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich vor dem Event bei uns, und wir sagen dir, wie du dabei sein kannst.' },
         { q: 'Muss ich im ersten Semester sein?', a: "Nein. Ob erstes Bachelor-Semester oder Masterarbeit: Du bist willkommen. Genau diese Mischung macht's aus." },
-        { q: 'Ist alles auf Deutsch oder Englisch?', a: 'Beides. Events laufen in der Sprache, die zum Raum und zur:zum Speaker:in passt; schriftliche Kommunikation ist auf Englisch, damit niemand außen vor bleibt.' },
-        { q: 'Was ist der Unterschied zwischen Mitglied und Alumnus?', a: 'Alumni behalten Zugang zum Netzwerk und zum Verteiler, nur ohne die Erwartung, regelmäßig dabei zu sein oder eine Rolle zu übernehmen.' }
+        { q: 'Ist alles auf Deutsch oder Englisch?', a: 'Beides. Events laufen in der Sprache, die zum Raum und zur:zum Speaker:in passt; schriftlich kommunizieren wir in der Sprache des jeweiligen Events.' },
+        { q: 'Brauche ich Erfahrung mit Cases?', a: 'Nein. Vorwissen brauchst du nicht, nur Neugier, analytisches Verständnis und Lust, gemeinsam an Lösungen zu arbeiten.' }
       ]
     },
     contact: {
