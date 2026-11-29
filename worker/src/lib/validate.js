@@ -9,7 +9,7 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const REQUIRED_FIELDS = {
-  join: ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation'],
+  join: ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation', 'interests'],
   contact: ['firstname', 'lastname', 'email', 'message'],
   newsletter: ['news_email']
 };
@@ -44,13 +44,17 @@ export function validate(formType, formData) {
 
   if (formType === 'join') {
     if (!formData.get('consent')) errors.consent = 'required';
+    // Both uploads are required. An empty file input arrives as a size-0 File
+    // (or not at all), so check for real content rather than mere presence.
     const cv = formData.get('cv');
-    if (cv && typeof cv === 'object' && cv.size > 0) {
+    if (!cv || typeof cv !== 'object' || !cv.size) errors.cv = 'required';
+    else {
       if (cv.size > MAX_FILE_BYTES) errors.cv = 'too_large';
       else if (cv.type && !ALLOWED_CV_TYPES.includes(cv.type)) errors.cv = 'bad_type';
     }
     const enrollment = formData.get('enrollment');
-    if (enrollment && typeof enrollment === 'object' && enrollment.size > 0) {
+    if (!enrollment || typeof enrollment !== 'object' || !enrollment.size) errors.enrollment = 'required';
+    else {
       if (enrollment.size > MAX_FILE_BYTES) errors.enrollment = 'too_large';
       else if (enrollment.type && !ALLOWED_ENROLLMENT_TYPES.includes(enrollment.type)) errors.enrollment = 'bad_type';
     }

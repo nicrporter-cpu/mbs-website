@@ -14,8 +14,8 @@ function wrap(bodyHtml) {
 
 const COPY = {
   join: {
-    en: { subject: "You're on the list", body: "<p>Thanks for applying — no interview, no waiting. You're in.</p><p>Keep an eye on your inbox for what's coming up, or come straight to the next open event.</p>" },
-    de: { subject: 'Du bist auf der Liste', body: '<p>Danke für deine Bewerbung — kein Interview, kein Warten. Du bist dabei.</p><p>Behalt dein Postfach im Auge oder komm direkt zum nächsten offenen Event.</p>' }
+    en: { subject: "We've received your application", body: "<p>Thanks for applying. Your application is in.</p><p>We review every application and get back to you within a few days. If you're shortlisted, we'll invite you to a short interview before the final decision.</p><p>Want to come to an event in the meantime? Just get in touch with us.</p>" },
+    de: { subject: 'Deine Bewerbung ist eingegangen', body: '<p>Danke für deine Bewerbung. Sie ist bei uns eingegangen.</p><p>Wir prüfen jede Bewerbung und melden uns innerhalb weniger Tage. Kommst du in die engere Auswahl, laden wir dich vor der finalen Entscheidung zu einem kurzen Interview ein.</p><p>Du willst in der Zwischenzeit zu einem Event kommen? Melde dich einfach bei uns.</p>' }
   },
   contact: {
     en: { subject: 'Message received', body: "<p>Thanks for writing in — we've got your message and will get back to you soon.</p>" },

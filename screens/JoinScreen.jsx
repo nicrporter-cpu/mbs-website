@@ -4,12 +4,15 @@ const { Button, Badge, Card, SectionHeading, StatTile, Avatar, Icon,
   EventListItem, MemberCard, ProfileCard, FaqItem, Timeline, DataTable, Modal,
   Section } = window.MBSDesignSystem_f206f7;
 
-const JOIN_ORDER = ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation', 'consent'];
+const JOIN_ORDER = ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation', 'interests', 'cv', 'enrollment', 'consent'];
 
 function validateJoin(data, J) {
   const errors = {};
   Object.keys(J.required).forEach(k => {
-    if (!String(data.get(k) || '').trim()) errors[k] = J.required[k];
+    const value = data.get(k);
+    // An empty file input still yields a File (size 0), so check its size.
+    const filled = value instanceof File ? value.size > 0 : String(value || '').trim();
+    if (!filled) errors[k] = J.required[k];
   });
   const email = String(data.get('email') || '').trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = J.errEmail;
@@ -143,16 +146,16 @@ function JoinScreen({ C }) {
                 <Textarea name="motivation" placeholder={J.ph.motivation} onInput={clear('motivation')} />
               </Field>
 
-              <Field label={J.f.interests}>
-                <Textarea name="interests" placeholder={J.ph.interests} />
+              <Field label={J.f.interests} required error={errors.interests}>
+                <Textarea name="interests" placeholder={J.ph.interests} onInput={clear('interests')} />
               </Field>
 
               <div className="mbs-form-row">
-                <Field label={J.f.cv} help={J.help.cv}>
-                  <Input type="file" name="cv" accept=".pdf,.doc,.docx" />
+                <Field label={J.f.cv} help={J.help.cv} required error={errors.cv}>
+                  <Input type="file" name="cv" accept=".pdf,.doc,.docx" onChange={clear('cv')} />
                 </Field>
-                <Field label={J.f.enrollment} help={J.help.enrollment}>
-                  <Input type="file" name="enrollment" accept=".pdf,.jpg,.jpeg,.png" />
+                <Field label={J.f.enrollment} help={J.help.enrollment} required error={errors.enrollment}>
+                  <Input type="file" name="enrollment" accept=".pdf,.jpg,.jpeg,.png" onChange={clear('enrollment')} />
                 </Field>
               </div>
 

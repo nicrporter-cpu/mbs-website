@@ -210,7 +210,7 @@ Wenn Sie uns per E-Mail oder Telefon kontaktieren, verarbeiten wir Ihre Anfrage 
 
 ### Mitgliedsbewerbung
 
-Wenn Sie sich über unser Bewerbungsformular um eine Mitgliedschaft bewerben, verarbeiten wir die von Ihnen angegebenen Daten: Vor- und Nachname, E-Mail-Adresse, Hochschule, Studienniveau, Studiengang, bevorzugte Sprache, Ihre Motivation und Ihre fachlichen Interessen sowie, falls Sie diese freiwillig hochladen, Ihren Lebenslauf und Ihre Immatrikulationsbescheinigung. Wir nutzen diese Daten, um Ihre Bewerbung zu prüfen, Sie zu einem Kennenlerngespräch einzuladen und über die Aufnahme zu entscheiden. Wenn Sie in Ihrer Bewerbung Interesse an einer Rolle im Verein angeben, verwenden wir die Angaben auch für diese Auswahl.
+Wenn Sie sich über unser Bewerbungsformular um eine Mitgliedschaft bewerben, verarbeiten wir die von Ihnen angegebenen Daten: Vor- und Nachname, E-Mail-Adresse, Hochschule, Studienniveau, Studiengang, bevorzugte Sprache, Ihre Motivation und Ihre fachlichen Interessen sowie Ihren Lebenslauf und Ihre Immatrikulationsbescheinigung. Wir nutzen diese Daten, um Ihre Bewerbung zu prüfen, Sie zu einem Kennenlerngespräch einzuladen und über die Aufnahme zu entscheiden. Wenn Sie in Ihrer Bewerbung Interesse an einer Rolle im Verein angeben, verwenden wir die Angaben auch für diese Auswahl.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Maßnahmen zur Anbahnung der Mitgliedschaft auf Ihre Anfrage). Werden Sie aufgenommen, gelten die Angaben im Abschnitt „Mitgliederverwaltung". Kommt keine Mitgliedschaft zustande, löschen wir Ihre Angaben und hochgeladenen Dateien spätestens 6 Monate nach Abschluss des Auswahlverfahrens.
 
@@ -553,7 +553,9 @@ window.MBS_CONTENT = {
       required: { firstname: 'Please add your first name.', lastname: 'Please add your last name.',
         email: 'Please add your email address.', university: 'Please choose your university.',
         level: 'Please choose your degree level.', studyprogram: 'Please choose your degree programme.',
-        language: 'Please choose your preferred language.', motivation: 'Tell us in a line or two what you\'re after.' },
+        language: 'Please choose your preferred language.', motivation: 'Tell us in a line or two what you\'re after.',
+        interests: 'Please add at least one subject area.', cv: 'Please upload your CV.',
+        enrollment: 'Please upload your certificate of enrollment.' },
       errEmail: "That email address doesn't look complete. Please check it.",
       errConsent: 'Please agree to your data being processed so we can get back to you.',
       errOne: 'One field still needs your attention.', errMany: 'fields still need your attention.',
@@ -567,8 +569,8 @@ window.MBS_CONTENT = {
         studyprogram: 'Choose your degree programme', language: 'Choose your preferred language',
         motivation: 'A line or two is enough.',
         interests: 'Your interests' },
-      help: { cv: 'Optional, PDF or Word, a page or two.',
-        enrollment: "Optional, your Immatrikulationsbescheinigung, so we can confirm you're currently a student." },
+      help: { cv: 'PDF or Word, a page or two.',
+        enrollment: "Your Immatrikulationsbescheinigung, so we can confirm you're currently a student." },
       levels: ['Bachelor', 'Master', 'MBA', 'Doctorate / PhD', 'Exchange semester', 'Leave of absence semester', 'Other'],
       /* Grouped so the list matches "any subject": business first, every other
          field after it, and a catch-all that sits outside both groups. */
@@ -586,7 +588,7 @@ window.MBS_CONTENT = {
       submit: 'Send application →',
       successTitle: "Your application is in",
       successA: "We review every application and you'll receive our decision within a few days. Want to come to an event in the meantime? Just get in touch with us.",
-      another: 'Sign up another address',
+      another: 'Submit another application',
       faqLabel: 'Before you apply', faqTitle: 'Questions people ask before applying',
       faqItems: [
         { q: 'Can I come to something before I join?', a: "Yes. Get in touch with us before the event and we'll let you know how to come along." },
@@ -908,7 +910,9 @@ window.MBS_CONTENT = {
       required: { firstname: 'Bitte gib deinen Vornamen an.', lastname: 'Bitte gib deinen Nachnamen an.',
         email: 'Bitte gib deine E-Mail-Adresse an.', university: 'Bitte wähle deine Hochschule.',
         level: 'Bitte wähle dein Studienniveau.', studyprogram: 'Bitte wähle deinen Studiengang.',
-        language: 'Bitte wähle deine bevorzugte Sprache.', motivation: 'Sag uns in ein, zwei Zeilen, was du suchst.' },
+        language: 'Bitte wähle deine bevorzugte Sprache.', motivation: 'Sag uns in ein, zwei Zeilen, was du suchst.',
+        interests: 'Bitte gib mindestens ein Thema an.', cv: 'Bitte lade deinen Lebenslauf hoch.',
+        enrollment: 'Bitte lade deine Immatrikulationsbescheinigung hoch.' },
       errEmail: 'Diese E-Mail-Adresse sieht nicht vollständig aus. Bitte prüf sie.',
       errConsent: 'Bitte stimme der Verarbeitung deiner Daten zu, damit wir uns melden können.',
       errOne: 'Ein Feld braucht noch deine Aufmerksamkeit.', errMany: 'Felder brauchen noch deine Aufmerksamkeit.',
@@ -922,8 +926,8 @@ window.MBS_CONTENT = {
         studyprogram: 'Studiengang wählen', language: 'Sprache wählen',
         motivation: 'Ein, zwei Zeilen reichen.',
         interests: 'Deine Interessen' },
-      help: { cv: 'Optional, PDF oder Word, ein bis zwei Seiten.',
-        enrollment: 'Optional, damit wir bestätigen können, dass du aktuell eingeschrieben bist.' },
+      help: { cv: 'PDF oder Word, ein bis zwei Seiten.',
+        enrollment: 'Damit wir bestätigen können, dass du aktuell eingeschrieben bist.' },
       levels: ['Bachelor', 'Master', 'MBA', 'Promotion', 'Auslandssemester', 'Urlaubssemester', 'Sonstiges'],
       studyPrograms: [
         { group: 'Wirtschaft', items: ['Betriebswirtschaftslehre (BWL)', 'International Business', 'Wirtschaftsinformatik',
@@ -939,7 +943,7 @@ window.MBS_CONTENT = {
       submit: 'Bewerbung absenden →',
       successTitle: 'Deine Bewerbung ist eingegangen',
       successA: 'Wir prüfen sie und du erhältst unsere Entscheidung innerhalb weniger Tage. Du willst in der Zwischenzeit zu einem Event kommen? Melde dich einfach bei uns.',
-      another: 'Weitere Adresse eintragen',
+      another: 'Weitere Bewerbung senden',
       faqLabel: 'Vor der Bewerbung', faqTitle: 'Die Fragen, die vor der Bewerbung aufkommen',
       faqItems: [
         { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich vor dem Event bei uns, und wir sagen dir, wie du dabei sein kannst.' },
