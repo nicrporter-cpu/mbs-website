@@ -104,7 +104,7 @@ Die Datenverarbeitung auf dieser Website erfolgt durch den Websitebetreiber, Mun
 
 ### Wie erfassen wir Ihre Daten?
 
-Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen, etwa über das Kontaktformular, eine Mitgliedsbewerbung oder die Anmeldung zum Newsletter. Andere Daten werden automatisch oder nach Ihrer Einwilligung beim Websitebesuch durch unsere IT-Systeme erfasst. Das sind vor allem technische Daten (z. B. Internetbrowser, Betriebssystem, Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie diese Website betreten.
+Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen, etwa über das Kontaktformular, eine Mitgliedsbewerbung, die Beitrittserklärung oder die Anmeldung zum Newsletter. Bei Veranstaltungen können außerdem Fotos und Videos entstehen. Andere Daten werden automatisch oder nach Ihrer Einwilligung beim Websitebesuch durch unsere IT-Systeme erfasst. Das sind vor allem technische Daten (z. B. Internetbrowser, Betriebssystem, Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie diese Website betreten.
 
 ### Wofür nutzen wir Ihre Daten?
 
@@ -216,11 +216,19 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Maßnahmen zur Anbahnung der Mit
 
 ### Mitgliederverwaltung
 
-Wenn Sie Mitglied bei Munich Business Society e.V. werden, verarbeiten wir die im Rahmen des Aufnahmeverfahrens von Ihnen mitgeteilten Daten (Name, Hochschule, Studiengang, Kontaktdaten und ggf. weitere in der Satzung vorgesehene Angaben) zur Begründung und Durchführung der Mitgliedschaft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit der Vereinssatzung sowie, soweit gesetzlich vorgeschrieben, Art. 6 Abs. 1 lit. c DSGVO. Die Daten werden für die Dauer der Mitgliedschaft gespeichert und danach gelöscht, soweit keine gesetzlichen Aufbewahrungsfristen (z. B. nach § 147 AO) entgegenstehen.
+Wenn Sie Mitglied bei Munich Business Society e.V. werden, verarbeiten wir die Angaben aus Ihrer Beitrittserklärung und dem Aufnahmeverfahren (Vor- und Nachname, Geburtsdatum, Kontaktdaten, Hochschule, Studiengang, Semester, voraussichtliches Studienende und ggf. weitere in der Satzung vorgesehene Angaben) zur Begründung und Durchführung der Mitgliedschaft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit der Vereinssatzung sowie, soweit gesetzlich vorgeschrieben, Art. 6 Abs. 1 lit. c DSGVO. Die Mitgliedsdaten speichern wir in Google Workspace (Google Ireland Limited, Anschrift wie oben); Zugriff hat nur der Vorstand. Die Daten werden für die Dauer der Mitgliedschaft gespeichert und danach gelöscht, soweit keine gesetzlichen Aufbewahrungsfristen (z. B. nach § 147 AO) entgegenstehen.
+
+### Messenger-Gruppen
+
+Mit Ihrer Einwilligung nutzen wir Ihre Mobilnummer, um Sie in interne Mitgliedergruppen bei WhatsApp (WhatsApp Ireland Limited) aufzunehmen. Ihre Nummer und Ihr Profilname sind dort für die anderen Gruppenmitglieder sichtbar. Eine Übermittlung von Daten in die USA ist dabei nicht ausgeschlossen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO. Die Teilnahme ist freiwillig: Alle Vereinsinformationen erhalten Mitglieder auch per E-Mail. Sie können die Einwilligung jederzeit widerrufen; wir entfernen Sie dann aus den Gruppen.
+
+### Fotos und Videos bei Veranstaltungen
+
+Bei unseren Veranstaltungen fertigen wir Fotos und Videos an, um über die Vereinsarbeit zu berichten. Aufnahmen, auf denen Personen erkennbar sind, veröffentlichen wir auf unserer Website sowie auf Instagram und LinkedIn nur mit Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Auf diesen Plattformen sind die Inhalte öffentlich abrufbar und werden von den Betreibern nach deren eigenen Bedingungen verarbeitet. Nach einem Widerruf veröffentlichen wir keine neuen Aufnahmen mehr und entfernen bereits veröffentlichte Beiträge, soweit uns das möglich ist.
 
 ## Newsletter
 
-Wenn Sie sich für unseren Newsletter anmelden, speichern wir Ihre E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung durch Setzen des Häkchens erteilen. Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet.
+Wenn Sie sich für unseren Newsletter anmelden, speichern wir Ihre E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung durch Setzen des Häkchens erteilen. Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet. Den Newsletter versenden wir über Resend (Plus Five Five, Inc., Anschrift wie oben).
 
 Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Abmeldelink in jeder E-Mail oder mit einer kurzen Nachricht an munichbusinesssociety@gmail.com. Nach Ihrer Abmeldung löschen wir Ihre E-Mail-Adresse aus der Verteilerliste. Den Nachweis Ihrer früheren Einwilligung dürfen wir bis zu drei Jahre aufbewahren, um ihn bei Bedarf belegen zu können (Art. 6 Abs. 1 lit. f DSGVO).
 
