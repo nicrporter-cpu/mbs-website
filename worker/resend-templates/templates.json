@@ -1,0 +1,150 @@
+[
+  {
+    "alias": "event-received-de",
+    "name": "Event: Anmeldung eingegangen (DE)",
+    "subject": "Deine Anmeldung ist eingegangen: {{{EVENT_TITLE}}}",
+    "from": "Munich Business Society <no-reply@mail.munich-business-society.com>",
+    "reply_to": "munichbusinesssociety@gmail.com",
+    "html_file": "event-received-de.html",
+    "variables": [
+      {
+        "key": "EVENT_TITLE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_DATE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_TIME",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_LOCATION",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "alias": "event-received-en",
+    "name": "Event: Registration received (EN)",
+    "subject": "We've received your registration: {{{EVENT_TITLE}}}",
+    "from": "Munich Business Society <no-reply@mail.munich-business-society.com>",
+    "reply_to": "munichbusinesssociety@gmail.com",
+    "html_file": "event-received-en.html",
+    "variables": [
+      {
+        "key": "EVENT_TITLE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_DATE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_TIME",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_LOCATION",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "alias": "event-confirmed-de",
+    "name": "Event: Zusage (DE)",
+    "subject": "Du bist dabei: {{{EVENT_TITLE}}}",
+    "from": "Munich Business Society <no-reply@mail.munich-business-society.com>",
+    "reply_to": "munichbusinesssociety@gmail.com",
+    "html_file": "event-confirmed-de.html",
+    "variables": [
+      {
+        "key": "EVENT_TITLE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_DATE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_TIME",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_LOCATION",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_NOTE",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "alias": "event-confirmed-en",
+    "name": "Event: Place confirmed (EN)",
+    "subject": "You're in: {{{EVENT_TITLE}}}",
+    "from": "Munich Business Society <no-reply@mail.munich-business-society.com>",
+    "reply_to": "munichbusinesssociety@gmail.com",
+    "html_file": "event-confirmed-en.html",
+    "variables": [
+      {
+        "key": "EVENT_TITLE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_DATE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_TIME",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_LOCATION",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_NOTE",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "alias": "event-declined-de",
+    "name": "Event: Absage (DE)",
+    "subject": "Deine Anmeldung zu {{{EVENT_TITLE}}}",
+    "from": "Munich Business Society <no-reply@mail.munich-business-society.com>",
+    "reply_to": "munichbusinesssociety@gmail.com",
+    "html_file": "event-declined-de.html",
+    "variables": [
+      {
+        "key": "EVENT_TITLE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_NOTE",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "alias": "event-declined-en",
+    "name": "Event: No place available (EN)",
+    "subject": "Your registration for {{{EVENT_TITLE}}}",
+    "from": "Munich Business Society <no-reply@mail.munich-business-society.com>",
+    "reply_to": "munichbusinesssociety@gmail.com",
+    "html_file": "event-declined-en.html",
+    "variables": [
+      {
+        "key": "EVENT_TITLE",
+        "type": "string"
+      },
+      {
+        "key": "EVENT_NOTE",
+        "type": "string"
+      }
+    ]
+  }
+]

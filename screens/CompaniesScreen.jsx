@@ -46,7 +46,6 @@ function CompaniesScreen({ C }) {
         <div className="mbs-founding" data-reveal>
           <div>
             <SectionHeading title={K.partnersTitle} desc={K.partnersDesc} />
-            <p style={{ fontSize: '14px', color: 'var(--mbs-navy)', lineHeight: 1.7, margin: '16px 0 0' }}>{MBS_PH(K.partnersPerks)}</p>
           </div>
           <Button variant="gold" href={ROUTES.contact}>{K.partnersBtn}</Button>
         </div>

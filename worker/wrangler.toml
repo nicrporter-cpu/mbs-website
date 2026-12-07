@@ -2,7 +2,7 @@
 # See ../screens/data.js's window.MBS_API_ENDPOINT for where the frontend
 # points at this Worker, and worker/README.md for setup/deploy steps.
 
-name = "mbs-forms"
+name = "mbs-website"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
 
@@ -17,6 +17,9 @@ ALLOWED_ORIGINS = "https://munich-business-society.com,http://localhost:8765"
 # Fill in once the target Google Sheet exists (see README step 3) — the long
 # ID from the Sheet's URL, e.g. https://docs.google.com/spreadsheets/d/THIS_PART/edit
 SPREADSHEET_ID = "1yQRg-ybbmaSl88SWm201mrUihs242h6ZVSMDoBcqhB4"
+# Separate Sheet for event registrations (tab "Events"), so they can be handled
+# and deleted apart from the membership applications above.
+EVENTS_SPREADSHEET_ID = "17vqwfF6XnHrH1sLNmgP63sOViVeCCAmo2eY5NpacUc0"
 # The "From" address used for outgoing mail. Must be on a domain verified in
 # Resend (see README step 2) before this will actually send anything.
 FROM_EMAIL = "Munich Business Society <no-reply@mail.munich-business-society.com>"

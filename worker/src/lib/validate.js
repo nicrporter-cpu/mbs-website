@@ -1,21 +1,24 @@
 // Required-field lists, hand-mirrored from the frontend. There is no
 // automated way to keep these two lists in sync — if you change what's
-// required in screens/JoinScreen.jsx (validateJoin/J.required in
+// required in screens/RegisterScreen.jsx (REGISTER_ORDER), screens/JoinScreen.jsx (validateJoin/J.required in
 // screens/data.js), screens/ContactScreen.jsx's onSubmit, or the Newsletter
 // component in screens/_patches.jsx, update the matching entry here too.
 // This file is the last line of defense (the browser's own validation can
 // always be bypassed by calling the API directly), not the primary UX.
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const REQUIRED_FIELDS = {
   join: ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation', 'interests'],
+  event: ['event_id', 'membership', 'firstname', 'lastname', 'email',
+    'university', 'level', 'studyprogram', 'semester'],
   contact: ['firstname', 'lastname', 'email', 'message'],
   newsletter: ['news_email']
 };
 
 const EMAIL_FIELD = {
   join: 'email',
+  event: 'email',
   contact: 'email',
   newsletter: 'news_email'
 };
@@ -42,8 +45,18 @@ export function validate(formType, formData) {
 
   if (formType === 'newsletter' && !formData.get('news_consent')) errors.news_consent = 'required';
 
+  // Whether the event exists and is open is checked in lib/events.js.
+  if (formType === 'event') {
+    const value = name => String(formData.get(name) || '').trim();
+    if (!/^[a-z0-9-]{1,60}$/.test(value('event_id'))) errors.event_id = 'invalid';
+    if (!['Mitglied', 'Gast'].includes(value('membership'))) errors.membership = 'invalid';
+    if (value('phone') && !/^[+(\d][\d\s()\/.-]{5,24}$/.test(value('phone'))) errors.phone = 'invalid';
+    for (const field of REQUIRED_FIELDS.event) {
+      if (value(field).length > 200) errors[field] = 'too_long';
+    }
+  }
+
   if (formType === 'join') {
-    if (!formData.get('consent')) errors.consent = 'required';
     // Both uploads are required. An empty file input arrives as a size-0 File
     // (or not at all), so check for real content rather than mere presence.
     const cv = formData.get('cv');

@@ -31,6 +31,38 @@ const MBS_UNIVERSITIES = [
   'Universität der Bundeswehr München'
 ];
 
+/* Events are edited in events.json at the repo root (see "Posting an event" in
+ * the README). build/build.py checks that file and generates screens/events.js
+ * for the site and worker/src/events.js for the form backend. */
+const MBS_EVENTS = window.MBS_EVENT_LIST || [];
+
+function mbsEvents(lang) {
+  const locale = lang === 'de' ? 'de-DE' : 'en-GB';
+  const free = lang === 'de' ? 'Kostenlos' : 'Free';
+  const places = lang === 'de' ? ' Plätze' : ' places';
+  return MBS_EVENTS.slice().sort((a, b) => a.iso.localeCompare(b.iso)).map(e => {
+    const d = new Date(e.iso + 'T00:00:00');
+    return {
+      id: e.id, iso: e.iso, time: e.time, location: e.location,
+      access: e.access, registration: e.registration,
+      ...e[lang],
+      day: String(d.getDate()),
+      month: d.toLocaleDateString(locale, { month: 'short' }),
+      date: d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
+      capacity: e.capacity ? e.capacity + places : '',
+      price: free
+    };
+  });
+}
+
+/* 'open' | 'full' | 'closed'. "Today" is Munich's date, whatever the visitor's
+   time zone. Anything other than an explicit 'open' or 'full' counts as closed. */
+window.MBS_EVENT_STATE = function (ev) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' });
+  if (ev.iso < today) return 'closed';
+  return ev.registration === 'open' || ev.registration === 'full' ? ev.registration : 'closed';
+};
+
 /* Impressum and Datenschutzerklärung, board draft text, German only (the
  * legally operative language for a Munich e.V.; not run through the EN/DE
  * switch). Shared verbatim by both language trees below, same as MBS_DOMAIN
@@ -104,11 +136,11 @@ Die Datenverarbeitung auf dieser Website erfolgt durch den Websitebetreiber, Mun
 
 ### Wie erfassen wir Ihre Daten?
 
-Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen, etwa über das Kontaktformular, eine Mitgliedsbewerbung oder die Anmeldung zum Newsletter. Andere Daten werden automatisch oder nach Ihrer Einwilligung beim Websitebesuch durch unsere IT-Systeme erfasst. Das sind vor allem technische Daten (z. B. Internetbrowser, Betriebssystem, Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie diese Website betreten.
+Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen, etwa über das Kontaktformular, eine Mitgliedsbewerbung, die Beitrittserklärung, die Anmeldung zu einer Veranstaltung oder die Anmeldung zum Newsletter. Bei Veranstaltungen können außerdem Fotos und Videos entstehen. Andere Daten werden automatisch oder nach Ihrer Einwilligung beim Websitebesuch durch unsere IT-Systeme erfasst. Das sind vor allem technische Daten (z. B. Internetbrowser, Betriebssystem, Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie diese Website betreten.
 
 ### Wofür nutzen wir Ihre Daten?
 
-Ein Teil der Daten wird erhoben, um eine fehlerfreie Bereitstellung der Website zu gewährleisten. Weitere Daten können zur Bearbeitung Ihrer Kontakt-, Mitglieds- oder Bewerbungsanfrage sowie zur anonymisierten, statistischen Analyse der Websitenutzung verwendet werden.
+Ein Teil der Daten wird erhoben, um eine fehlerfreie Bereitstellung der Website zu gewährleisten. Weitere Daten können zur Bearbeitung Ihrer Kontakt-, Mitglieds- oder Bewerbungsanfrage oder Ihrer Veranstaltungsanmeldung sowie zur anonymisierten, statistischen Analyse der Websitenutzung verwendet werden.
 
 ### Welche Rechte haben Sie bezüglich Ihrer Daten?
 
@@ -186,13 +218,13 @@ Da GitHub seinen Sitz in den USA hat, werden dabei Daten in die USA übermittelt
 
 ### Verarbeitung der Formulare auf dieser Website
 
-Für das Bewerbungsformular, das Kontaktformular und die Newsletter-Anmeldung nutzen wir folgende Dienstleister. Mit ihnen bestehen Verträge zur Auftragsverarbeitung nach Art. 28 DSGVO; sie verarbeiten Ihre Daten nur nach unserer Weisung.
+Für das Bewerbungsformular, die Anmeldung zu Veranstaltungen, das Kontaktformular und die Newsletter-Anmeldung nutzen wir folgende Dienstleister. Mit ihnen bestehen Verträge zur Auftragsverarbeitung nach Art. 28 DSGVO; sie verarbeiten Ihre Daten nur nach unserer Weisung.
 
-Cloudflare Workers und Cloudflare R2 (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA): Ihre Formulareingaben werden an einen bei Cloudflare betriebenen Server-Dienst übertragen, dort geprüft und an die unten genannten Dienste weitergeleitet. Dateien, die Sie mit einer Mitgliedsbewerbung hochladen (Lebenslauf, Immatrikulationsbescheinigung), werden im Speicherdienst Cloudflare R2 abgelegt. Sie sind nicht öffentlich abrufbar, sondern nur für den Vorstand zugänglich.
+Cloudflare Workers und Cloudflare R2 (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA): Ihre Formulareingaben werden an einen bei Cloudflare betriebenen Server-Dienst übertragen, dort geprüft und an die unten genannten Dienste weitergeleitet. Dabei verarbeitet Cloudflare auch technische Verbindungsdaten, insbesondere Ihre IP-Adresse, den Zeitpunkt der Übertragung und Angaben zu Ihrem Browser. Das ist erforderlich, um die Formulare bereitzustellen und vor Missbrauch zu schützen. Rechtsgrundlage ist insoweit Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren Bereitstellung der Formulare). Wir speichern Ihre IP-Adresse nicht zusammen mit Ihren Formulareingaben. Dateien, die Sie mit einer Mitgliedsbewerbung hochladen (Lebenslauf, Immatrikulationsbescheinigung), werden im Speicherdienst Cloudflare R2 abgelegt. Sie sind nicht öffentlich abrufbar, sondern nur für den Vorstand zugänglich.
 
-Google Sheets im Rahmen von Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland): Die Inhalte der Formulare werden in einer Tabelle gespeichert, auf die nur der Vorstand Zugriff hat. Bei Mitgliedsbewerbungen enthält die Tabelle außerdem Verweise auf die hochgeladenen Dateien.
+Google Sheets im Rahmen von Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland): Die Inhalte der Formulare werden in Tabellen gespeichert, auf die nur der Vorstand Zugriff hat. Anmeldungen zu Veranstaltungen speichern wir in einer eigenen Tabelle. Bei Mitgliedsbewerbungen enthält die jeweilige Tabelle außerdem Verweise auf die hochgeladenen Dateien.
 
-Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA): Über diesen Dienst versenden wir eine Benachrichtigung über Ihre Eingabe an unser Vereinspostfach sowie eine automatische Eingangsbestätigung an die von Ihnen angegebene E-Mail-Adresse.
+Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA): Über diesen Dienst versenden wir eine Benachrichtigung über Ihre Eingabe an unser Vereinspostfach sowie eine automatische Eingangsbestätigung an die von Ihnen angegebene E-Mail-Adresse. Kopien dieser E-Mails können bei Resend gespeichert werden; die Benachrichtigung liegt außerdem in unserem Vereinspostfach. Auch Zu- und Absagen zu Veranstaltungen versenden wir über Resend; sie werden aus unserer Tabelle heraus über den genannten Server-Dienst bei Cloudflare ausgelöst. Bei Anmeldungen zu Veranstaltungen enthält die Benachrichtigung nur die Veranstaltung, Ihren Namen und einen Link zur Tabelle.
 
 Unser Vereinspostfach wird ebenfalls über Google Workspace geführt (Google Ireland Limited, Anschrift wie oben).
 
@@ -214,13 +246,33 @@ Wenn Sie sich über unser Bewerbungsformular um eine Mitgliedschaft bewerben, ve
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Maßnahmen zur Anbahnung der Mitgliedschaft auf Ihre Anfrage). Werden Sie aufgenommen, gelten die Angaben im Abschnitt „Mitgliederverwaltung". Kommt keine Mitgliedschaft zustande, löschen wir Ihre Angaben und hochgeladenen Dateien spätestens 6 Monate nach Abschluss des Auswahlverfahrens.
 
+### Anmeldung zu Veranstaltungen
+
+Wenn Sie sich über unsere Website zu einer Veranstaltung anmelden, verarbeiten wir die Veranstaltung, für die Sie sich anmelden, Ihren Vor- und Nachnamen, Ihre E-Mail-Adresse, Ihre Angabe, ob Sie Mitglied oder Gast sind, Hochschule, Studienniveau, Studiengang und Fachsemester sowie, falls angegeben, Ihre Telefonnummer.
+
+Die Angabe Ihrer Telefonnummer ist freiwillig. Die übrigen Angaben sind weder gesetzlich noch vertraglich vorgeschrieben. Ohne sie können wir Ihre Anmeldung aber nicht bearbeiten.
+
+Wir nutzen Ihren Namen, Ihre E-Mail-Adresse und Ihre Angabe zur Mitgliedschaft, um Ihre Anmeldung zu prüfen, Plätze zu vergeben und Sie über die Veranstaltung zu informieren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Wenn Sie Ihre Telefonnummer angeben, nutzen wir sie nur, um Sie bei kurzfristigen Änderungen zu erreichen. Die Angaben zu Ihrem Studium nutzen wir, um die Veranstaltung zu planen und Gruppen zusammenzustellen. Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Planung und Durchführung unserer Veranstaltungen).
+
+Außerdem speichern wir den Zeitpunkt Ihrer Anmeldung, die dabei verwendete Sprache, eine zufällig erzeugte Anmelde-ID, den Status Ihrer Anmeldung und den Zeitpunkt der letzten Zu- oder Absage. So können wir Ihnen die Zu- oder Absage in der richtigen Sprache und nicht versehentlich doppelt schicken. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+
+Wir löschen die Anmeldedaten spätestens 6 Monate nach der Veranstaltung, sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+
 ### Mitgliederverwaltung
 
-Wenn Sie Mitglied bei Munich Business Society e.V. werden, verarbeiten wir die im Rahmen des Aufnahmeverfahrens von Ihnen mitgeteilten Daten (Name, Hochschule, Studiengang, Kontaktdaten und ggf. weitere in der Satzung vorgesehene Angaben) zur Begründung und Durchführung der Mitgliedschaft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit der Vereinssatzung sowie, soweit gesetzlich vorgeschrieben, Art. 6 Abs. 1 lit. c DSGVO. Die Daten werden für die Dauer der Mitgliedschaft gespeichert und danach gelöscht, soweit keine gesetzlichen Aufbewahrungsfristen (z. B. nach § 147 AO) entgegenstehen.
+Wenn Sie Mitglied bei Munich Business Society e.V. werden, verarbeiten wir die Angaben aus Ihrer Beitrittserklärung und dem Aufnahmeverfahren (Vor- und Nachname, Geburtsdatum, Kontaktdaten, Hochschule, Studiengang, Semester, voraussichtliches Studienende und ggf. weitere in der Satzung vorgesehene Angaben) zur Begründung und Durchführung der Mitgliedschaft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit der Vereinssatzung sowie, soweit gesetzlich vorgeschrieben, Art. 6 Abs. 1 lit. c DSGVO. Die Mitgliedsdaten speichern wir in Google Workspace (Google Ireland Limited, Anschrift wie oben); Zugriff hat nur der Vorstand. Die Daten werden für die Dauer der Mitgliedschaft gespeichert und danach gelöscht, soweit keine gesetzlichen Aufbewahrungsfristen (z. B. nach § 147 AO) entgegenstehen.
+
+### Messenger-Gruppen
+
+Mit Ihrer Einwilligung nutzen wir Ihre Mobilnummer, um Sie in interne Mitgliedergruppen bei WhatsApp (WhatsApp Ireland Limited) aufzunehmen. Ihre Nummer und Ihr Profilname sind dort für die anderen Gruppenmitglieder sichtbar. Eine Übermittlung von Daten in die USA ist dabei nicht ausgeschlossen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO. Die Teilnahme ist freiwillig: Alle Vereinsinformationen erhalten Mitglieder auch per E-Mail. Sie können die Einwilligung jederzeit widerrufen; wir entfernen Sie dann aus den Gruppen.
+
+### Fotos und Videos bei Veranstaltungen
+
+Bei unseren Veranstaltungen fertigen wir Fotos und Videos an, um über die Vereinsarbeit zu berichten. Aufnahmen, auf denen Personen erkennbar sind, veröffentlichen wir auf unserer Website sowie auf Instagram und LinkedIn nur mit Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Auf diesen Plattformen sind die Inhalte öffentlich abrufbar und werden von den Betreibern nach deren eigenen Bedingungen verarbeitet. Nach einem Widerruf veröffentlichen wir keine neuen Aufnahmen mehr und entfernen bereits veröffentlichte Beiträge, soweit uns das möglich ist.
 
 ## Newsletter
 
-Wenn Sie sich für unseren Newsletter anmelden, speichern wir Ihre E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung durch Setzen des Häkchens erteilen. Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet.
+Wenn Sie sich für unseren Newsletter anmelden, speichern wir Ihre E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung durch Setzen des Häkchens erteilen. Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet. Den Newsletter versenden wir über Resend (Plus Five Five, Inc., Anschrift wie oben).
 
 Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Abmeldelink in jeder E-Mail oder mit einer kurzen Nachricht an munichbusinesssociety@gmail.com. Nach Ihrer Abmeldung löschen wir Ihre E-Mail-Adresse aus der Verteilerliste. Den Nachweis Ihrer früheren Einwilligung dürfen wir bis zu drei Jahre aufbewahren, um ihn bei Bedarf belegen zu können (Art. 6 Abs. 1 lit. f DSGVO).
 
@@ -283,7 +335,8 @@ window.MBS_CONTENT = {
       join: 'Apply', apply: 'Apply for membership →', aboutArrow: "About us →", menuOpen: 'Open menu', menuClose: 'Close menu',
       skip: 'Skip to content', home: 'Munich Business Society, home', langLabel: 'Language',
       dialog: { about: 'About this event', expect: 'What to expect', who: "Who's it for?",
-        cta: 'Apply for membership →', close: 'Close dialog' },
+        cta: 'Register now →', close: 'Close dialog',
+        full: 'Fully booked', closed: 'Registration closed', members: 'Members only' },
       inPrep: 'in preparation',
       social: [
         { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/company/munichbusinesssociety' },
@@ -315,7 +368,7 @@ window.MBS_CONTENT = {
     },
     title: { home: "Munich's first cross-university case club", about: 'About', network: 'The Network',
       whatwedo: 'What We Do', calendar: 'Events', membership: 'Membership', companies: 'For Companies', team: 'Team',
-      join: 'Apply for membership', contact: 'Contact', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
+      join: 'Apply for membership', register: 'Event registration', contact: 'Contact', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
 
     legal: { impressum: MBS_LEGAL_IMPRESSUM, datenschutz: MBS_LEGAL_DATENSCHUTZ },
 
@@ -346,12 +399,12 @@ window.MBS_CONTENT = {
       { icon: 'users', title: 'Networking Nights & Stammtisch',
         text: 'Evenings for meeting people across universities, plus a relaxed, regular get-together between Case Nights. No pitch, no programme, just good conversation.' }
     ],
-    events: [],
+    events: mbsEvents('en'),
     universities: MBS_UNIVERSITIES.concat(['Other university in Munich']),
 
     home: {
       heroLead: 'Case nights, workshops and partner events for students from every Munich university. Always free.',
-      whyIntro: "Whichever university you study at, you can join, and it costs nothing. Apply for membership, or, if you'd like to come to an event first, get in touch with us. We believe anyone who can crack a case can make sense of almost any problem, whether it shows up in an interview, in a first job or when facing your next big decision.",
+      whyIntro: "Whichever university you study at, you can join, and it costs nothing. Apply for membership, or, if you'd like to come to an event first, register for it directly on our website. We believe anyone who can crack a case can make sense of almost any problem, whether it shows up in an interview, in a first job or when facing your next big decision.",
       seeEvents: "See what's coming up", howJoin: 'How joining works',
       whyLabel: 'Why we exist', whyTitle: 'The first cross-university case club for all of Munich',
       whyP1: "Every Munich university has strong people and its own bubble. Most case-solving and networking clubs are tied to a single university, showing one university's talent, not the whole city's. So students only ever meet their own seminar group. Good formats exist, but they tend to cost money, filter early, or cover just one narrow field.",
@@ -362,10 +415,10 @@ window.MBS_CONTENT = {
       caseStepsLabel: 'How a case works',
       caseSteps: ['Understand the problem', 'Structure', 'Analyse', 'Pitch your recommendation'],
       formatsLabel: 'What we do', formatsTitle: 'Six formats, one place',
-      formatsText: "Case Nights, plus Case Competitions, Events & Workshops with Partners, Guest Speakers, Skillnights and the social formats that hold the community together. Everything is free. Not a member yet but want to come along? Get in touch with us.",
+      formatsText: "Case Nights, plus Case Competitions, Events & Workshops with Partners, Guest Speakers, Skillnights and the social formats that hold the community together. Everything is free. Not a member yet but want to come along? Register directly on the event.",
       formatsLink: 'See the full programme →',
-      studentH: 'Two ways in. Both free', studentText: "Apply for membership: it's free, for students from every Munich university. Members are chosen through an application and a short interview. Not a member yet but want to come to an event? Get in touch with us.",
-      contactBtn: 'Get in touch →',
+      studentH: 'Two ways in. Both free', studentText: "Apply for membership: it's free, for students from every Munich university. Members are chosen through an application and a short interview. Not a member yet but want to come to an event? Register directly on the event.",
+      eventsBtn: 'To the events →',
       companyH: "Looking for direct access to Munich's talent?", companyText: "We're building a cross-university network connecting companies with business talent from across Munich. Reach out to find out more.",
       partnerBtn: 'Learn more →'
     },
@@ -428,7 +481,7 @@ window.MBS_CONTENT = {
     whatwedo: {
       subtitle: 'Six formats. One semester. All of Munich.',
       formatsLabel: 'The formats', formatsTitle: 'Widen your network, grow a skill, or get noticed',
-      formatsDesc: 'Each one widens your network, grows a skill or gets you noticed, and all of them are free. Not a member yet but want to come to one? Get in touch with us.',
+      formatsDesc: 'Each one widens your network, grows a skill or gets you noticed, and all of them are free. Not a member yet but want to come to one? Register directly on the event.',
       projLabel: 'Partner projects', projTitle: 'Sometimes a company gives us a real problem',
       projText: 'Companies can get involved with us as a case workshop, a partner project, a speaker host or a Skillnight host. A case workshop brings a real business question straight to our students. A partner project is a small member team working on a defined question and presenting to the company at the end.',
       projLink: 'Companies, set up a project →',
@@ -459,7 +512,7 @@ window.MBS_CONTENT = {
       ],
       processLabel: 'How you join', processTitle: 'From application to full member',
       process: [
-        { title: 'Meet us first, if you like', text: "Want to see what we're like before you apply? Get in touch and come along to an event as a guest. Already sure? Then apply online straight away. The form only takes a few minutes if you have your CV and certificate of enrollment ready. We'll also ask for your details, your degree, the subject areas you're interested in and what you're hoping to get out of Munich Business Society." },
+        { title: 'Meet us first, if you like', text: "Want to see what we're like before you apply? Register for an event on our website and come along as a guest. Already sure? Then apply online straight away. The form only takes a few minutes if you have your CV and certificate of enrollment ready. We'll also ask for your details, your degree, the subject areas you're interested in and what you're hoping to get out of Munich Business Society." },
         { title: 'Interview', text: "Relaxed, to get to know each other. We want to hear about you, your degree and why Munich Business Society, and you can ask us anything about the society. You don't need to prepare a case." },
         { title: 'Admission decision', text: "After the interviews we decide together and let everyone know, whether it's a yes or a no." },
         { title: 'Full member right away', text: "Once you're in, you're a full member from day one: every format is open to you, you get to know the other members, and you can take on a role if you want one. No fee, and a vote at the next general meeting." }
@@ -498,7 +551,6 @@ window.MBS_CONTENT = {
       ],
       partnersLabel: 'Founding partners', partnersTitle: 'Be one of our first partners',
       partnersDesc: "We're choosing our founding partners now. You'd shape our first partner events and workshops with us, rather than slot into a programme someone else already designed.",
-      partnersPerks: 'What founding partners get: [benefits: board to confirm]',
       partnersBtn: 'Talk to us about it →',
       faqLabel: 'Questions companies ask', faqTitle: 'Before you reach out',
       faqItems: [
@@ -541,10 +593,10 @@ window.MBS_CONTENT = {
         { q: 'What does it cost?', a: "Nothing. Membership is 100% free. We review every application and let you know our decision. We're funded by sponsors and partners, not by charging students." },
         { q: "I'm here for one exchange semester. Is it worth joining?", a: 'Yes, absolutely. It costs nothing, and the network stays with you when you leave the city.' },
         { q: 'Do I need to be in my first year?', a: 'No. Whether you’re in your first bachelor semester or finishing your master’s thesis, you’re welcome. That mix is what makes it work.' },
-        { q: 'Can I come to something before I join?', a: "Yes. Get in touch with us before the event and we'll let you know how to come along." },
+        { q: 'Can I come to something before I join?', a: "Yes. Register as a guest directly on the event and we'll email you to let you know whether you have a place. If an event is for members only, it says so." },
         { q: 'How do companies get involved?', a: 'Through the For Companies page. We work with employers on events, case challenges and projects, and share their openings with members.' }
       ],
-      stillText: 'Still weighing it up? Get in touch and come to an event before you decide.',
+      stillText: 'Still weighing it up? Register for an event and come along before you decide.',
       joinBtn: 'Get on the list →', seeBtn: "See what's coming up"
     },
     join: {
@@ -556,7 +608,6 @@ window.MBS_CONTENT = {
         interests: 'Please add at least one subject area.', cv: 'Please upload your CV.',
         enrollment: 'Please upload your certificate of enrollment.' },
       errEmail: "That email address doesn't look complete. Please check it.",
-      errConsent: 'Please agree to your data being processed so we can get back to you.',
       errOne: 'One field still needs your attention.', errMany: 'fields still need your attention.',
       submitting: 'Sending…',
       sendError: "Something went wrong sending this. Please email us directly at munichbusinesssociety@gmail.com instead.",
@@ -583,18 +634,49 @@ window.MBS_CONTENT = {
       studyProgramOther: 'Other degree programme',
       languages: ['German', 'English', 'Either / no preference'],
       note: "We review every application and get back to you within a few days. If you're shortlisted, we invite you to a short interview before the final decision. Say so in the message above if you'd like a role, such as Case Coach or Campus Lead, and we'll get back to you about that separately.",
-      consent: "I've read the ", consentLink: 'privacy policy', consentEnd: ' and agree to my data being processed.',
+      privacy: 'You can find out how we process your data in our ', privacyLink: 'privacy policy', privacyEnd: '.',
       submit: 'Send application →',
       successTitle: "Your application is in",
-      successA: "We review every application and you'll receive our decision within a few days. Want to come to an event in the meantime? Just get in touch with us.",
+      successA: "We review every application and you'll receive our decision within a few days. Want to come to an event in the meantime? Just register for it on our website.",
       another: 'Submit another application',
       faqLabel: 'Before you apply', faqTitle: 'Questions people ask before applying',
       faqItems: [
-        { q: 'Can I come to something before I join?', a: "Yes. Get in touch with us before the event and we'll let you know how to come along." },
+        { q: 'Can I come to something before I join?', a: "Yes. Register as a guest directly on the event and we'll email you to let you know whether you have a place. If an event is for members only, it says so." },
         { q: 'Do I need to be in my first year?', a: 'No. Whether you’re in your first bachelor semester or finishing your master’s thesis, you’re welcome. That mix is what makes it work.' },
         { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication about an event is in the language of that event.' },
         { q: 'Do I need experience with cases?', a: "No. You don't need any prior knowledge, just curiosity, analytical thinking and an appetite for working on solutions together." }
       ]
+    },
+    register: {
+      subtitle: 'Choose your event, fill in the form, and we confirm your place by email.',
+      pickLabel: 'Open for registration', pickTitle: 'Which event would you like to come to?',
+      noneTitle: 'No event is open for registration right now',
+      noneText: 'New dates appear on the events page. Subscribe to the newsletter to hear first.',
+      unknown: "We couldn't find that event. These are open at the moment:",
+      fullTitle: 'This event is fully booked', closedTitle: 'Registration for this event is closed',
+      stateText: 'Have a look at our other events.',
+      allEvents: 'All events →', change: 'Choose another event',
+      membersNote: 'This event is for members only. Not a member yet? ', membersLink: 'Apply for membership',
+      f: { membership: 'Are you a member of Munich Business Society?', phone: 'Phone number (optional)',
+        semester: 'Current semester of study' },
+      ph: { phone: '+49 …', choose: 'Please choose' },
+      help: { phone: 'Only for short-notice changes to the event.' },
+      membership: [['Mitglied', "Yes, I'm a member"], ['Gast', "No, I'd like to come as a guest"]],
+      semesterMore: '13 or higher', semesterNone: 'Not applicable',
+      required: { membership: 'Please tell us whether you are a member.',
+        semester: 'Please choose your current semester.' },
+      errPhone: "That phone number doesn't look right. Please check it.",
+      errMembers: 'This event is for members only.',
+      note: "This isn't a confirmed place yet. We check every registration and email you to let you know whether you have a place.",
+      submit: 'Send registration →',
+      problems: {
+        event_unknown: "We couldn't find this event. Please reload the page and try again.",
+        event_full: 'This event is now fully booked, so we could not accept your registration.',
+        event_closed: 'Registration for this event is now closed.',
+        event_members_only: 'This event is for members only.'
+      },
+      successTitle: 'Your registration is in',
+      successText: "This isn't a confirmed place yet. We'll email you to let you know whether you have a place."
     },
     contact: {
       subtitle: "Questions? Whether you're a student, a company or just curious.",
@@ -640,7 +722,8 @@ window.MBS_CONTENT = {
       join: 'Bewerben', apply: 'Jetzt bewerben →', aboutArrow: 'Über uns →', menuOpen: 'Menü öffnen', menuClose: 'Menü schließen',
       skip: 'Zum Inhalt springen', home: 'Munich Business Society, zur Startseite', langLabel: 'Sprache',
       dialog: { about: 'Über diese Veranstaltung', expect: 'Was dich erwartet', who: 'Für wen ist das?',
-        cta: 'Jetzt bewerben →', close: 'Dialog schließen' },
+        cta: 'Jetzt anmelden →', close: 'Dialog schließen',
+        full: 'Ausgebucht', closed: 'Anmeldung geschlossen', members: 'Nur für Mitglieder' },
       inPrep: 'in Vorbereitung',
       social: [
         { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/company/munichbusinesssociety' },
@@ -672,7 +755,7 @@ window.MBS_CONTENT = {
     },
     title: { home: 'Münchens erster hochschulübergreifender Case Club', about: 'Über Uns', network: 'Das Netzwerk',
       whatwedo: 'Was wir tun', calendar: 'Termine', membership: 'Mitgliedschaft', companies: 'Für Unternehmen', team: 'Team',
-      join: 'Bewerbung zur Mitgliedschaft', contact: 'Kontakt', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
+      join: 'Bewerbung zur Mitgliedschaft', register: 'Event-Anmeldung', contact: 'Kontakt', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
 
     legal: { impressum: MBS_LEGAL_IMPRESSUM, datenschutz: MBS_LEGAL_DATENSCHUTZ },
 
@@ -703,12 +786,12 @@ window.MBS_CONTENT = {
       { icon: 'users', title: 'Networking-Abende & Stammtisch',
         text: 'Abende zum Kennenlernen über Hochschulgrenzen hinweg, dazu ein lockerer, regelmäßiger Stammtisch zwischen den Case Nights. Kein Pitch, kein Programm, nur gute Gespräche.' }
     ],
-    events: [],
+    events: mbsEvents('de'),
     universities: MBS_UNIVERSITIES.concat(['Andere Hochschule in München']),
 
     home: {
       heroLead: 'Case Nights, Workshops und Partner-Events für Studierende jeder Münchner Hochschule. Immer kostenlos.',
-      whyIntro: 'Egal an welcher Hochschule du studierst: Du kannst mitmachen, und es kostet nichts. Bewirb dich für die Mitgliedschaft, oder melde dich bei uns, wenn du vorher zu einem Event kommen möchtest. Wir glauben: Wer einen Case knacken kann, kann fast jedes Problem strukturieren, ob im Bewerbungsgespräch, im ersten Job oder bei der nächsten großen Entscheidung.',
+      whyIntro: 'Egal an welcher Hochschule du studierst: Du kannst mitmachen, und es kostet nichts. Bewirb dich für die Mitgliedschaft, oder melde dich direkt auf unserer Website an, wenn du vorher zu einem Event kommen möchtest. Wir glauben: Wer einen Case knacken kann, kann fast jedes Problem strukturieren, ob im Bewerbungsgespräch, im ersten Job oder bei der nächsten großen Entscheidung.',
       seeEvents: 'Zu den Terminen', howJoin: 'So läuft die Bewerbung',
       whyLabel: 'Warum es uns gibt', whyTitle: 'Der erste hochschulübergreifende Case Club für ganz München',
       whyP1: 'Jede Münchner Hochschule hat starke Leute und ihre eigene Blase. Die meisten Case- und Networking-Clubs sind an eine einzelne Hochschule gebunden: Sie zeigen die Talente einer Uni, nicht die der ganzen Stadt. Studierende treffen so immer nur ihre eigene Seminargruppe. Gute Case- und Networking-Angebote gibt es, aber sie kosten meist Geld, filtern früh aus oder decken nur ein einzelnes Themenfeld ab.',
@@ -719,10 +802,10 @@ window.MBS_CONTENT = {
       caseStepsLabel: 'Ablauf eines Case',
       caseSteps: ['Problem verstehen', 'Strukturieren', 'Analysieren', 'Empfehlung pitchen'],
       formatsLabel: 'Was wir tun', formatsTitle: 'Sechs Formate – ein Ort',
-      formatsText: 'Case Nights, dazu Case Competitions, Events & Workshops mit Partnern, Guest-Speaker, Skillnights und die Social-Formate, die die Community zusammenhalten. Alles kostenlos. Noch kein Mitglied, willst aber dabei sein? Melde dich bei uns.',
+      formatsText: 'Case Nights, dazu Case Competitions, Events & Workshops mit Partnern, Guest-Speaker, Skillnights und die Social-Formate, die die Community zusammenhalten. Alles kostenlos. Noch kein Mitglied, willst aber dabei sein? Melde dich direkt beim Event an.',
       formatsLink: 'Zum ganzen Programm →',
-      studentH: 'Zwei Wege rein. Beide kostenlos', studentText: 'Bewirb dich für die Mitgliedschaft: kostenlos, für Studierende jeder Münchner Hochschule. Ausgewählt wird über eine Bewerbung und ein kurzes Interview. Noch kein Mitglied, willst aber zu einem Event kommen? Melde dich bei uns.',
-      contactBtn: 'Kontakt aufnehmen →',
+      studentH: 'Zwei Wege rein. Beide kostenlos', studentText: 'Bewirb dich für die Mitgliedschaft: kostenlos, für Studierende jeder Münchner Hochschule. Ausgewählt wird über eine Bewerbung und ein kurzes Interview. Noch kein Mitglied, willst aber zu einem Event kommen? Melde dich direkt beim Event an.',
+      eventsBtn: 'Zu den Events →',
       companyH: 'Sie suchen den direkten Draht zu Münchens Talenten?', companyText: 'Wir bauen ein hochschulübergreifendes Netzwerk auf, das Unternehmen mit Wirtschaftstalenten aus ganz München verbindet. Sprechen Sie uns an, um mehr zu erfahren.',
       partnerBtn: 'Mehr erfahren →'
     },
@@ -784,7 +867,7 @@ window.MBS_CONTENT = {
     whatwedo: {
       subtitle: 'Sechs Formate. Ein Semester. Ganz München.',
       formatsLabel: 'Die Formate', formatsTitle: 'Netzwerk erweitern, Fähigkeit aufbauen oder auffallen',
-      formatsDesc: 'Jedes erweitert dein Netzwerk, baut eine Fähigkeit auf oder macht dich sichtbar, und alle sind kostenlos. Noch kein Mitglied, willst aber zu einem kommen? Melde dich bei uns.',
+      formatsDesc: 'Jedes erweitert dein Netzwerk, baut eine Fähigkeit auf oder macht dich sichtbar, und alle sind kostenlos. Noch kein Mitglied, willst aber zu einem kommen? Melde dich direkt beim Event an.',
       projLabel: 'Partnerprojekte', projTitle: 'Manchmal gibt uns ein Unternehmen ein echtes Problem',
       projText: 'Unternehmen können sich bei uns einbringen: mit einem Case Workshop, einem Partnerprojekt, als Speaker-Host oder als Skillnight-Host. Ein Case Workshop bringt eine echte Geschäftsfrage direkt zu unseren Studierenden. Ein Partnerprojekt ist ein kleines Team aus Mitgliedern, das an einer definierten Fragestellung arbeitet und am Ende beim Unternehmen präsentiert.',
       projLink: 'Unternehmen, Projekt aufsetzen →',
@@ -815,7 +898,7 @@ window.MBS_CONTENT = {
       ],
       processLabel: 'So wirst du Mitglied', processTitle: 'Von der Bewerbung bis zum Vollmitglied',
       process: [
-        { title: 'Erst kennenlernen, wenn du magst', text: 'Du willst uns erst erleben, bevor du dich bewirbst? Melde dich bei uns und komm als Gast zu einem Event. Du bist dir schon sicher? Dann bewirb dich direkt online. Das Formular dauert nur ein paar Minuten, wenn du deinen Lebenslauf und deine Immatrikulationsbescheinigung bereithältst. Außerdem fragen wir nach deinen Daten, deinem Studium, deinen fachlichen Interessen und danach, was du dir von der Munich Business Society erhoffst.' },
+        { title: 'Erst kennenlernen, wenn du magst', text: 'Du willst uns erst erleben, bevor du dich bewirbst? Melde dich auf unserer Website für ein Event an und komm als Gast vorbei. Du bist dir schon sicher? Dann bewirb dich direkt online. Das Formular dauert nur ein paar Minuten, wenn du deinen Lebenslauf und deine Immatrikulationsbescheinigung bereithältst. Außerdem fragen wir nach deinen Daten, deinem Studium, deinen fachlichen Interessen und danach, was du dir von der Munich Business Society erhoffst.' },
         { title: 'Interview', text: 'Locker und zum gegenseitigen Kennenlernen. Wir wollen mehr über dich, dein Studium und deine Motivation erfahren, und du kannst uns alles über den Verein fragen. Einen Case musst du nicht vorbereiten.' },
         { title: 'Aufnahmeentscheidung', text: 'Nach den Interviews entscheiden wir gemeinsam und melden uns bei allen, egal ob Zu- oder Absage.' },
         { title: 'Vollmitglied ab sofort', text: 'Mit der Zusage bist du ab dem ersten Tag Vollmitglied: Alle Formate stehen dir offen, du lernst die anderen Mitglieder kennen und kannst eine Rolle übernehmen, wenn du willst. Kostenlos, mit Stimmrecht ab der nächsten Mitgliederversammlung.' }
@@ -854,7 +937,6 @@ window.MBS_CONTENT = {
       ],
       partnersLabel: 'Gründungspartner', partnersTitle: 'Werden Sie einer unserer ersten Partner',
       partnersDesc: 'Wir wählen gerade unsere Gründungspartner aus. Sie gestalten unsere ersten Partner-Events und Workshops mit uns, statt sich in ein fertiges Programm einzureihen.',
-      partnersPerks: 'Was Gründungspartner bekommen: [Leistungen: Vorstand bestätigt]',
       partnersBtn: 'Darüber sprechen →',
       faqLabel: 'Fragen von Unternehmen', faqTitle: 'Bevor Sie uns schreiben',
       faqItems: [
@@ -897,10 +979,10 @@ window.MBS_CONTENT = {
         { q: 'Was kostet es?', a: 'Nichts. Die Mitgliedschaft ist zu 100 % kostenlos. Wir prüfen jede Bewerbung und teilen dir unsere Entscheidung mit. Wir finanzieren uns über Sponsoren und Partner, nicht über die Studierenden.' },
         { q: 'Ich bin für ein Auslandssemester hier. Lohnt sich der Beitritt?', a: 'Ja, unbedingt. Es kostet nichts, und das Netzwerk bleibt, auch wenn du die Stadt verlässt.' },
         { q: 'Muss ich im ersten Semester sein?', a: "Nein. Ob erstes Bachelor-Semester oder Masterarbeit: Du bist willkommen. Genau diese Mischung macht's aus." },
-        { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich vor dem Event bei uns, und wir sagen dir, wie du dabei sein kannst.' },
+        { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich direkt beim Event als Gast an, und wir schreiben dir per E-Mail, ob du einen Platz hast. Ist ein Event nur für Mitglieder, steht das dabei.' },
         { q: 'Wie werden Unternehmen Teil davon?', a: 'Über die Seite „Für Unternehmen". Wir arbeiten mit Arbeitgebern an Events, Case-Challenges und Projekten, und teilen ihre Stellen mit Mitgliedern.' }
       ],
-      stillText: 'Noch am Abwägen? Melde dich bei uns und komm zu einem Event, bevor du entscheidest.',
+      stillText: 'Noch am Abwägen? Melde dich für ein Event an und komm vorbei, bevor du entscheidest.',
       joinBtn: 'Auf die Liste →', seeBtn: 'Zu den Terminen'
     },
     join: {
@@ -912,7 +994,6 @@ window.MBS_CONTENT = {
         interests: 'Bitte gib mindestens ein Thema an.', cv: 'Bitte lade deinen Lebenslauf hoch.',
         enrollment: 'Bitte lade deine Immatrikulationsbescheinigung hoch.' },
       errEmail: 'Diese E-Mail-Adresse sieht nicht vollständig aus. Bitte prüf sie.',
-      errConsent: 'Bitte stimme der Verarbeitung deiner Daten zu, damit wir uns melden können.',
       errOne: 'Ein Feld braucht noch deine Aufmerksamkeit.', errMany: 'Felder brauchen noch deine Aufmerksamkeit.',
       submitting: 'Wird gesendet…',
       sendError: 'Beim Senden ist etwas schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
@@ -937,18 +1018,49 @@ window.MBS_CONTENT = {
       studyProgramOther: 'Anderer Studiengang',
       languages: ['Deutsch', 'Englisch', 'Beide / keine Präferenz'],
       note: 'Wir prüfen jede Bewerbung und melden uns innerhalb weniger Tage. Kommst du in die engere Auswahl, laden wir dich vor der finalen Entscheidung zu einem kurzen Interview ein. Schreib oben dazu, wenn du eine Rolle wie Case Coach oder Campus Lead willst. Wir melden uns dazu separat.',
-      consent: 'Ich habe die ', consentLink: 'Datenschutzerklärung', consentEnd: ' gelesen und stimme der Verarbeitung meiner Daten zu.',
+      privacy: 'Informationen zur Verarbeitung deiner Daten findest du in der ', privacyLink: 'Datenschutzerklärung', privacyEnd: '.',
       submit: 'Bewerbung absenden →',
       successTitle: 'Deine Bewerbung ist eingegangen',
-      successA: 'Wir prüfen sie und du erhältst unsere Entscheidung innerhalb weniger Tage. Du willst in der Zwischenzeit zu einem Event kommen? Melde dich einfach bei uns.',
+      successA: 'Wir prüfen sie und du erhältst unsere Entscheidung innerhalb weniger Tage. Du willst in der Zwischenzeit zu einem Event kommen? Melde dich einfach auf unserer Website dafür an.',
       another: 'Weitere Bewerbung senden',
       faqLabel: 'Vor der Bewerbung', faqTitle: 'Die Fragen, die vor der Bewerbung aufkommen',
       faqItems: [
-        { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich vor dem Event bei uns, und wir sagen dir, wie du dabei sein kannst.' },
+        { q: 'Kann ich zu etwas kommen, bevor ich beitrete?', a: 'Ja. Melde dich direkt beim Event als Gast an, und wir schreiben dir per E-Mail, ob du einen Platz hast. Ist ein Event nur für Mitglieder, steht das dabei.' },
         { q: 'Muss ich im ersten Semester sein?', a: "Nein. Ob erstes Bachelor-Semester oder Masterarbeit: Du bist willkommen. Genau diese Mischung macht's aus." },
         { q: 'Ist alles auf Deutsch oder Englisch?', a: 'Beides. Events laufen in der Sprache, die zum Raum und zur:zum Speaker:in passt; schriftlich kommunizieren wir in der Sprache des jeweiligen Events.' },
         { q: 'Brauche ich Erfahrung mit Cases?', a: 'Nein. Vorwissen brauchst du nicht, nur Neugier, analytisches Verständnis und Lust, gemeinsam an Lösungen zu arbeiten.' }
       ]
+    },
+    register: {
+      subtitle: 'Event wählen, Formular ausfüllen, und wir bestätigen dir deinen Platz per E-Mail.',
+      pickLabel: 'Anmeldung offen', pickTitle: 'Zu welchem Event möchtest du kommen?',
+      noneTitle: 'Gerade ist keine Anmeldung offen',
+      noneText: 'Neue Termine findest du auf der Eventseite. Abonniere den Newsletter, um es zuerst zu erfahren.',
+      unknown: 'Dieses Event haben wir nicht gefunden. Für diese kannst du dich gerade anmelden:',
+      fullTitle: 'Dieses Event ist ausgebucht', closedTitle: 'Die Anmeldung für dieses Event ist geschlossen',
+      stateText: 'Schau dir gern unsere anderen Events an.',
+      allEvents: 'Alle Events →', change: 'Anderes Event wählen',
+      membersNote: 'Dieses Event ist nur für Mitglieder. Noch nicht dabei? ', membersLink: 'Bewirb dich für die Mitgliedschaft',
+      f: { membership: 'Bist du Mitglied der Munich Business Society?', phone: 'Telefonnummer (freiwillig)',
+        semester: 'Aktuelles Fachsemester' },
+      ph: { phone: '+49 …', choose: 'Bitte wählen' },
+      help: { phone: 'Nur für kurzfristige Änderungen zum Event.' },
+      membership: [['Mitglied', 'Ja, ich bin Mitglied'], ['Gast', 'Nein, ich möchte als Gast kommen']],
+      semesterMore: '13 oder höher', semesterNone: 'Nicht zutreffend',
+      required: { membership: 'Bitte gib an, ob du Mitglied bist.',
+        semester: 'Bitte wähle dein aktuelles Fachsemester.' },
+      errPhone: 'Diese Telefonnummer sieht nicht richtig aus. Bitte prüf sie.',
+      errMembers: 'Dieses Event ist nur für Mitglieder.',
+      note: 'Das ist noch keine feste Zusage. Wir prüfen jede Anmeldung und schreiben dir per E-Mail, ob du einen Platz hast.',
+      submit: 'Anmeldung absenden →',
+      problems: {
+        event_unknown: 'Wir konnten dieses Event nicht finden. Bitte lade die Seite neu und versuch es noch einmal.',
+        event_full: 'Dieses Event ist inzwischen ausgebucht. Deine Anmeldung konnten wir deshalb nicht annehmen.',
+        event_closed: 'Die Anmeldung für dieses Event ist inzwischen geschlossen.',
+        event_members_only: 'Dieses Event ist nur für Mitglieder.'
+      },
+      successTitle: 'Deine Anmeldung ist eingegangen',
+      successText: 'Das ist noch keine feste Zusage. Wir schreiben dir per E-Mail, ob du einen Platz hast.'
     },
     contact: {
       subtitle: 'Fragen? Egal ob Studierende:r, Unternehmen oder einfach neugierig.',
@@ -985,7 +1097,7 @@ window.MBS_SET_LANG = function (lang) {
   try { window.localStorage.setItem('mbs-lang', lang); } catch (e) { /* ignore */ }
 };
 
-/* Form backend (Join, Contact, Newsletter — see worker/README.md). Points at
+/* Form backend (Join, Event registration, Contact, Newsletter — see worker/README.md). Points at
    a local Worker when the site itself is being served from localhost (see
    worker/README.md's "Local development"), and at the deployed Worker
    otherwise. */
@@ -997,7 +1109,7 @@ window.MBS_API_ENDPOINT = (function () {
     : 'https://mbs-website.nicrporter.workers.dev/submit';
 })();
 
-/* Shared submit helper for all three forms. Appends the bookkeeping fields
+/* Shared submit helper for all four forms. Appends the bookkeeping fields
    the Worker expects (form type, current language, and whatever honeypot/
    timestamp fields that form's own JSX already put in `formData`), posts as
    multipart/form-data (do NOT set a Content-Type header — the browser sets

@@ -35,6 +35,18 @@ export function joinNotification(formData, files) {
   return wrap('New membership application', rows);
 }
 
+// Deliberately minimal: the details stay in the Sheet, so there are fewer
+// copies of personal data to delete.
+export function eventNotification(formData, event, spreadsheetId) {
+  const sheetUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(spreadsheetId)}/edit`;
+  const rows = [
+    row('Event', `${esc(event.de.title)} (${esc(event.id)})`),
+    row('Name', `${esc(formData.get('firstname'))} ${esc(formData.get('lastname'))}`),
+    row('Details', `<a href="${sheetUrl}">Open the Sheet</a>`)
+  ].join('');
+  return wrap('New event registration', rows);
+}
+
 export function contactNotification(formData) {
   const rows = [
     row('Name', `${esc(formData.get('firstname'))} ${esc(formData.get('lastname'))}`),

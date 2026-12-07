@@ -89,7 +89,8 @@ function CalendarScreen({ C, openEvent }) {
             <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {C.events.map(e => (
                 <EventListItem key={e.id} day={e.day} month={e.month} title={e.title} tag={e.tag}
-                  location={e.location} time={e.time} onClick={() => openEvent(e.id)}>{e.teaser}</EventListItem>
+                  location={e.location} time={e.time} status={C.ui.dialog[window.MBS_EVENT_STATE(e)]}
+                  onClick={() => openEvent(e.id)}>{e.teaser}</EventListItem>
               ))}
             </div>
           </Section>

@@ -2,12 +2,14 @@ import { corsHeaders, handlePreflight, jsonResponse } from './lib/cors.js';
 import { looksLikeSpam } from './lib/spam.js';
 import { validate } from './lib/validate.js';
 import { storeJoinFiles, getStoredFile } from './lib/files.js';
+import { handleDecision } from './decision.js';
+import { findEvent, registrationProblem } from './lib/events.js';
 import { appendRow } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
-import { joinNotification, contactNotification, newsletterNotification } from './templates/notify.js';
+import { joinNotification, eventNotification, contactNotification, newsletterNotification } from './templates/notify.js';
 import { confirmationFor } from './templates/confirm.js';
 
-const EMAIL_FIELD = { join: 'email', contact: 'email', newsletter: 'news_email' };
+const EMAIL_FIELD = { join: 'email', event: 'email', contact: 'email', newsletter: 'news_email' };
 
 // Munich local time (CET/CEST), not UTC — readable at a glance in the Sheet
 // and auto-recognized by Google Sheets as a date/time value.
@@ -31,7 +33,7 @@ async function handleSubmit(request, env) {
   }
 
   const formType = String(formData.get('formType') || '');
-  if (!['join', 'contact', 'newsletter'].includes(formType)) {
+  if (!['join', 'event', 'contact', 'newsletter'].includes(formType)) {
     return jsonResponse({ ok: false, error: 'unknown_form_type' }, 400, request, env);
   }
 
@@ -43,6 +45,12 @@ async function handleSubmit(request, env) {
   const { valid, errors } = validate(formType, formData);
   if (!valid) {
     return jsonResponse({ ok: false, errors }, 400, request, env);
+  }
+
+  const event = formType === 'event' ? findEvent(formData.get('event_id')) : null;
+  if (formType === 'event') {
+    const problem = registrationProblem(event, String(formData.get('membership')).trim());
+    if (problem) return jsonResponse({ ok: false, error: problem }, 409, request, env);
   }
 
   const submissionId = crypto.randomUUID();
@@ -63,23 +71,31 @@ async function handleSubmit(request, env) {
 
   let sheetOk = false;
   try {
-    if (env.SPREADSHEET_ID) {
-      const row = buildSheetRow(formType, formData, submittedAt, files);
-      await appendRow(env, sheetTabFor(formType), row);
+    const spreadsheetId = formType === 'event' ? env.EVENTS_SPREADSHEET_ID : env.SPREADSHEET_ID;
+    if (spreadsheetId) {
+      const row = buildSheetRow(formType, formData, submittedAt, files, event, lang, submissionId);
+      await appendRow(env, spreadsheetId, sheetTabFor(formType), row);
       sheetOk = true;
     }
   } catch (e) {
     console.error('Sheet append failed:', e);
   }
 
+  // The event notification email only links to the Sheet, so without the row
+  // the registration would be lost. Report the failure and send no emails.
+  if (formType === 'event' && !sheetOk) {
+    return jsonResponse({ ok: false, error: 'delivery_failed' }, 502, request, env);
+  }
+
   let notifyOk = false;
   try {
-    const html = buildNotificationHtml(formType, formData, files);
+    const html = buildNotificationHtml(formType, formData, files, env, event);
     await sendEmail(env, {
       to: env.NOTIFY_TO_EMAIL,
-      subject: notificationSubject(formType),
+      subject: notificationSubject(formType, event),
       html,
-      replyTo: String(formData.get(EMAIL_FIELD[formType]) || '') || undefined
+      // The event notification leaves out contact details, so no reply-to either.
+      replyTo: formType === 'event' ? undefined : String(formData.get(EMAIL_FIELD[formType]) || '') || undefined
     });
     notifyOk = true;
   } catch (e) {
@@ -88,13 +104,16 @@ async function handleSubmit(request, env) {
 
   // Auto-reply is a nice-to-have; its failure never changes the response.
   try {
-    const confirmation = confirmationFor(formType, lang);
+    const confirmation = confirmationFor(formType, lang, event);
     const submitterEmail = String(formData.get(EMAIL_FIELD[formType]) || '').trim();
     if (confirmation && submitterEmail) {
       await sendEmail(env, {
         to: submitterEmail,
         subject: confirmation.subject,
-        html: confirmation.html
+        html: confirmation.html,
+        template: confirmation.template,
+        // Event replies (questions, cancellations) should reach the board, not no-reply@.
+        replyTo: formType === 'event' ? env.NOTIFY_TO_EMAIL : undefined
       });
     }
   } catch (e) {
@@ -111,24 +130,26 @@ async function handleSubmit(request, env) {
 }
 
 function sheetTabFor(formType) {
-  return { join: 'Join', contact: 'Contact', newsletter: 'Newsletter' }[formType];
+  return { join: 'Join', event: 'Events', contact: 'Contact', newsletter: 'Newsletter' }[formType];
 }
 
-function notificationSubject(formType) {
+function notificationSubject(formType, event) {
   return {
     join: 'New membership application',
+    event: event && `New event registration: ${event.de.title}`,
     contact: 'New contact form message',
     newsletter: 'New newsletter signup'
   }[formType];
 }
 
-function buildNotificationHtml(formType, formData, files) {
+function buildNotificationHtml(formType, formData, files, env, event) {
   if (formType === 'join') return joinNotification(formData, files);
+  if (formType === 'event') return eventNotification(formData, event, env.EVENTS_SPREADSHEET_ID);
   if (formType === 'contact') return contactNotification(formData);
   return newsletterNotification(formData);
 }
 
-function buildSheetRow(formType, formData, submittedAt, files) {
+function buildSheetRow(formType, formData, submittedAt, files, event, lang, submissionId) {
   if (formType === 'join') {
     return [
       submittedAt,
@@ -143,6 +164,26 @@ function buildSheetRow(formType, formData, submittedAt, files) {
       formData.get('interests') || '',
       files.cv ? files.cv.url : '',
       files.enrollment ? files.enrollment.url : ''
+    ];
+  }
+  if (formType === 'event') {
+    return [
+      submittedAt,
+      'offen', // Status: the board changes this to "zugesagt" / "abgesagt"
+      event.id,
+      event.de.title, // always German, so the Sheet can be filtered by event
+      event.iso,
+      formData.get('membership') || '',
+      formData.get('firstname') || '',
+      formData.get('lastname') || '',
+      formData.get('email') || '',
+      formData.get('phone') || '',
+      formData.get('university') || '',
+      formData.get('level') || '',
+      formData.get('studyprogram') || '',
+      formData.get('semester') || '',
+      lang, // language for the confirmed/declined email
+      submissionId // the next column, "Mail", is filled in by apps-script/Code.gs
     ];
   }
   if (formType === 'contact') {
@@ -189,6 +230,15 @@ export default {
         return await handleSubmit(request, env);
       } catch (e) {
         console.error('Unhandled /submit error:', e);
+        return jsonResponse({ ok: false, error: 'server_error' }, 500, request, env);
+      }
+    }
+
+    if (request.method === 'POST' && url.pathname === '/event-decision') {
+      try {
+        return await handleDecision(request, env);
+      } catch (e) {
+        console.error('Unhandled /event-decision error:', e);
         return jsonResponse({ ok: false, error: 'server_error' }, 500, request, env);
       }
     }

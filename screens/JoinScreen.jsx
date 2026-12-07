@@ -4,7 +4,7 @@ const { Button, Badge, Card, SectionHeading, StatTile, Avatar, Icon,
   EventListItem, MemberCard, ProfileCard, FaqItem, Timeline, DataTable, Modal,
   Section } = window.MBSDesignSystem_f206f7;
 
-const JOIN_ORDER = ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation', 'interests', 'cv', 'enrollment', 'consent'];
+const JOIN_ORDER = ['firstname', 'lastname', 'email', 'university', 'level', 'studyprogram', 'language', 'motivation', 'interests', 'cv', 'enrollment'];
 
 function validateJoin(data, J) {
   const errors = {};
@@ -16,7 +16,6 @@ function validateJoin(data, J) {
   });
   const email = String(data.get('email') || '').trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = J.errEmail;
-  if (!data.get('consent')) errors.consent = J.errConsent;
   return errors;
 }
 
@@ -161,18 +160,11 @@ function JoinScreen({ C }) {
 
               <FormNote tone="alt">{J.note}</FormNote>
 
-              <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <div>
-                  <Checkbox name="consent" value="yes" onChange={clear('consent')}
-                    aria-invalid={errors.consent ? 'true' : undefined}
-                    aria-describedby={errors.consent ? 'consent-msg' : undefined}
-                    label={<span>{J.consent}<a href={ROUTES.datenschutz} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>{J.consentLink}</a>{J.consentEnd}</span>} />
-                  {errors.consent && (
-                    <span id="consent-msg" role="alert" style={{ display: 'block', marginTop: '6px', fontSize: '12px', color: 'var(--mbs-danger)' }}>{errors.consent}</span>
-                  )}
-                </div>
-                <Button variant="navy" block type="submit" disabled={submitting}>{submitting ? J.submitting : J.submit}</Button>
-              </div>
+              {/* Information only: the legal basis is not consent, so nothing to tick. */}
+              <p style={{ fontSize: '13px', lineHeight: 1.7, color: 'var(--mbs-gray)', margin: '20px 0' }}>
+                {J.privacy}<a href={ROUTES.datenschutz} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>{J.privacyLink}</a>{J.privacyEnd}
+              </p>
+              <Button variant="navy" block type="submit" disabled={submitting}>{submitting ? J.submitting : J.submit}</Button>
             </form>
           )}
         </div>

@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="description" content="Munich's first cross-university case club.">
-<link rel="stylesheet" href="/design-system/styles.css?v=d8ffceb741">
-<link rel="stylesheet" href="/site.css?v=d8ffceb741">
+<link rel="stylesheet" href="/design-system/styles.css?v=ccae26dfde">
+<link rel="stylesheet" href="/site.css?v=ccae26dfde">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 </head>
 <body>
@@ -17,9 +17,10 @@
 <script src="/vendor/react.development.js"></script>
 <script src="/vendor/react-dom.development.js"></script>
 <script src="/vendor/babel.min.js"></script>
-<script src="/design-system/_ds_bundle.js?v=d8ffceb741"></script>
-<script src="/screens/data.js?v=d8ffceb741"></script>
-<script src="/site.js?v=d8ffceb741"></script>
+<script src="/design-system/_ds_bundle.js?v=ccae26dfde"></script>
+<script src="/screens/events.js?v=ccae26dfde"></script>
+<script src="/screens/data.js?v=ccae26dfde"></script>
+<script src="/site.js?v=ccae26dfde"></script>
 <script type="text/babel" data-presets="react">
 /* MBS site patches — loaded ahead of every screen, patches the design system in place.
  *
@@ -780,7 +781,7 @@ function Timeline({ items = [], style }) {
    stays a heading and the control gets a proper name. The gold date chip moves
    to the surface gold (navy on brand gold was 4.00:1 for the month). */
 
-function EventListItem({ day, month, title, tag, children, location, time, onClick, style }) {
+function EventListItem({ day, month, title, tag, status, children, location, time, onClick, style }) {
   const [over, setOver] = React.useState(false);
   return (
     <div className={'mbs-eventrow' + (onClick ? ' mbs-rowcard' : '')}
@@ -806,6 +807,7 @@ function EventListItem({ day, month, title, tag, children, location, time, onCli
               : title}
           </h3>
           {tag && <Badge variant="gold">{tag}</Badge>}
+          {status && <Badge variant="tag">{status}</Badge>}
         </div>
         <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-gray)', lineHeight: 1.6, margin: '0 0 8px' }}>{children}</p>
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--mbs-gray-light)' }}>
@@ -1052,7 +1054,6 @@ function CompaniesScreen({ C }) {
         <div className="mbs-founding" data-reveal>
           <div>
             <SectionHeading title={K.partnersTitle} desc={K.partnersDesc} />
-            <p style={{ fontSize: '14px', color: 'var(--mbs-navy)', lineHeight: 1.7, margin: '16px 0 0' }}>{MBS_PH(K.partnersPerks)}</p>
           </div>
           <Button variant="gold" href={ROUTES.contact}>{K.partnersBtn}</Button>
         </div>
@@ -1084,8 +1085,8 @@ function CompaniesScreen({ C }) {
 Object.assign(window, { CompaniesScreen });
 /* ---------- page shell -----------------------------------------------------
    Navigation is plain hrefs (see screens/_patches.jsx), so the header works
-   without JavaScript and every nav item is keyboard reachable. `go` remains for
-   the one place a script still has to navigate: the dialog's own CTA.
+   without JavaScript and every nav item is keyboard reachable. The event
+   dialog's button links to the registration form for that event.
 
    Both languages ship in data.js; the shell holds the active language in state,
    the header's DE/EN tab flips it in place, and the choice persists in
@@ -1093,7 +1094,6 @@ Object.assign(window, { CompaniesScreen });
 
 const ROUTES = window.MBS_ROUTES;
 const ACTIVE = 'companies';
-const go = id => { window.location.href = ROUTES[id] || ROUTES.home; };
 
 function Page() {
   const lang = window.MBS_GET_LANG();
@@ -1125,6 +1125,7 @@ function Page() {
   }, [ev]);
 
   const dlg = C.ui.dialog;
+  const evState = ev && window.MBS_EVENT_STATE(ev);
 
   return (
     <div style={{ position: 'relative' }}>
@@ -1141,7 +1142,9 @@ function Page() {
         <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
           <Modal tag={ev.tag} title={ev.title} onClose={closeEvent} closeLabel={dlg.close}
             meta={[ev.date, ev.time, ev.location]}
-            footer={<Button variant="gold" block onClick={() => { closeEvent(); go('join'); }}>{dlg.cta}</Button>}>
+            footer={evState === 'open'
+              ? <Button variant="gold" block href={ROUTES.register + '?for=' + encodeURIComponent(ev.id)}>{dlg.cta}</Button>
+              : <Button variant="gold" block disabled>{dlg[evState]}</Button>}>
             <h3 style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', margin: '0 0 8px' }}>{dlg.about}</h3>
             <p style={{ fontSize: '14px', lineHeight: 1.8 }}>{ev.about}</p>
             <h3 style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', margin: '24px 0 8px' }}>{dlg.expect}</h3>
@@ -1151,7 +1154,8 @@ function Page() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--mbs-border)', fontSize: '13px', color: 'var(--mbs-gray)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="pin" size="15px" />{ev.location}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="clock" size="15px" />{ev.time}</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{ev.capacity}</span>
+              {ev.capacity && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{ev.capacity}</span>}
+              {ev.access === 'members' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{dlg.members}</span>}
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="star" size="15px" />{ev.price}</span>
             </div>
           </Modal>

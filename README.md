@@ -1,11 +1,11 @@
 # Munich Business Society — local website
 
-Ten pages wired into a browsable website, **bilingual (English EN-GB + German)**,
+Eleven pages wired into a browsable website, **bilingual (English EN-GB + German)**,
 with the cross-university positioning from the copy deck (v1.0). Every nav item,
 logo, and in-page button loads a real page; the event dialog opens, closes on Esc,
 and can be deep-linked. The site itself fetches nothing from the internet — React,
-Babel and both webfonts are vendored locally. Two exceptions: the Join, Contact
-and Newsletter forms post to a small external backend (see `worker/README.md`),
+Babel and both webfonts are vendored locally. Two exceptions: the Join, Event
+registration, Contact and Newsletter forms post to a small external backend (see `worker/README.md`),
 and every page loads Cloudflare's Web Analytics beacon — cookie-free, no
 visitor-level tracking, see `datenschutz/index.html` for the privacy-policy
 section and `build/build.py`'s `PAGE` template for the script tag itself.
@@ -119,6 +119,58 @@ emailed or put behind any URL. Navigation switches to hash routes
 event dialog. Rebuild it after any change to `screens/` or `site.css` — it does
 not update itself when `build.py` runs.
 
+## Posting an event
+
+1. Add an entry to `events.json`. Separate several events with a comma. All
+   fields are required except `capacity`:
+
+   ```json
+   [
+     {
+       "id": "case-night-2027-01",
+       "iso": "2027-01-20",
+       "time": "18:30–21:00",
+       "location": "Venue, street",
+       "capacity": 30,
+       "access": "all",
+       "registration": "open",
+       "en": { "tag": "Case Night", "title": "…", "teaser": "…", "about": "…", "expect": "…", "audience": "…" },
+       "de": { "tag": "Case Night", "title": "…", "teaser": "…", "about": "…", "expect": "…", "audience": "…" }
+     }
+   ]
+   ```
+
+   Never change an `id` once it's published: links and the Sheet refer to it.
+   `capacity` is only shown, places are not counted. `time` must be start and
+   end with a long dash, like `18:30–21:00`: the calendar file is made from it.
+2. Run `python3 build/build.py`. It stops and lists any mistakes in
+   `events.json`. Otherwise it also updates `screens/events.js` (site) and
+   `worker/src/events.js` (form backend). Don't edit those two by hand.
+3. Commit everything, including both generated files, and push to `main`.
+   The push deploys the Worker, which needs the new list too. Until both the
+   site and the Worker are updated (usually a minute or two), a new event can
+   be rejected as unknown.
+
+The event then appears in the calendar, and its "Register now" button opens
+`/register/?for=<id>`. That link can be shared directly, e.g. on Instagram.
+
+- **Fully booked:** set `"registration": "full"`. **Stop registration:** `"closed"`.
+  It also closes by itself the day after the event. Rebuild and publish after
+  a change.
+- **Members only:** set `"access": "members"`. Membership is self-declared (the
+  site has no login), so check it when confirming places.
+- **Registrations** land in their own Sheet ("Munich Business
+  Society Event-Anmeldungen", tab `Events`) with the status `offen`.
+  The automatic email (Resend templates `event-received-de` and `-en`, which
+  must be published) shows the event details but only confirms receipt. The board sets the status to
+  `zugesagt` or `abgesagt` and sends the emails from the Sheet's **MBS Events**
+  menu (setup: `worker/README.md`).
+- **Custom text per event (optional):** add `"confirmNote"` and/or
+  `"declineNote"` to both `"en"` and `"de"`. Each is one paragraph of up to 600
+  characters, shown in the confirmed or declined email. Don't put anything
+  confidential there (door codes, private links): it isn't shown on the site,
+  but `events.json` can be read publicly.
+
 ## Changing things
 
 Edit the copies in `screens/`, then regenerate:
@@ -151,7 +203,7 @@ cd /Users/np/projects/mbs-website && printf '@import url("../../fonts/fonts.css"
 - **Impressum and Datenschutzerklärung are board drafts, not final.** Both pages
   exist (`impressum.html`, `datenschutz.html`, sourced from `MBS_LEGAL_IMPRESSUM`
   and `MBS_LEGAL_DATENSCHUTZ` in `screens/data.js`) and are linked from the footer
-  and the Join form's consent checkbox, but every `[...]` field — address, board
+  and the privacy notes on the Join and event registration forms, but every `[...]` field — address, board
   names, register number, hosting provider, whether Google Analytics/Fonts/Maps
   are actually used — still needs the board to fill in or strike before this goes
   public. Statutes (Satzung) still show *(in Vorbereitung)* in the footer; add that

@@ -1,7 +1,8 @@
 # MBS forms backend
 
-A Cloudflare Worker that receives the three website forms (Join, Contact,
-Newsletter — see `../screens/JoinScreen.jsx`, `../screens/ContactScreen.jsx`,
+A Cloudflare Worker that receives the four website forms (Join, Event
+registration, Contact, Newsletter — see `../screens/JoinScreen.jsx`,
+`../screens/RegisterScreen.jsx`, `../screens/ContactScreen.jsx`,
 `../screens/_patches.jsx`'s `Newsletter`), then:
 
 - emails a notification to `munichbusinesssociety@gmail.com` (via Resend)
@@ -49,14 +50,22 @@ npx wrangler r2 bucket create mbs-form-uploads
    exactly `Join`, `Contact`, `Newsletter`. Give each a header row matching
    the columns `index.js`'s `buildSheetRow()` writes (timestamp first, then
    the form's fields in order — check that function if unsure).
-5. Share the Sheet with the service account's `client_email` address, with
+   Event registrations go to a second, separate Sheet ("Munich Business
+   Society Event-Anmeldungen") with one tab named exactly `Events`. Its
+   header row (17 columns):
+   `Eingang | Status | Event-ID | Event | Event-Datum | Mitglied/Gast | Vorname | Nachname | E-Mail | Telefon | Hochschule | Niveau | Studiengang | Fachsemester | Sprache | Anmelde-ID | Mail`.
+   Every new row starts with the status `offen`; the board sets it to
+   `zugesagt` or `abgesagt` and sends the emails from the Sheet's menu (see
+   "Confirmed and declined emails"). `Mail` shows which one was sent last and
+   when. Only the script writes to it, so don't edit it by hand.
+5. Share both Sheets with the service account's `client_email` address, with
    **Editor** access.
-6. Copy the Sheet's ID from its URL (`.../spreadsheets/d/THIS_PART/edit`).
+6. Copy each Sheet's ID from its URL (`.../spreadsheets/d/THIS_PART/edit`).
 
 ## Configuration
 
-Edit `wrangler.toml`'s `[vars]` block: set `SPREADSHEET_ID` from step 3.6
-above. `NOTIFY_TO_EMAIL`, `ALLOWED_ORIGINS` and `FROM_EMAIL` already have
+Edit `wrangler.toml`'s `[vars]` block: set `SPREADSHEET_ID` and
+`EVENTS_SPREADSHEET_ID` from step 3.6 above. `NOTIFY_TO_EMAIL`, `ALLOWED_ORIGINS` and `FROM_EMAIL` already have
 sensible production defaults — change `FROM_EMAIL` if you verified a
 different sending domain/subdomain in Resend than the default.
 
@@ -73,7 +82,48 @@ npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_B64
 npx wrangler secret put ADMIN_FILE_TOKEN
 # a long random string used to gate /files/:key downloads, e.g.:
 #   openssl rand -hex 32
+
+npx wrangler secret put DECISION_SECRET
+# another long random string (32+ characters), shared only with the Sheet's
+# script (see below). Without it, /event-decision rejects every request.
 ```
+
+## Confirmed and declined emails
+
+The board sets a registration's status to `zugesagt` or `abgesagt`, then picks
+**MBS Events > Zu- und Absagen senden …** in the Sheet. The script shows how
+many emails would go out per event, and only sends after a "Yes". The Worker's
+`POST /event-decision` sends each one through Resend, with a calendar file for
+confirmed places.
+
+One-time setup:
+
+1. Deploy the Worker, and set its `DECISION_SECRET` (see above).
+2. Publish the Resend templates `event-confirmed-de/-en` and
+   `event-declined-de/-en` with the `EVENT_NOTE` variable.
+3. In the event Sheet, open **Extensions > Apps Script**, replace the contents
+   with `apps-script/Code.gs`, and save.
+4. In the Apps Script **Project Settings**, add a script property named
+   `DECISION_SECRET` with exactly the same value. Never put it in the code or
+   in a cell. Anyone who can edit the Sheet can open the script and read it.
+5. Reload the Sheet and run **MBS Events > Spalten einrichten** once. Google
+   asks for permission the first time. This also replaces the unused
+   `Geschlecht` column. Do this before the first real registration.
+
+How it avoids wrong or double emails:
+
+- A person who already got the current decision isn't emailed again. If the
+  decision changes later, the new email goes out, and the question before
+  sending points it out.
+- If somebody is marked as decided in more than one row for the same event,
+  none of those rows is sent until only one is left.
+- Every send has an idempotency key, so repeating it within 24 hours after a
+  dropped connection doesn't send it twice. If the event changed in between,
+  Resend rejects the repeat. Check Resend's log before trying again.
+- Nothing is sent for events that are over or not in the deployed list.
+- Resend's daily limit counts every email. On the free plan (100 a day), each
+  registration already uses two. When the limit is reached, the script stops.
+  Run it again later for the rest.
 
 ## Local development
 
@@ -100,7 +150,7 @@ served from `localhost`.
 npm run deploy
 ```
 
-This publishes to `https://mbs-forms.<your-account>.workers.dev`. Confirm
+This publishes to `https://mbs-website.<your-account>.workers.dev`. Confirm
 that exact URL matches the production branch of `window.MBS_API_ENDPOINT` in
 `../screens/data.js` — if your Worker subdomain differs, update it there and
 rerun `../build/build.py` and `../build/build_single.py`.
@@ -127,8 +177,22 @@ rerun `../build/build.py` and `../build/build_single.py`.
 ## Known limits
 
 - The required-field list in `lib/validate.js` is hand-duplicated from the
-  frontend (`screens/JoinScreen.jsx`, `screens/ContactScreen.jsx`,
+  frontend (`screens/JoinScreen.jsx`, `screens/RegisterScreen.jsx`, `screens/ContactScreen.jsx`,
   `screens/_patches.jsx`) and will silently drift if one side changes
   without the other. Worth a periodic manual check.
+- An event registration only succeeds if its Sheet row was written, because the
+  notification email holds just the event, the name and a link to the Sheet.
+  If the Sheet fails, the visitor sees the "email us directly" message and no
+  emails are sent.
+- Event registrations aren't counted, so `full` has to be set by hand. The
+  Worker does reject unknown, full, closed and past events, and guests at
+  members-only events. It uses `src/events.js`, which `../build/build.py`
+  generates from `../events.json`, so redeploy after every event change.
+  Membership itself is self-declared.
+- The event auto-reply uses the Resend templates `event-received-de` and
+  `event-received-en`. Both must be **published**. If one isn't, or
+  `RESEND_API_KEY` can't use it, the registration is still saved but no
+  auto-reply goes out; `npm run tail` shows the error. `resend-templates/`
+  holds copies of all six templates, so update Resend and the copy together.
 - File size cap is 10 MB per file (`lib/validate.js`'s `MAX_FILE_BYTES`);
   raise it there if needed.

@@ -13,6 +13,7 @@ window.MBS_ROUTES = {
   companies: '/for-companies/',
   team: '/team/',
   join: '/join/',
+  register: '/register/',
   contact: '/contact/',
   impressum: '/impressum/',
   datenschutz: '/datenschutz/'

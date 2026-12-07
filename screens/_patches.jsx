@@ -757,7 +757,7 @@ function Timeline({ items = [], style }) {
    stays a heading and the control gets a proper name. The gold date chip moves
    to the surface gold (navy on brand gold was 4.00:1 for the month). */
 
-function EventListItem({ day, month, title, tag, children, location, time, onClick, style }) {
+function EventListItem({ day, month, title, tag, status, children, location, time, onClick, style }) {
   const [over, setOver] = React.useState(false);
   return (
     <div className={'mbs-eventrow' + (onClick ? ' mbs-rowcard' : '')}
@@ -783,6 +783,7 @@ function EventListItem({ day, month, title, tag, children, location, time, onCli
               : title}
           </h3>
           {tag && <Badge variant="gold">{tag}</Badge>}
+          {status && <Badge variant="tag">{status}</Badge>}
         </div>
         <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-gray)', lineHeight: 1.6, margin: '0 0 8px' }}>{children}</p>
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--mbs-gray-light)' }}>

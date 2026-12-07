@@ -60,6 +60,7 @@ JS_ORDER = [
     'vendor/react-dom.development.js',
     'vendor/babel.min.js',
     'design-system/_ds_bundle.js',
+    'screens/events.js',
     'screens/data.js',
 ]
 

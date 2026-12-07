@@ -4,4 +4,5 @@
 
 RESEND_API_KEY=re_your_test_key
 GOOGLE_SERVICE_ACCOUNT_B64=eyJ0eXBlIjoic2VydmljZV9hY2NvdW50Ii4uLg==
+DECISION_SECRET=another-long-random-string-openssl-rand-hex-32
 ADMIN_FILE_TOKEN=a-long-random-string-openssl-rand-hex-32

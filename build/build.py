@@ -14,8 +14,11 @@ inlined rather than loaded with <script type="text/babel" src="..."> for two rea
 Run after changing anything in ../screens:  python3 build/build.py
 """
 
+import datetime
 import hashlib
+import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -47,6 +50,8 @@ PAGES = [
      '<TeamScreen C={C} />'),
     ('join/index.html',         'join',       'JoinScreen',       'Join Munich Business Society',
      '<JoinScreen C={C} />'),
+    ('register/index.html',     'register',   'RegisterScreen',   'Event registration',
+     '<RegisterScreen C={C} />'),
     ('contact/index.html',      'contact',    'ContactScreen',    'Contact',
      '<ContactScreen C={C} />'),
     ('impressum/index.html',    'impressum',  'ImpressumScreen',  'Impressum',
@@ -58,8 +63,8 @@ PAGES = [
 SHELL = '''
 /* ---------- page shell -----------------------------------------------------
    Navigation is plain hrefs (see screens/_patches.jsx), so the header works
-   without JavaScript and every nav item is keyboard reachable. `go` remains for
-   the one place a script still has to navigate: the dialog's own CTA.
+   without JavaScript and every nav item is keyboard reachable. The event
+   dialog's button links to the registration form for that event.
 
    Both languages ship in data.js; the shell holds the active language in state,
    the header's DE/EN tab flips it in place, and the choice persists in
@@ -67,7 +72,6 @@ SHELL = '''
 
 const ROUTES = window.MBS_ROUTES;
 const ACTIVE = '__ACTIVE__';
-const go = id => { window.location.href = ROUTES[id] || ROUTES.home; };
 
 function Page() {
   const lang = window.MBS_GET_LANG();
@@ -99,6 +103,7 @@ function Page() {
   }, [ev]);
 
   const dlg = C.ui.dialog;
+  const evState = ev && window.MBS_EVENT_STATE(ev);
 
   return (
     <div style={{ position: 'relative' }}>
@@ -115,7 +120,9 @@ function Page() {
         <div style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
           <Modal tag={ev.tag} title={ev.title} onClose={closeEvent} closeLabel={dlg.close}
             meta={[ev.date, ev.time, ev.location]}
-            footer={<Button variant="gold" block onClick={() => { closeEvent(); go('join'); }}>{dlg.cta}</Button>}>
+            footer={evState === 'open'
+              ? <Button variant="gold" block href={ROUTES.register + '?for=' + encodeURIComponent(ev.id)}>{dlg.cta}</Button>
+              : <Button variant="gold" block disabled>{dlg[evState]}</Button>}>
             <h3 style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', margin: '0 0 8px' }}>{dlg.about}</h3>
             <p style={{ fontSize: '14px', lineHeight: 1.8 }}>{ev.about}</p>
             <h3 style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', margin: '24px 0 8px' }}>{dlg.expect}</h3>
@@ -125,7 +132,8 @@ function Page() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--mbs-border)', fontSize: '13px', color: 'var(--mbs-gray)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="pin" size="15px" />{ev.location}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="clock" size="15px" />{ev.time}</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{ev.capacity}</span>
+              {ev.capacity && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{ev.capacity}</span>}
+              {ev.access === 'members' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{dlg.members}</span>}
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="star" size="15px" />{ev.price}</span>
             </div>
           </Modal>
@@ -158,6 +166,7 @@ PAGE = '''<!DOCTYPE html>
 <script src="/vendor/react-dom.development.js"></script>
 <script src="/vendor/babel.min.js"></script>
 <script src="/design-system/_ds_bundle.js?v=__STAMP__"></script>
+<script src="/screens/events.js?v=__STAMP__"></script>
 <script src="/screens/data.js?v=__STAMP__"></script>
 <script src="/site.js?v=__STAMP__"></script>
 <script type="text/babel" data-presets="react">
@@ -190,7 +199,7 @@ def stamp():
     """
     h = hashlib.sha256()
     for rel in ('design-system/styles.css', 'design-system/base.css', 'site.css',
-                'site.js', 'screens/data.js', 'design-system/_ds_bundle.js'):
+                'site.js', 'screens/events.js', 'screens/data.js', 'design-system/_ds_bundle.js'):
         f = ROOT / rel
         if f.exists():
             h.update(f.read_bytes())
@@ -199,7 +208,98 @@ def stamp():
     return h.hexdigest()[:10]
 
 
+EVENT_TEXT = ('tag', 'title', 'teaser', 'about', 'expect', 'audience')
+# Optional custom texts for the confirmed/declined emails. Only the Worker needs them.
+EVENT_NOTES = ('confirmNote', 'declineNote')
+EVENT_KEYS = {'id', 'iso', 'time', 'location', 'capacity', 'access', 'registration', 'en', 'de'}
+
+
+def load_events():
+    """Read and check events.json. Any mistake stops the build with a clear message."""
+    try:
+        events = json.loads((ROOT / 'events.json').read_text(encoding='utf-8'))
+    except json.JSONDecodeError as e:
+        sys.exit(f'events.json, line {e.lineno}: {e.msg}')
+    if not isinstance(events, list) or not all(isinstance(e, dict) for e in events):
+        sys.exit('events.json must be a list of events: [ { ... }, { ... } ]')
+
+    errors, seen = [], set()
+    for n, ev in enumerate(events, 1):
+        eid = ev.get('id')
+        name = f'event {n} ({eid})'
+
+        def check(ok, message):
+            if not ok:
+                errors.append(f'{name}: {message}')
+
+        check(isinstance(eid, str) and re.fullmatch(r'[a-z0-9-]{1,60}', eid),
+              'id may only use lowercase letters, digits and hyphens (60 at most)')
+        check(str(eid) not in seen, 'this id is already used')
+        seen.add(str(eid))
+        unknown = sorted(set(ev) - EVENT_KEYS)
+        check(not unknown, f'unknown field(s): {", ".join(unknown)}')
+
+        iso = ev.get('iso')
+        try:
+            valid_date = bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', iso)) and bool(datetime.date.fromisoformat(iso))
+        except (TypeError, ValueError):
+            valid_date = False
+        check(valid_date, 'iso must be a real date like 2027-01-20')
+        check(ev.get('access') in ('all', 'members'), 'access must be "all" or "members"')
+        check(ev.get('registration') in ('open', 'full', 'closed'),
+              'registration must be "open", "full" or "closed"')
+        capacity = ev.get('capacity')
+        check(capacity is None or (type(capacity) is int and capacity > 0),
+              'capacity must be a whole number above 0, or left out')
+
+        # These go into emails, where < > { } could break the layout or the
+        # template placeholders, and line breaks would break the subject.
+        def check_mail_text(value, field, limit=200):
+            check(isinstance(value, str) and value.strip() and len(value) <= limit
+                  and not re.search(r'[<>{}\r\n]', value),
+                  f'{field} must be filled in, at most {limit} characters, without < > {{ }} or line breaks')
+
+        # The calendar file needs exact start and end times (same day).
+        times = re.fullmatch(r'((?:[01]\d|2[0-3]):[0-5]\d)–((?:[01]\d|2[0-3]):[0-5]\d)', str(ev.get('time')))
+        check(times and times.group(1) < times.group(2),
+              'time must look like 18:30–21:00 (with the long dash –), and end after it starts')
+        check_mail_text(ev.get('location'), 'location')
+        for lang in ('en', 'de'):
+            text = ev.get(lang)
+            if not isinstance(text, dict):
+                check(False, f'{lang} is missing')
+                continue
+            extra = sorted(set(text) - set(EVENT_TEXT) - set(EVENT_NOTES))
+            check(not extra, f'unknown field(s) in {lang}: {", ".join(extra)}')
+            check_mail_text(text.get('title'), f'{lang}.title')
+            for field in EVENT_TEXT:
+                if field != 'title':
+                    check(isinstance(text.get(field), str) and text[field].strip(),
+                          f'{lang}.{field} is missing')
+            for field in EVENT_NOTES:
+                if field in text:
+                    check_mail_text(text[field], f'{lang}.{field}', limit=600)
+        if isinstance(ev.get('en'), dict) and isinstance(ev.get('de'), dict):
+            for field in EVENT_NOTES:
+                check((field in ev['en']) == (field in ev['de']),
+                      f'{field} must be in both languages, or in neither')
+
+    if errors:
+        sys.exit('events.json has mistakes, nothing was built:\n  - ' + '\n  - '.join(errors))
+    return events
+
+
+def write_events(events):
+    note = '// Generated by build/build.py from events.json, edit that file, not this one.\n'
+    public = [{k: ({f: t for f, t in v.items() if f not in EVENT_NOTES} if k in ('en', 'de') else v)
+               for k, v in ev.items()} for ev in events]
+    dump = lambda data: json.dumps(data, ensure_ascii=False, indent=2)
+    (ROOT / 'screens' / 'events.js').write_text(f'{note}window.MBS_EVENT_LIST = {dump(public)};\n', encoding='utf-8')
+    (ROOT / 'worker' / 'src' / 'events.js').write_text(f'{note}export default {dump(events)};\n', encoding='utf-8')
+
+
 def build():
+    write_events(load_events())
     patches = read_source(PATCHES)
     version = stamp()
     for filename, active, component, title, element in PAGES:

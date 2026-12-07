@@ -1163,3 +1163,47 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 
 /* "Notify me" jumps to the footer signup; leave room under the sticky header. */
 #newsletter, #how-to-join { scroll-margin-top: 96px; }
+
+/* ── Event registration ─────────────────────────────────────────────────────
+   The chosen event, shown above its form. */
+.mbs-reg-summary {
+  background: var(--mbs-navy);
+  color: var(--mbs-white);
+  border-radius: var(--mbs-r);
+  padding: 28px clamp(20px, 4vw, 32px);
+  margin-bottom: 32px;
+}
+.mbs-reg-summary h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--mbs-white);
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+.mbs-reg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+  color: var(--mbs-on-navy-70);
+}
+.mbs-reg-summary > a {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--mbs-gold-on-navy);
+  text-decoration: underline;
+}
+.mbs-reg-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border-radius: var(--mbs-r-sm);
+  background: var(--mbs-danger-bg);
+  color: var(--mbs-danger);
+  font-size: var(--mbs-fs-body-sm);
+  line-height: 1.6;
+}

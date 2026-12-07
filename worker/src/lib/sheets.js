@@ -77,16 +77,26 @@ async function getAccessToken(serviceAccount) {
   return data.access_token;
 }
 
-// tab: 'Join' | 'Contact' | 'Newsletter' — must match an existing tab name
+// USER_ENTERED makes Sheets parse each value as if it were typed. That is what
+// turns the timestamp into a date, but it would also run submitted text such as
+// "=IMPORTXML(…)" as a formula, read "+49 151 …" as one, and drop the leading
+// zero of "0151 …". A leading apostrophe marks those values as plain text.
+export function asPlainText(value) {
+  const text = String(value == null ? '' : value);
+  return /^\s*[=+\-@']|^\s*0\d/.test(text) ? `'${text}` : text;
+}
+
+// spreadsheetId: the Sheet to write to; event registrations have their own.
+// tab: 'Join' | 'Events' | 'Contact' | 'Newsletter' — must match an existing tab name
 // in the target Sheet (see worker/README.md step 3).
 // row: array of cell values, left to right.
-export async function appendRow(env, tab, row) {
+export async function appendRow(env, spreadsheetId, tab, row) {
   const json = atob(env.GOOGLE_SERVICE_ACCOUNT_B64);
   const serviceAccount = JSON.parse(json);
   const accessToken = await getAccessToken(serviceAccount);
 
   const range = encodeURIComponent(`${tab}!A:Z`);
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${env.SPREADSHEET_ID}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
 
   const res = await fetch(url, {
     method: 'POST',
@@ -94,7 +104,7 @@ export async function appendRow(env, tab, row) {
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ values: [row] })
+    body: JSON.stringify({ values: [row.map(asPlainText)] })
   });
   if (!res.ok) {
     throw new Error(`Sheets append failed: ${res.status} ${await res.text()}`);
