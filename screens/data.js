@@ -506,7 +506,6 @@ window.MBS_CONTENT = {
       ],
       partnersLabel: 'Founding partners', partnersTitle: 'Be one of our first partners',
       partnersDesc: "We're choosing our founding partners now. You'd shape our first partner events and workshops with us, rather than slot into a programme someone else already designed.",
-      partnersPerks: 'What founding partners get: [benefits: board to confirm]',
       partnersBtn: 'Talk to us about it →',
       faqLabel: 'Questions companies ask', faqTitle: 'Before you reach out',
       faqItems: [
@@ -862,7 +861,6 @@ window.MBS_CONTENT = {
       ],
       partnersLabel: 'Gründungspartner', partnersTitle: 'Werden Sie einer unserer ersten Partner',
       partnersDesc: 'Wir wählen gerade unsere Gründungspartner aus. Sie gestalten unsere ersten Partner-Events und Workshops mit uns, statt sich in ein fertiges Programm einzureihen.',
-      partnersPerks: 'Was Gründungspartner bekommen: [Leistungen: Vorstand bestätigt]',
       partnersBtn: 'Darüber sprechen →',
       faqLabel: 'Fragen von Unternehmen', faqTitle: 'Bevor Sie uns schreiben',
       faqItems: [
