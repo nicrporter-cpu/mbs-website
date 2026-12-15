@@ -12,6 +12,10 @@ registration, Contact, Newsletter — see `../screens/JoinScreen.jsx`,
 
 Once a day it can also delete old form data (see "Retention").
 
+The newsletter works differently (double opt-in, see "Newsletter" below): the
+signup only sends a confirmation link, and the address reaches the Sheet once
+its owner confirms.
+
 This is a separate, independently-deployed project. It has nothing to do
 with `../build/build.py` or GitHub Pages — deploying the Worker and
 publishing the static site are two unrelated steps.
@@ -48,10 +52,17 @@ npx wrangler r2 bucket create mbs-form-uploads
 1. Create a Google Cloud project.
 2. Enable the **Google Sheets API** for it.
 3. Create a **Service Account**, then create and download its JSON key file.
-4. Create a Google Sheet named "MBS Form Submissions" with three tabs, named
-   exactly `Join`, `Contact`, `Newsletter`. Give each a header row matching
-   the columns `index.js`'s `buildSheetRow()` writes (timestamp first, then
-   the form's fields in order — check that function if unsure).
+4. Create a Google Sheet named "MBS Form Submissions" with four tabs, named
+   exactly `Join`, `Contact`, `Newsletter`, `Newsletter-Abmeldungen`. Give
+   `Join` and `Contact` a header row matching the columns `index.js`'s
+   `buildSheetRow()` writes (timestamp first, then the form's fields in order —
+   check that function if unsure). The two newsletter tabs get these header
+   rows (see "Newsletter" below):
+   `Newsletter`: `E-Mail | Angemeldet | Bestätigt | Sprache | Einwilligungstext | Hash`
+   `Newsletter-Abmeldungen`: `Abgemeldet | Hash`
+   The `Newsletter` tab used to get one row per signup, unconfirmed. Those
+   rows have no proof of consent; ask the board what to do with them before
+   sending anything to them.
    Event registrations go to a second, separate Sheet ("Munich Business
    Society Event-Anmeldungen") with one tab named exactly `Events`. Its
    header row (17 columns):
@@ -94,7 +105,15 @@ npx wrangler secret put FILE_LINK_SECRET
 npx wrangler secret put DECISION_SECRET
 # another long random string (32+ characters), shared only with the Sheet's
 # script (see below). Without it, /event-decision rejects every request.
+
+npx wrangler secret put NEWSLETTER_SECRET
+# another long random string (32+ characters), e.g. openssl rand -hex 32.
+# Signs the newsletter confirmation and unsubscribe links. Without it, newsletter
+# signups fail and no link is accepted. Changing it later makes every link
+# already sent invalid, including the unsubscribe links in old newsletters.
 ```
+
+`SITE_URL` in `[vars]` is the website the newsletter links point at.
 
 ## Confirmed and declined emails
 
@@ -222,6 +241,8 @@ decision.
 - Rows with no readable date are kept and counted as `undated`.
 - `Newsletter` rows are not touched: the notice ties their deletion to the
   unsubscribe, not to a period. That is a manual step for now.
+  `Newsletter-Abmeldungen` isn't touched either: the block list has to outlast
+  the address (see "Newsletter").
 
 Switches in `wrangler.toml`, both off by default:
 
@@ -244,6 +265,69 @@ To switch it on (a person with Cloudflare access does this):
 1. Set `RETENTION_ENABLED = "true"`, keep `RETENTION_DRY_RUN = "true"`, deploy.
 2. Run `npm run tail` around 03:17 UTC and check the counts against the Sheets.
 3. Set `RETENTION_DRY_RUN = "false"` and deploy again.
+
+## Newsletter
+
+Double opt-in, because § 7 UWG needs provable prior consent for advertising
+email:
+
+1. The footer form posts to `/submit` (`formType=newsletter`) with the
+   consent text version the visitor saw (`window.MBS_NEWSLETTER_CONSENT_VERSION`
+   in `../screens/data.js`). The Worker only accepts its own
+   `NEWSLETTER_CONSENT_VERSION` (`src/lib/newsletter.js`). It writes nothing
+   to the Sheet and does not email the board; it sends one neutral email to
+   the address with a link to `/newsletter/?lang=..#t=<token>`. The token is
+   signed with `NEWSLETTER_SECRET` (HMAC-SHA256) and holds the address,
+   language, signup time, consent version and an expiry 48 hours later. It
+   sits after `#`, so GitHub Pages never receives it.
+2. Opening the link does nothing (mail scanners open links). The page
+   (`../screens/NewsletterScreen.jsx`, noindex, no analytics) shows a
+   "Confirm" button, which posts the token to `POST /newsletter/confirm`.
+   The Worker checks signature, expiry and version, reads the two newsletter
+   tabs, and appends one row to `Newsletter`: address, signup time,
+   confirmation time, language, consent version, and the SHA-256 hash of the
+   lower-cased address. That row is the consent proof.
+3. Confirming twice adds no second row: before writing, the Worker looks for
+   a row with the same hash confirmed after the address's latest unsubscribe.
+   Two clicks in the same instant could both pass that check; the page
+   disables its button while the first one runs.
+
+Unsubscribing:
+
+- `unsubscribeUrl(env, email, lang)` in `src/lib/newsletter.js` builds a
+  signed link to `/newsletter/unsubscribe/?lang=..#u=<token>`, one per address,
+  which never expires. Whatever tool sends the newsletter must put that link
+  in every newsletter email. The tool does not exist yet.
+- The page's button posts to `POST /newsletter/unsubscribe`, which appends the
+  date and the hash (never the address) to `Newsletter-Abmeldungen`.
+- The Worker does not delete the row in `Newsletter`. The board takes the
+  address off the sending list by hand, promptly: in `Newsletter`, add a
+  column with
+  `=IF(MAXIFS('Newsletter-Abmeldungen'!A:A; 'Newsletter-Abmeldungen'!B:B; F2) > C2; "abgemeldet"; "")`
+  (it marks a row whose address was unsubscribed after that confirmation; or
+  search the hash with Ctrl+F). Before every send, leave out every row marked
+  this way.
+  The privacy notice says the proof of an earlier consent may be kept for up
+  to three years. Whether the row is deleted, or moved to a separate tab that
+  is never used for sending, is a board decision to make before the first
+  newsletter goes out.
+- Block list rule: an unsubscribe wins over every confirmation that is not
+  newer. A confirmation link signed before the unsubscribe is refused
+  ("unsubscribed"). A new signup made and confirmed after the unsubscribe is
+  new consent and adds a new row. The same rule applies to any future import:
+  only add an address if it has a confirmation newer than its latest
+  unsubscribe.
+- Unsubscribe requests by email are handled the same way: the board adds the
+  date and the address's hash to `Newsletter-Abmeldungen` (any SHA-256 tool,
+  address trimmed and lower-cased first) and takes the row off the list as
+  above.
+
+When the consent wording next to the checkbox changes, set a new date in
+`NEWSLETTER_CONSENT_VERSION` (`src/lib/newsletter.js`),
+`window.MBS_NEWSLETTER_CONSENT_VERSION` (`../screens/data.js`) and
+`test/helpers.js`, and update the text fingerprint in
+`test/newsletter.test.js`. Links sent before the change stop working, and
+those visitors have to sign up again.
 
 ## Local development
 
@@ -291,7 +375,7 @@ that. The rate limiting bindings in `wrangler.toml` need Wrangler 4.36 or
 later.
 
 This publishes to `https://mbs-website.<your-account>.workers.dev`. Confirm
-that exact URL matches the production branch of `window.MBS_API_ENDPOINT` in
+that exact URL matches the production branch of `window.MBS_API_BASE` in
 `../screens/data.js` — if your Worker subdomain differs, update it there and
 rerun `../build/build.py` and `../build/build_single.py`.
 
@@ -302,7 +386,7 @@ rerun `../build/build.py` and `../build/build_single.py`.
   visitor's behalf. It does **not** stop a direct `curl`/script call with a
   forged `Origin` header — CORS is enforced by browsers, not by this server.
 - `lib/ratelimit.js` limits `/submit` per visitor IP and per address an
-  auto-reply goes to, using Cloudflare's rate limiting bindings (the
+  auto-reply goes to (the newsletter routes share the IP limit), using Cloudflare's rate limiting bindings (the
   `[[ratelimits]]` entries in `wrangler.toml`). A request over the limit gets
   HTTP 429 with `error: "rate_limited"`, and the forms tell the visitor to
   wait a minute. The address is hashed before it is used as a limiter key.

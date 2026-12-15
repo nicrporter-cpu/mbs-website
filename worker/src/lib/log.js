@@ -29,6 +29,14 @@ export const LOG_EVENTS = Object.freeze({
   FILE_AUTH_REJECTED: 'file_auth_rejected',
   // POST /event-decision was refused because the credential was missing or wrong.
   DECISION_AUTH_REJECTED: 'decision_auth_rejected',
+  // Newsletter (src/newsletter.js). NEWSLETTER_SECRET or SPREADSHEET_ID is
+  // missing, so signups and links are refused. `code` says which.
+  NEWSLETTER_NOT_CONFIGURED: 'newsletter_not_configured',
+  // The double opt-in email could not be sent. The visitor got delivery_failed.
+  NEWSLETTER_EMAIL_FAILED: 'newsletter_email_failed',
+  // A confirmation or unsubscribe could not be read from or written to the
+  // Sheet. The visitor got delivery_failed. `route` says which.
+  NEWSLETTER_SAVE_FAILED: 'newsletter_save_failed',
   // An error nobody expected; the visitor got server_error.
   UNHANDLED_ERROR: 'unhandled_error',
   // The daily retention job ran (src/retention.js). Counts only.
@@ -46,7 +54,8 @@ const ERROR_EVENTS = new Set([
   LOG_EVENTS.STORAGE_FAILED, LOG_EVENTS.STORAGE_CLEANUP_FAILED, LOG_EVENTS.SHEET_APPEND_FAILED,
   LOG_EVENTS.NOTIFY_EMAIL_FAILED, LOG_EVENTS.AUTO_REPLY_FAILED, LOG_EVENTS.DECISION_EMAIL_FAILED,
   LOG_EVENTS.RATE_LIMITER_MISSING, LOG_EVENTS.RATE_LIMITER_FAILED, LOG_EVENTS.UNHANDLED_ERROR,
-  LOG_EVENTS.RETENTION_FAILED
+  LOG_EVENTS.RETENTION_FAILED, LOG_EVENTS.NEWSLETTER_NOT_CONFIGURED, LOG_EVENTS.NEWSLETTER_EMAIL_FAILED,
+  LOG_EVENTS.NEWSLETTER_SAVE_FAILED
 ]);
 
 // Routine events, logged with console.log.
@@ -78,7 +87,7 @@ const FIELD_CHECKS = {
   name: v => typeof v === 'string' && /^[A-Za-z]{1,40}$/.test(v),
   limiter: v => v === 'SUBMIT_IP_LIMITER' || v === 'SUBMIT_EMAIL_LIMITER',
   form: v => ['join', 'event', 'contact', 'newsletter'].includes(v),
-  route: v => ['/submit', '/event-decision', '/files'].includes(v),
+  route: v => ['/submit', '/event-decision', '/files', '/newsletter/confirm', '/newsletter/unsubscribe'].includes(v),
   // Retention job (src/retention.js).
   mode: v => ['disabled', 'dry-run', 'delete'].includes(v),
   events: isRetentionPart,

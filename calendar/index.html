@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7x8Pf1GjtS1iDRKkQmaPxyJvQ6DAHvtNUnDW3dnsqNs=' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787 https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CbW+mo5dwEnw15XoVH/PmtR3fZxiFEhDhVlIRwndLsI=' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787 https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, Events</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="description" content="Munich's first cross-university case club.">
-<link rel="stylesheet" href="../design-system/styles.css?v=cd7ac856ef">
-<link rel="stylesheet" href="../site.css?v=cd7ac856ef">
+<link rel="stylesheet" href="../design-system/styles.css?v=a170833290">
+<link rel="stylesheet" href="../site.css?v=a170833290">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 <noscript><style>#root{min-height:0}</style></noscript>
 </head>
@@ -25,10 +25,10 @@
 </noscript>
 <script src="../vendor/react.production.min.js"></script>
 <script src="../vendor/react-dom.production.min.js"></script>
-<script src="../design-system/_ds_bundle.js?v=cd7ac856ef"></script>
-<script src="../screens/events.js?v=cd7ac856ef"></script>
-<script src="../screens/data.js?v=cd7ac856ef"></script>
-<script src="../site.js?v=cd7ac856ef"></script>
+<script src="../design-system/_ds_bundle.js?v=a170833290"></script>
+<script src="../screens/events.js?v=a170833290"></script>
+<script src="../screens/data.js?v=a170833290"></script>
+<script src="../site.js?v=a170833290"></script>
 <script>
 (() => {
   const DS = window.MBSDesignSystem_f206f7;
@@ -280,9 +280,10 @@
       if (!emailOk || !consentOk) return;
       setSubmitting(true);
       data.set('mbs_rendered_at', String(renderedAtRef.current));
+      data.set('news_consent_version', window.MBS_NEWSLETTER_CONSENT_VERSION);
       window.MBS_SUBMIT_FORM(data, 'newsletter').then(result => {
         setSubmitting(false);
-        if (result.ok) setDone(true);else setError(result.error === 'rate_limited' && nl.rateLimited || nl.sendError || 'Something went wrong. Please try again.');
+        if (result.ok) setDone(true);else setError(result.error === 'rate_limited' && nl.rateLimited || result.error === 'consent_version' && nl.outdated || nl.sendError || 'Something went wrong. Please try again.');
       });
     };
     return React.createElement("div", {

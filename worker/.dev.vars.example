@@ -11,3 +11,6 @@ RESEND_API_KEY=re_your_test_key
 GOOGLE_SERVICE_ACCOUNT_B64=eyJ0eXBlIjoic2VydmljZV9hY2NvdW50Ii4uLg==
 DECISION_SECRET=another-long-random-string-openssl-rand-hex-32
 FILE_LINK_SECRET=a-third-long-random-string-openssl-rand-hex-32
+NEWSLETTER_SECRET=yet-another-long-random-string-openssl-rand-hex-32
+# Confirmation links in local test emails point at the local site.
+SITE_URL=http://localhost:8765

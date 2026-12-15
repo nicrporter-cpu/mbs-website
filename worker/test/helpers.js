@@ -5,8 +5,13 @@ import fs from 'node:fs';
 import { format } from 'node:util';
 import EVENTS from '../src/events.js';
 
+// The current consent text version, written out here on purpose: if it
+// changes in src/lib/newsletter.js, test/newsletter.test.js says so.
+export const NEWSLETTER_CONSENT_VERSION = '2026-12-15';
+
 export const FILE_LINK_SECRET = 'test-file-link-secret-'.padEnd(48, 'x');
 export const DECISION_SECRET = 'test-decision-secret-'.padEnd(48, 'y');
+export const NEWSLETTER_SECRET = 'test-newsletter-secret-'.padEnd(48, 'z');
 
 // The limits in wrangler.toml, so the tests use what production uses.
 export function configuredLimits() {
@@ -120,6 +125,8 @@ export async function makeEnv(overrides = {}) {
     FILE_LINK_SECRET,
     FILE_LINK_DAYS: configuredLinkDays(),
     DECISION_SECRET,
+    NEWSLETTER_SECRET,
+    SITE_URL: 'https://munich-business-society.com',
     GOOGLE_SERVICE_ACCOUNT_B64: await fakeServiceAccount(),
     UPLOADS: memoryBucket(),
     SUBMIT_IP_LIMITER: memoryLimiter(limits.SUBMIT_IP_LIMITER),
@@ -140,17 +147,35 @@ const leakyError = service => JSON.stringify({
 // makes that service answer with an error; resendTo: 'a@b' fails only Resend
 // calls to that address. Error bodies quote LEAK_EMAIL and LEAK_TOKEN.
 // Returns the list of calls made.
+//
+// Sheets behaves like a small in-memory spreadsheet: appended rows are kept
+// per Sheet and tab, and values:batchGet returns them. calls.seed() puts rows
+// in first, calls.tab() returns what a tab holds. Other Sheets calls get {}.
 export function stubFetch(fail = {}) {
   const calls = [];
+  const tabs = new Map();
+  const tabKey = (sheet, range) => `${sheet}/${decodeURIComponent(range).split('!')[0]}`;
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(String(url));
     const body = typeof init.body === 'string' ? init.body : '';
-    calls.push({ host: u.host, path: u.pathname, body });
+    calls.push({ host: u.host, path: u.pathname, method: init.method || 'GET', body });
     if (u.host === 'oauth2.googleapis.com') {
       return fail.token ? new Response(leakyError('oauth2'), { status: 400 }) : Response.json({ access_token: 'fake-token' });
     }
     if (u.host === 'sheets.googleapis.com') {
-      return fail.sheets ? new Response(leakyError('sheets'), { status: 500 }) : Response.json({});
+      if (fail.sheets) return new Response(leakyError('sheets'), { status: 500 });
+      const append = u.pathname.match(/^\/v4\/spreadsheets\/([^/]+)\/values\/([^/]+):append$/);
+      if (append) {
+        const key = tabKey(append[1], append[2]);
+        tabs.set(key, [...(tabs.get(key) || []), ...JSON.parse(body).values]);
+        return Response.json({});
+      }
+      const batch = u.pathname.match(/^\/v4\/spreadsheets\/([^/]+)\/values:batchGet$/);
+      if (batch) {
+        const ranges = u.searchParams.getAll('ranges');
+        return Response.json({ valueRanges: ranges.map(range => ({ range, values: tabs.get(tabKey(batch[1], range)) || [] })) });
+      }
+      return Response.json({});
     }
     if (u.host === 'api.resend.com') {
       const to = [].concat(JSON.parse(body).to);
@@ -160,7 +185,10 @@ export function stubFetch(fail = {}) {
     throw new Error(`Unexpected network call in a test: ${u.host}`);
   };
   calls.emails = () => calls.filter(c => c.host === 'api.resend.com').map(c => JSON.parse(c.body));
-  calls.sheetRows = () => calls.filter(c => c.host === 'sheets.googleapis.com').map(c => JSON.parse(c.body).values[0]);
+  calls.sheetRows = () => calls.filter(c => c.host === 'sheets.googleapis.com' && c.path.endsWith(':append'))
+    .map(c => JSON.parse(c.body).values[0]);
+  calls.seed = (sheet, tab, rows) => tabs.set(`${sheet}/${tab}`, rows.map(r => [...r]));
+  calls.tab = (sheet, tab) => tabs.get(`${sheet}/${tab}`) || [];
   return calls;
 }
 
@@ -243,9 +271,20 @@ export const forms = {
     role: 'student', message: 'Hello', ...extra
   }),
   newsletter: (extra = {}) => formFrom({
-    formType: 'newsletter', ...meta(), news_email: 'erika@example.org', news_consent: 'yes', ...extra
+    formType: 'newsletter', ...meta(), news_email: 'erika@example.org', news_consent: 'yes',
+    news_consent_version: NEWSLETTER_CONSENT_VERSION, ...extra
   })
 };
+
+// POST /newsletter/confirm or /newsletter/unsubscribe, the way the page's
+// button sends it (form encoded, no preflight).
+export function tokenRequest(action, token, { ip = '203.0.113.7', headers = {}, body } = {}) {
+  return new Request(`https://worker.example/newsletter/${action}`, {
+    method: 'POST',
+    body: body !== undefined ? body : new URLSearchParams({ token }),
+    headers: { 'CF-Connecting-IP': ip, Origin: 'https://munich-business-society.com', ...headers }
+  });
+}
 
 export function submitRequest(formData, { ip = '203.0.113.7', headers = {} } = {}) {
   return new Request('https://worker.example/submit', {

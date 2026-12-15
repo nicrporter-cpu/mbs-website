@@ -71,7 +71,23 @@ PAGES = [
      '<ImpressumScreen C={C} />'),
     ('datenschutz/index.html',  'datenschutz', 'DatenschutzScreen', 'Datenschutzerklärung',
      '<DatenschutzScreen C={C} />'),
+    ('newsletter/index.html',   'newsletter', 'NewsletterScreen', 'Newsletter',
+     '<NewsletterScreen C={C} mode="confirm" />'),
+    ('newsletter/unsubscribe/index.html', 'unsubscribe', 'NewsletterScreen', 'Unsubscribe from the newsletter',
+     '<NewsletterScreen C={C} mode="unsubscribe" />'),
 ]
+
+# Pages opened from a personal link in an email (the newsletter confirmation
+# and unsubscribe links, see worker/src/newsletter.js). They are kept out of
+# search engines and get no analytics script, and without JavaScript they say
+# that the button needs it (in both languages, like every visitor text).
+LINK_PAGES = {'newsletter/index.html', 'newsletter/unsubscribe/index.html'}
+LINK_PAGE_ROBOTS = '\n<meta name="robots" content="noindex, nofollow">'
+LINK_PAGE_NOSCRIPT = '''<noscript><main id="main" class="mbs-static-legal">
+<h1>Newsletter</h1>
+<p lang="en">Confirming or cancelling the newsletter on this page needs JavaScript. Please turn it on and open the link again, or email munichbusinesssociety@gmail.com from the address concerned.</p>
+<p lang="de">Zum Bestätigen oder Abmelden des Newsletters braucht diese Seite JavaScript. Bitte aktiviere es und öffne den Link noch einmal, oder schreib von der betroffenen Adresse an munichbusinesssociety@gmail.com.</p>
+</main></noscript>'''
 
 SHELL = '''
 /* ---------- page shell -----------------------------------------------------
@@ -168,7 +184,7 @@ PAGE = '''<!DOCTYPE html>
 <title>Munich Business Society, __TITLE__</title>
 <link rel="icon" type="image/png" href="__ROOT__assets/favicon.png">
 <link rel="apple-touch-icon" href="__ROOT__assets/apple-touch-icon.png">
-<meta name="description" content="__DESCRIPTION__">
+<meta name="description" content="__DESCRIPTION__">__ROBOTS__
 <link rel="stylesheet" href="__ROOT__design-system/styles.css?v=__STAMP__">
 <link rel="stylesheet" href="__ROOT__site.css?v=__STAMP__">
 <style>__STYLE__</style>
@@ -193,10 +209,7 @@ PAGE = '''<!DOCTYPE html>
 <script>
 __CODE__
 </script>
-<!-- Cloudflare Web Analytics — cookie-free, no visitor-level tracking (see
-     datenschutz/ for the privacy-policy section). Second documented exception
-     to "fetches nothing from the internet", see README. -->
-<script type='module' src='__BEACON__' data-cf-beacon='{"token": "69fb53c2ba9b4f91b8a38ff6d32ffab5"}'></script>
+__ANALYTICS__
 </body>
 </html>
 '''
@@ -219,11 +232,12 @@ def csp_hash(text):
     return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode() + "'"
 
 
-def csp(script):
+def csp(script, analytics=True):
     """The page's Content Security Policy.
 
     - Scripts: own files, this page's one inline script (by hash), the analytics
-      script. No 'unsafe-inline', no 'unsafe-eval'.
+      script (left out with analytics=False, for LINK_PAGES). No
+      'unsafe-inline', no 'unsafe-eval'.
     - Styles: own files and the two inline <style> blocks (by hash). React sets
       `style` props through the DOM (element.style), which CSP does not block,
       so no 'unsafe-inline' is needed. A style="..." attribute written into the
@@ -233,11 +247,11 @@ def csp(script):
     """
     return '; '.join([
         "default-src 'self'",
-        f"script-src 'self' {csp_hash(script)} {BEACON}",
+        f"script-src 'self' {csp_hash(script)}" + (f" {BEACON}" if analytics else ''),
         f"style-src 'self' {csp_hash(STYLE)} {csp_hash(NOSCRIPT_STYLE)}",
         'font-src data:',
         "img-src 'self' data:",
-        'connect-src ' + ' '.join(FORM_ENDPOINTS + (BEACON_ENDPOINT,)),
+        'connect-src ' + ' '.join(FORM_ENDPOINTS + ((BEACON_ENDPOINT,) if analytics else ())),
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
@@ -275,6 +289,13 @@ def compile_jsx(sources):
     if result.returncode != 0:
         sys.exit('JSX could not be compiled, nothing was built:\n' + result.stderr.strip())
     return dict(zip(names, json.loads(result.stdout)))
+
+
+ANALYTICS = '''<!-- Cloudflare Web Analytics — cookie-free, no visitor-level tracking (see
+     datenschutz/ for the privacy-policy section). Second documented exception
+     to "fetches nothing from the internet", see README. -->
+<script type='module' src='__BEACON__' data-cf-beacon='{"token": "69fb53c2ba9b4f91b8a38ff6d32ffab5"}'></script>'''
+NO_ANALYTICS = '<!-- No analytics on this page: it is opened from a personal link in an email. -->'
 
 
 # The page GitHub Pages serves for any address that has no file. Static, no
@@ -515,9 +536,9 @@ def build():
     write_events(load_events())
     data = (SCREENS / 'data.js').read_text(encoding='utf-8')
     version = stamp()
-    missing = set(LEGAL_PAGES) - {p[0] for p in PAGES}
+    missing = (set(LEGAL_PAGES) | LINK_PAGES) - {p[0] for p in PAGES}
     if missing:
-        sys.exit(f'LEGAL_PAGES names pages that are not in PAGES: {", ".join(sorted(missing))}')
+        sys.exit(f'LEGAL_PAGES or LINK_PAGES name pages that are not in PAGES: {", ".join(sorted(missing))}')
     sources = {PATCHES.name: read_source(PATCHES)}
     for filename, active, component, title, element in PAGES:
         sources[component + '.jsx'] = read_source(SCREENS / (component + '.jsx'))
@@ -535,10 +556,15 @@ def build():
             body, sub = LEGAL_PAGES[filename]
             static = legal_html(title, sub and js_constant(data, sub), js_constant(data, body))
             lang = 'de'
+        link_page = filename in LINK_PAGES
+        if link_page:
+            static = LINK_PAGE_NOSCRIPT
         # __STATIC__ and the script are filled last, so neither can be mistaken for a placeholder.
         page = (PAGE.replace('__STAMP__', version)
+                    .replace('__ROBOTS__', LINK_PAGE_ROBOTS if link_page else '')
+                    .replace('__ANALYTICS__', NO_ANALYTICS if link_page else ANALYTICS)
                     .replace('__ROOT__', root)
-                    .replace('__CSP__', csp(script))
+                    .replace('__CSP__', csp(script, analytics=not link_page))
                     .replace('__STYLE__', STYLE)
                     .replace('__NOSCRIPT_STYLE__', NOSCRIPT_STYLE)
                     .replace('__BEACON__', BEACON)
@@ -551,12 +577,12 @@ def build():
         out = ROOT / filename
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page, encoding='utf-8')
-        print(f'{filename:<20} {component:<17} {len(page):>7} bytes')
+        print(f'{filename:<34} {component:<17} {len(page):>7} bytes')
     page = (NOT_FOUND.replace('__STAMP__', version)
                      .replace('__CSP__', csp_static())
                      .replace('__STYLE__', NOT_FOUND_STYLE))
     (ROOT / ERROR_PAGE).write_text(page, encoding='utf-8')
-    print(f'{ERROR_PAGE:<20} {"(static)":<17} {len(page):>7} bytes')
+    print(f'{ERROR_PAGE:<34} {"(static)":<17} {len(page):>7} bytes')
 
 
 if __name__ == '__main__':

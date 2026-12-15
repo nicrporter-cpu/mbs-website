@@ -56,8 +56,3 @@ export function contactNotification(formData) {
   ].join('');
   return wrap('New contact form message', rows);
 }
-
-export function newsletterNotification(formData) {
-  const rows = row('Email', esc(formData.get('news_email')));
-  return wrap('New newsletter signup', rows);
-}

@@ -7,7 +7,7 @@ import worker from '../src/index.js';
 import { MAX_LENGTH } from '../src/lib/validate.js';
 import { downloadName } from '../src/lib/files.js';
 import { formatEventDate } from '../src/lib/events.js';
-import { makeEnv, stubFetch, forms, submitRequest, fakeEvent, file, bytes } from './helpers.js';
+import { makeEnv, stubFetch, forms, submitRequest, tokenRequest, fakeEvent, file, bytes } from './helpers.js';
 
 const realFetch = globalThis.fetch;
 let calls;
@@ -143,12 +143,13 @@ function assertRowHolds(row, value, ctx, { trim = false } = {}) {
 }
 
 const TAG_ALLOWED = /^<\/?(div|h2|p|table|tr|td|br|a)(\s[^<>]*)?>$/;
-const LINK_ALLOWED = /^<a href="https:\/\/(worker\.example\/files\/join%2F[^"<>\s]+|docs\.google\.com\/spreadsheets\/d\/[^"<>\s]+)">$/;
+const LINK_ALLOWED = /^<a href="https:\/\/(worker\.example\/files\/join%2F[^"<>\s]+|docs\.google\.com\/spreadsheets\/d\/[^"<>\s]+|munich-business-society\.com\/newsletter\/\?lang=(en|de)#t=[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"( style="[^"<>]*")?>$/;
 
 const SUBJECTS = new Set([
-  'New membership application', 'New contact form message', 'New newsletter signup',
+  'New membership application', 'New contact form message',
+  'Please confirm your newsletter signup', 'Bitte bestätige deine Newsletter-Anmeldung',
   `New event registration: ${'Testevent'}`,
-  "We've received your application", 'Message received', "You're on the list",
+  "We've received your application", 'Message received',
   "We've received your registration: Test Event"
 ]);
 
@@ -195,8 +196,7 @@ function assertEmailsAreSafe(emails, ctx) {
 const SHOWN = {
   join: { firstname: 'line', lastname: 'line', email: 'line', motivation: 'multi', interests: 'multi' },
   event: { firstname: 'line', lastname: 'line' },
-  contact: { firstname: 'line', lastname: 'line', email: 'line', message: 'multi' },
-  newsletter: { news_email: 'line' }
+  contact: { firstname: 'line', lastname: 'line', email: 'line', message: 'multi' }
 };
 
 function assertShownEscaped(html, type, field, value, ctx) {
@@ -224,6 +224,34 @@ async function assertAcceptedAndSafe(type, field, value) {
   const notification = emails.find(e => e.to === 'board@example.org');
   assertShownEscaped(notification.html, type, field, field.endsWith('email') ? value.trim() : value, ctx);
 }
+
+// Newsletter (double opt-in): the signup writes no row and sends one email,
+// to the address, holding no form text. The row is written on confirm, and
+// must be plain text too.
+async function assertNewsletterAcceptedAndSafe(field, value) {
+  const ctx = `newsletter.${field}=${JSON.stringify(value).slice(0, 60)}`;
+  const { status, body, env } = await send(forms.newsletter({ [field]: value }));
+  assert.equal(status, 200, `${ctx}: ${JSON.stringify(body)}`);
+  assert.equal(calls.sheetRows().length, 0, ctx);
+  const emails = calls.emails();
+  assert.equal(emails.length, 1, ctx);
+  assertEmailsAreSafe(emails, ctx);
+  const address = field === 'news_email' ? value.trim() : 'erika@example.org';
+  assert.equal(emails[0].to, address, ctx);
+  const link = emails[0].html.match(/href="([^"]+)"/)[1];
+  const text = emails[0].html.replace(link, '');
+  for (const shown of [address, received(String(value)).trim()]) assert.ok(!text.includes(shown), `${ctx}: form text in the email`);
+  const res = await worker.fetch(tokenRequest('confirm', new URL(link).hash.slice('#t='.length)), env);
+  assert.equal(res.status, 200, ctx);
+  const rows = calls.sheetRows();
+  assert.equal(rows.length, 1, ctx);
+  assertRowIsPlain(rows[0], ctx);
+  if (field === 'news_email') assertRowHolds(rows[0], value, ctx, { trim: true });
+  return rows[0];
+}
+
+// Addresses the newsletter refuses outright (it sends the address a link).
+const NEWSLETTER_REFUSED = /[,;<>"]/;
 
 // A submission that must be refused before anything leaves the Worker.
 async function assertRefusedAndNothingSent(type, field, value, label = JSON.stringify(String(value)).slice(0, 60)) {
@@ -260,7 +288,11 @@ const EMAIL_FIELDS = [['join', 'email'], ['event', 'email'], ['contact', 'email'
 
 for (const [type, field] of EMAIL_FIELDS) {
   test(`${type}.${field}: valid but formula-like or markup addresses stay text`, async () => {
-    for (const value of EMAIL_PAYLOADS) await assertAcceptedAndSafe(type, field, value);
+    for (const value of EMAIL_PAYLOADS) {
+      if (type !== 'newsletter') await assertAcceptedAndSafe(type, field, value);
+      else if (NEWSLETTER_REFUSED.test(value)) await assertRefusedAndNothingSent(type, field, value);
+      else await assertNewsletterAcceptedAndSafe(field, value);
+    }
     // The reply-to and the auto-reply go to the address without the spaces.
     await send(forms[type]({ [field]: '  erika@example.org  ' }));
     const emails = calls.emails();
@@ -316,10 +348,10 @@ test('event.phone: phone numbers that look like formulas are stored as text, eve
 test('newsletter.news_consent: payloads are never shown or stored', async () => {
   for (const value of PAYLOADS) {
     if (!value.trim()) continue;
-    await assertAcceptedAndSafe('newsletter', 'news_consent', value);
-    const [row] = calls.sheetRows();
-    assert.equal(row.length, 2, value);
-    assert.equal(row[1], 'erika@example.org', value);
+    const row = await assertNewsletterAcceptedAndSafe('news_consent', value);
+    assert.equal(row.length, 6, value);
+    assert.equal(row[0], 'erika@example.org', value);
+    assert.ok(!row.some(cell => cell.includes(received(value).trim())), value);
   }
 });
 

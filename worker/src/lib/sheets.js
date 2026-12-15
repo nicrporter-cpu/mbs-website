@@ -111,11 +111,13 @@ export function asPlainText(value) {
 }
 
 // spreadsheetId: the Sheet to write to; event registrations have their own.
-// tab: 'Join' | 'Events' | 'Contact' | 'Newsletter' — must match an existing tab name
-// in the target Sheet (see worker/README.md step 3).
+// tab: 'Join' | 'Events' | 'Contact' | 'Newsletter' | 'Newsletter-Abmeldungen'
+// — must match an existing tab name in the target Sheet (see worker/README.md
+// step 3).
 // row: array of cell values, left to right.
-export async function appendRow(env, spreadsheetId, tab, row) {
-  const accessToken = await sheetsToken(env);
+// accessToken: optional, from sheetsToken(); fetched here if left out.
+export async function appendRow(env, spreadsheetId, tab, row, accessToken) {
+  const token = accessToken || await sheetsToken(env);
 
   const range = encodeURIComponent(`${tab}!A:Z`);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
@@ -123,7 +125,7 @@ export async function appendRow(env, spreadsheetId, tab, row) {
   const res = await fetch(url, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${accessToken}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({ values: [row.map(asPlainText)] })
@@ -216,4 +218,28 @@ export async function deleteRows(token, spreadsheetId, tabInfo, rowIndexes) {
     method: 'POST',
     body: JSON.stringify({ requests })
   });
+}
+
+// Reads several ranges (e.g. 'Newsletter!A:F') in one call. Returns one array
+// of rows per range, in the same order. Dates come back as serial numbers
+// (see lib/time.js), other cells as their raw values. Throws if a tab is
+// missing, so a setup mistake is not mistaken for an empty list.
+export async function readRanges(env, spreadsheetId, ranges, accessToken) {
+  const token = accessToken || await sheetsToken(env);
+  const params = new URLSearchParams();
+  for (const range of ranges) params.append('ranges', range);
+  params.set('valueRenderOption', 'UNFORMATTED_VALUE');
+  params.set('dateTimeRenderOption', 'SERIAL_NUMBER');
+  params.set('majorDimension', 'ROWS');
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchGet?${params}`;
+
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    await discardBody(res);
+    throw new ProviderError('sheets_read_failed', res.status);
+  }
+  const data = await res.json();
+  const valueRanges = Array.isArray(data.valueRanges) ? data.valueRanges : [];
+  if (valueRanges.length !== ranges.length) throw new ProviderError('sheets_read_incomplete');
+  return valueRanges.map(r => (Array.isArray(r.values) ? r.values : []));
 }

@@ -1,9 +1,11 @@
-// Request limits for POST /submit, using Cloudflare's rate limiting bindings
+// Request limits for POST /submit, /newsletter/confirm and
+// /newsletter/unsubscribe, using Cloudflare's rate limiting bindings
 // (see the [[ratelimits]] entries in ../../wrangler.toml). Counts are kept per
 // Cloudflare location and are approximate, which is fine here: the aim is to
 // stop one script from sending hundreds of emails, not to count exactly.
 //
-//   SUBMIT_IP_LIMITER     key: the visitor's IP address
+//   SUBMIT_IP_LIMITER     key: the visitor's IP address (all three routes
+//                         share it, so signing up and confirming count together)
 //   SUBMIT_EMAIL_LIMITER  key: a hash of the address the auto-reply goes to,
 //                         so the raw address never reaches the limiter
 //

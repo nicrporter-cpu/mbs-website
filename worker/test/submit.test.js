@@ -13,11 +13,12 @@ const send = async (env, data, opts) => {
   return { status: res.status, body: await res.json(), headers: res.headers };
 };
 
+// The newsletter has its own flow (double opt-in), see newsletter-signup.test.js.
 test('each form is accepted, written to its Sheet tab and emailed', async () => {
-  for (const type of ['join', 'event', 'contact', 'newsletter']) {
+  for (const type of ['join', 'event', 'contact']) {
     const env = await makeEnv();
     calls = stubFetch();
-    const { status, body } = await send(env, forms[type]({ email: `${type}@example.org`, news_email: `${type}@example.org` }));
+    const { status, body } = await send(env, forms[type]({ email: `${type}@example.org` }));
     assert.equal(status, 200, `${type}: ${JSON.stringify(body)}`);
     assert.equal(calls.sheetRows().length, 1, type);
     assert.equal(calls.emails().length, 2, type); // notification + auto-reply

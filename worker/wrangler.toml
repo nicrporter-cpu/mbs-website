@@ -44,6 +44,9 @@ EVENT_RETENTION_DAYS = "181"
 CONTACT_RETENTION_DAYS = "365"
 # Every file under join/ in R2, accepted applicants included (board decision).
 JOIN_FILE_RETENTION_DAYS = "181"
+# The website, without a trailing slash. Newsletter confirmation and
+# unsubscribe links point at its /newsletter/ pages.
+SITE_URL = "https://munich-business-society.com"
 
 # Private file storage for Join-form uploads (CV, enrollment certificate).
 # Create the bucket first: `wrangler r2 bucket create mbs-form-uploads`
@@ -51,7 +54,8 @@ JOIN_FILE_RETENTION_DAYS = "181"
 binding = "UPLOADS"
 bucket_name = "mbs-form-uploads"
 
-# Request limits for POST /submit (see src/lib/ratelimit.js). Needs Wrangler
+# Request limits for POST /submit, /newsletter/confirm and
+# /newsletter/unsubscribe (see src/lib/ratelimit.js). Needs Wrangler
 # 4.36 or later. Counts are per Cloudflare location and per minute (the
 # binding allows only 10 or 60 seconds). namespace_id must be a number that no
 # other rate limiter in the Cloudflare account uses.

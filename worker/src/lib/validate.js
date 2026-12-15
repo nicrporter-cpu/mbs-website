@@ -56,7 +56,7 @@ const TEXT_FIELDS = {
   join: [...REQUIRED_FIELDS.join],
   event: [...REQUIRED_FIELDS.event, 'phone'],
   contact: [...REQUIRED_FIELDS.contact, 'role'],
-  newsletter: ['news_email', 'news_consent']
+  newsletter: ['news_email', 'news_consent', 'news_consent_version']
 };
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB, see plan's open question 6

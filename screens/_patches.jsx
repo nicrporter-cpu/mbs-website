@@ -183,10 +183,11 @@ function SocialTile({ item }) {
 }
 
 /* Newsletter — posts to window.MBS_API_ENDPOINT (formType: 'newsletter'),
-   see screens/data.js and worker/README.md. Still only a signup *capture*:
-   an address lands in the Sheet/notification email, but actually composing
-   and sending a monthly newsletter to that list is a separate, not-yet-built
-   step (a mailing-list tool decision, out of scope here). */
+   see screens/data.js and worker/README.md. Double opt-in: the Worker only
+   emails a confirmation link to the address; it reaches the Sheet once its
+   owner clicks "Confirm" on /newsletter/ (screens/NewsletterScreen.jsx). The
+   signup names the consent text version the visitor saw. Composing and
+   sending the newsletter itself is a separate, not-yet-built step. */
 function Newsletter({ nl = {} }) {
   const [done, setDone] = React.useState(false);
   const [error, setError] = React.useState(null);
@@ -211,10 +212,13 @@ function Newsletter({ nl = {} }) {
     if (!emailOk || !consentOk) return;
     setSubmitting(true);
     data.set('mbs_rendered_at', String(renderedAtRef.current));
+    data.set('news_consent_version', window.MBS_NEWSLETTER_CONSENT_VERSION);
     window.MBS_SUBMIT_FORM(data, 'newsletter').then(result => {
       setSubmitting(false);
       if (result.ok) setDone(true);
-      else setError((result.error === 'rate_limited' && nl.rateLimited) || nl.sendError || 'Something went wrong. Please try again.');
+      else setError((result.error === 'rate_limited' && nl.rateLimited)
+        || (result.error === 'consent_version' && nl.outdated)
+        || nl.sendError || 'Something went wrong. Please try again.');
     });
   };
 

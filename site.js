@@ -16,7 +16,9 @@ window.MBS_ROUTES = {
   register: '/register/',
   contact: '/contact/',
   impressum: '/impressum/',
-  datenschutz: '/datenschutz/'
+  datenschutz: '/datenschutz/',
+  newsletter: '/newsletter/',
+  unsubscribe: '/newsletter/unsubscribe/'
 };
 
 /* Opened from disk (file://, double-click), a root-relative path would point

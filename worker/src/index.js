@@ -10,24 +10,14 @@ import { handleScheduled } from './retention.js';
 import { findEvent, registrationProblem } from './lib/events.js';
 import { appendRow } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
-import { joinNotification, eventNotification, contactNotification, newsletterNotification } from './templates/notify.js';
+import { joinNotification, eventNotification, contactNotification } from './templates/notify.js';
 import { confirmationFor } from './templates/confirm.js';
 import { LOG_EVENTS, logEvent, errorFields } from './lib/log.js';
+import { munichTime } from './lib/time.js';
+import { NEWSLETTER_CONSENT_VERSION } from './lib/newsletter.js';
+import { handleNewsletterSignup, handleNewsletterConfirm, handleNewsletterUnsubscribe } from './newsletter.js';
 
 const EMAIL_FIELD = { join: 'email', event: 'email', contact: 'email', newsletter: 'news_email' };
-
-// Munich local time (CET/CEST), not UTC — readable at a glance in the Sheet
-// and auto-recognized by Google Sheets as a date/time value.
-function nowMunichTime() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Berlin',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
-    hour12: false
-  }).formatToParts(new Date());
-  const get = type => parts.find(p => p.type === type).value;
-  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
-}
 
 function rateLimited(request, env) {
   const response = jsonResponse({ ok: false, error: 'rate_limited' }, 429, request, env);
@@ -68,13 +58,22 @@ async function handleSubmit(request, env) {
     if (problem) return jsonResponse({ ok: false, error: problem }, 409, request, env);
   }
 
+  // The signup must name the consent text the visitor saw (see lib/newsletter.js).
+  if (formType === 'newsletter' && formData.get('news_consent_version') !== NEWSLETTER_CONSENT_VERSION) {
+    return jsonResponse({ ok: false, error: 'consent_version' }, 409, request, env);
+  }
+
   // Every form sends an auto-reply to the address typed in. This limit stops
   // the forms from being used to fill a stranger's inbox.
   if (!(await recipientAllowed(env, formData.get(EMAIL_FIELD[formType])))) return rateLimited(request, env);
 
-  const submissionId = crypto.randomUUID();
-  const submittedAt = nowMunichTime();
   const lang = String(formData.get('mbs_lang') || 'en') === 'de' ? 'de' : 'en';
+
+  // Double opt-in: only the confirmation email, no Sheet row, no board email.
+  if (formType === 'newsletter') return handleNewsletterSignup(request, env, formData, lang);
+
+  const submissionId = crypto.randomUUID();
+  const submittedAt = munichTime();
 
   let files = { cv: null, enrollment: null };
   if (formType === 'join') {
@@ -156,23 +155,21 @@ async function handleSubmit(request, env) {
 }
 
 function sheetTabFor(formType) {
-  return { join: 'Join', event: 'Events', contact: 'Contact', newsletter: 'Newsletter' }[formType];
+  return { join: 'Join', event: 'Events', contact: 'Contact' }[formType];
 }
 
 function notificationSubject(formType, event) {
   return {
     join: 'New membership application',
     event: event && `New event registration: ${event.de.title}`,
-    contact: 'New contact form message',
-    newsletter: 'New newsletter signup'
+    contact: 'New contact form message'
   }[formType];
 }
 
 function buildNotificationHtml(formType, formData, files, env, event) {
   if (formType === 'join') return joinNotification(formData, files);
   if (formType === 'event') return eventNotification(formData, event, env.EVENTS_SPREADSHEET_ID);
-  if (formType === 'contact') return contactNotification(formData);
-  return newsletterNotification(formData);
+  return contactNotification(formData);
 }
 
 function buildSheetRow(formType, formData, submittedAt, files, event, lang, submissionId) {
@@ -212,18 +209,15 @@ function buildSheetRow(formType, formData, submittedAt, files, event, lang, subm
       submissionId // the next column, "Mail", is filled in by apps-script/Code.gs
     ];
   }
-  if (formType === 'contact') {
-    return [
-      submittedAt,
-      formData.get('firstname') || '',
-      formData.get('lastname') || '',
-      formData.get('email') || '',
-      formData.get('role') || '',
-      formData.get('message') || ''
-    ];
-  }
-  // newsletter
-  return [submittedAt, formData.get('news_email') || ''];
+  // contact
+  return [
+    submittedAt,
+    formData.get('firstname') || '',
+    formData.get('lastname') || '',
+    formData.get('email') || '',
+    formData.get('role') || '',
+    formData.get('message') || ''
+  ];
 }
 
 // Only the types the Join form accepts are served with their own type.
@@ -308,6 +302,16 @@ export default {
         return await handleDecision(request, env);
       } catch (e) {
         logEvent(LOG_EVENTS.UNHANDLED_ERROR, { route: '/event-decision', name: errorFields(e).name });
+        return jsonResponse({ ok: false, error: 'server_error' }, 500, request, env);
+      }
+    }
+
+    const newsletterRoutes = { '/newsletter/confirm': handleNewsletterConfirm, '/newsletter/unsubscribe': handleNewsletterUnsubscribe };
+    if (request.method === 'POST' && Object.hasOwn(newsletterRoutes, url.pathname)) {
+      try {
+        return await newsletterRoutes[url.pathname](request, env);
+      } catch (e) {
+        logEvent(LOG_EVENTS.UNHANDLED_ERROR, { route: url.pathname, name: errorFields(e).name });
         return jsonResponse({ ok: false, error: 'server_error' }, 500, request, env);
       }
     }

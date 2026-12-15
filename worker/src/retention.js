@@ -56,7 +56,7 @@ export function retentionDays(env, name) {
 }
 
 // The wall-clock time in Munich at `date`, as milliseconds since 1970 read as
-// UTC. Sheet timestamps are written in Munich time (index.js nowMunichTime),
+// UTC. Sheet timestamps are written in Munich time (lib/time.js munichTime),
 // so both sides of a comparison use the same clock.
 export function munichWallClock(date) {
   const parts = new Intl.DateTimeFormat('en-CA', {
