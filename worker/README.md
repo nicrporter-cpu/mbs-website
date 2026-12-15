@@ -24,7 +24,7 @@ Sign up at [dash.cloudflare.com](https://dash.cloudflare.com) if you don't
 already have an account. Then, from this directory:
 
 ```bash
-npm install
+npm ci
 npx wrangler login
 npx wrangler r2 bucket create mbs-form-uploads
 ```
@@ -144,11 +144,27 @@ compatible origin. `screens/data.js`'s `window.MBS_API_ENDPOINT` already
 points at `http://localhost:8787/submit` automatically whenever the site is
 served from `localhost`.
 
+## Tests
+
+```bash
+npm test
+```
+
+Runs the tests in `test/` with Node's built-in test runner (Node 22 or
+later). Every network call is stubbed, so the tests never reach Google,
+Resend or Cloudflare. `test/options.test.js` also fails if the dropdown
+values in `../screens/data.js` change without `src/lib/options.js`.
+
 ## Deploy
 
 ```bash
+npm ci
 npm run deploy
 ```
+
+`package-lock.json` pins the exact Wrangler version; `npm ci` installs exactly
+that. The rate limiting bindings in `wrangler.toml` need Wrangler 4.36 or
+later.
 
 This publishes to `https://mbs-website.<your-account>.workers.dev`. Confirm
 that exact URL matches the production branch of `window.MBS_API_ENDPOINT` in
@@ -161,25 +177,36 @@ rerun `../build/build.py` and `../build/build_single.py`.
   letting some *other* website's page call this endpoint silently on a
   visitor's behalf. It does **not** stop a direct `curl`/script call with a
   forged `Origin` header — CORS is enforced by browsers, not by this server.
-- The actual spam/abuse defense is `lib/spam.js`: a hidden honeypot field
+- `lib/ratelimit.js` limits `/submit` per visitor IP and per address an
+  auto-reply goes to, using Cloudflare's rate limiting bindings (the
+  `[[ratelimits]]` entries in `wrangler.toml`). A request over the limit gets
+  HTTP 429 with `error: "rate_limited"`, and the forms tell the visitor to
+  wait a minute. The address is hashed before it is used as a limiter key.
+  Bodies over 21 MB are refused before they are read in full.
+- The spam defense is `lib/spam.js`: a hidden honeypot field
   and a minimum time-since-the-form-rendered check, both verified
   server-side. A submission that trips either check gets a fake `{ok:true}`
   response and is otherwise ignored — a bot that sees the same "success" a
   real visitor gets has no signal to adapt on.
-- `lib/validate.js` re-checks required fields and file types/sizes
-  server-side, since the frontend's own validation can always be bypassed by
-  calling `/submit` directly.
+- `lib/validate.js` re-checks required fields, text lengths, dropdown values
+  and file sizes server-side, since the frontend's own validation can always
+  be bypassed by calling `/submit` directly. It works out each upload's type
+  from its first bytes (`lib/filetype.js`) instead of trusting the type the
+  browser sends, and the file is stored and downloaded under that type.
 - Uploaded files (`GET /files/:key`) are never public — every link requires
-  `?token=` to match the `ADMIN_FILE_TOKEN` secret. If you want per-person
+  `?token=` to match the `ADMIN_FILE_TOKEN` secret. Files are always sent as
+  downloads, with `nosniff` and `no-store`. If you want per-person
   access control instead of one shared token, Cloudflare Access is the
   natural upgrade — not implemented here.
 
 ## Known limits
 
-- The required-field list in `lib/validate.js` is hand-duplicated from the
-  frontend (`screens/JoinScreen.jsx`, `screens/RegisterScreen.jsx`, `screens/ContactScreen.jsx`,
-  `screens/_patches.jsx`) and will silently drift if one side changes
-  without the other. Worth a periodic manual check.
+- The required-field list and the length limits in `lib/validate.js` are
+  hand-duplicated from the frontend (`screens/JoinScreen.jsx`,
+  `screens/RegisterScreen.jsx`, `screens/ContactScreen.jsx`,
+  `screens/_patches.jsx`, `maxLength` on each field) and will silently drift
+  if one side changes without the other. Worth a periodic manual check. The
+  dropdown values are checked by `npm test`.
 - An event registration only succeeds if its Sheet row was written, because the
   notification email holds just the event, the name and a link to the Sheet.
   If the Sheet fails, the visitor sees the "email us directly" message and no

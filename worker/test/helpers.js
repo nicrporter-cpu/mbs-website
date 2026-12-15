@@ -1,0 +1,189 @@
+// Shared test helpers. Everything here is fake: no request leaves the machine,
+// and fetch() throws for any host that isn't stubbed below.
+
+import fs from 'node:fs';
+import EVENTS from '../src/events.js';
+
+export const FILE_TOKEN = 'test-file-token-'.padEnd(48, 'x');
+export const DECISION_SECRET = 'test-decision-secret-'.padEnd(48, 'y');
+
+// The limits in wrangler.toml, so the tests use what production uses.
+export function configuredLimits() {
+  const toml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const limits = {};
+  for (const block of toml.split('[[ratelimits]]').slice(1)) {
+    const name = block.match(/name\s*=\s*"([^"]+)"/)[1];
+    limits[name] = Number(block.match(/limit\s*=\s*(\d+)/)[1]);
+  }
+  for (const name of ['SUBMIT_IP_LIMITER', 'SUBMIT_EMAIL_LIMITER']) {
+    if (!Number.isInteger(limits[name])) throw new Error(`wrangler.toml has no [[ratelimits]] entry for ${name}`);
+  }
+  return limits;
+}
+
+// Behaves like a Cloudflare rate limiting binding within one location.
+export function memoryLimiter(limit) {
+  const counts = new Map();
+  return {
+    keys: [],
+    async limit({ key }) {
+      this.keys.push(key);
+      const n = counts.get(key) || 0;
+      if (n >= limit) return { success: false };
+      counts.set(key, n + 1);
+      return { success: true };
+    }
+  };
+}
+
+async function toBytes(body) {
+  if (body instanceof Uint8Array) return body;
+  return new Uint8Array(await new Response(body).arrayBuffer());
+}
+
+// Enough of an R2 bucket for the Worker: put, get, delete.
+export function memoryBucket({ failPutAfter = Infinity } = {}) {
+  const objects = new Map();
+  let puts = 0;
+  return {
+    objects,
+    async put(key, body, opts = {}) {
+      if (puts++ >= failPutAfter) throw new Error('R2 put failed (test)');
+      objects.set(key, { bytes: await toBytes(body), httpMetadata: opts.httpMetadata || {}, customMetadata: opts.customMetadata || {} });
+    },
+    async get(key) {
+      const o = objects.get(key);
+      return o ? { body: o.bytes, httpMetadata: o.httpMetadata, customMetadata: o.customMetadata } : null;
+    },
+    async delete(keys) {
+      for (const key of [].concat(keys)) objects.delete(key);
+    }
+  };
+}
+
+let serviceAccountB64;
+async function fakeServiceAccount() {
+  if (serviceAccountB64) return serviceAccountB64;
+  const pair = await crypto.subtle.generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true, ['sign', 'verify']);
+  const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', pair.privateKey)).toString('base64');
+  const pem = `-----BEGIN PRIVATE KEY-----\n${pkcs8.match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`;
+  const json = JSON.stringify({ client_email: 'test@example.iam.gserviceaccount.com', private_key: pem });
+  serviceAccountB64 = Buffer.from(json).toString('base64');
+  return serviceAccountB64;
+}
+
+export async function makeEnv(overrides = {}) {
+  const limits = configuredLimits();
+  return {
+    NOTIFY_TO_EMAIL: 'board@example.org',
+    ALLOWED_ORIGINS: 'https://munich-business-society.com',
+    SPREADSHEET_ID: 'sheet-main',
+    EVENTS_SPREADSHEET_ID: 'sheet-events',
+    FROM_EMAIL: 'Test <no-reply@example.org>',
+    RESEND_API_KEY: 're_test',
+    ADMIN_FILE_TOKEN: FILE_TOKEN,
+    DECISION_SECRET,
+    GOOGLE_SERVICE_ACCOUNT_B64: await fakeServiceAccount(),
+    UPLOADS: memoryBucket(),
+    SUBMIT_IP_LIMITER: memoryLimiter(limits.SUBMIT_IP_LIMITER),
+    SUBMIT_EMAIL_LIMITER: memoryLimiter(limits.SUBMIT_EMAIL_LIMITER),
+    ...overrides
+  };
+}
+
+// Replaces global fetch. fail: { resend: true, sheets: true } makes that
+// service answer with an error. Returns the list of calls made.
+export function stubFetch(fail = {}) {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = new URL(String(url));
+    const body = typeof init.body === 'string' ? init.body : '';
+    calls.push({ host: u.host, path: u.pathname, body });
+    if (u.host === 'oauth2.googleapis.com') return Response.json({ access_token: 'fake-token' });
+    if (u.host === 'sheets.googleapis.com') {
+      return fail.sheets ? new Response('backend error', { status: 500 }) : Response.json({});
+    }
+    if (u.host === 'api.resend.com') {
+      return fail.resend ? new Response('resend error', { status: 500 }) : Response.json({ id: 'email_1' });
+    }
+    throw new Error(`Unexpected network call in a test: ${u.host}`);
+  };
+  calls.emails = () => calls.filter(c => c.host === 'api.resend.com').map(c => JSON.parse(c.body));
+  calls.sheetRows = () => calls.filter(c => c.host === 'sheets.googleapis.com').map(c => JSON.parse(c.body).values[0]);
+  return calls;
+}
+
+export function fakeEvent(overrides = {}) {
+  const ev = {
+    id: 'test-event', iso: '2099-01-20', time: '18:30–21:00', location: 'Test Hall',
+    access: 'all', registration: 'open',
+    en: { title: 'Test Event' }, de: { title: 'Testevent' },
+    ...overrides
+  };
+  EVENTS.splice(0, EVENTS.length, ev);
+  return ev;
+}
+
+// ---- Fake files -----------------------------------------------------------
+
+export const bytes = {
+  pdf: () => new TextEncoder().encode('%PDF-1.7\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n'),
+  jpg: () => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9]),
+  png: () => new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]),
+  doc: () => new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]),
+  docx: () => {
+    const name = new TextEncoder().encode('word/document.xml');
+    const out = new Uint8Array(30 + name.length + 4);
+    out.set([0x50, 0x4b, 0x03, 0x04]);
+    out.set(name, 30);
+    return out;
+  },
+  html: () => new TextEncoder().encode('<!DOCTYPE html><html><body><script>alert(document.domain)</script></body></html>'),
+  zip: () => new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0])
+};
+
+export const file = (data, name, type) => new File([data], name, { type });
+
+// ---- Forms ----------------------------------------------------------------
+
+export function formFrom(fields) {
+  const data = new FormData();
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined) data.set(k, v);
+  return data;
+}
+
+const meta = () => ({ mbs_rendered_at: String(Date.now() - 10_000), mbs_hp_field: '', mbs_lang: 'en' });
+
+export const forms = {
+  join: (extra = {}) => formFrom({
+    formType: 'join', ...meta(), firstname: 'Erika', lastname: 'Mustermann', email: 'erika@example.org',
+    university: 'Hochschule Fresenius', level: 'Master', studyprogram: 'Management', language: 'English',
+    motivation: 'Test motivation', interests: 'Test interests',
+    cv: file(bytes.pdf(), 'cv.pdf', 'application/pdf'),
+    enrollment: file(bytes.png(), 'enrolment.png', 'image/png'),
+    ...extra
+  }),
+  event: (extra = {}) => formFrom({
+    formType: 'event', ...meta(), event_id: 'test-event', membership: 'Gast', firstname: 'Erika',
+    lastname: 'Mustermann', email: 'erika@example.org', phone: '+49 151 0000000',
+    university: 'Technische Universität München (TUM)', level: 'Bachelor', studyprogram: 'Informatik', semester: '3',
+    ...extra
+  }),
+  contact: (extra = {}) => formFrom({
+    formType: 'contact', ...meta(), firstname: 'Erika', lastname: 'Mustermann', email: 'erika@example.org',
+    role: 'student', message: 'Hello', ...extra
+  }),
+  newsletter: (extra = {}) => formFrom({
+    formType: 'newsletter', ...meta(), news_email: 'erika@example.org', news_consent: 'yes', ...extra
+  })
+};
+
+export function submitRequest(formData, { ip = '203.0.113.7', headers = {} } = {}) {
+  return new Request('https://worker.example/submit', {
+    method: 'POST',
+    body: formData,
+    headers: { 'CF-Connecting-IP': ip, Origin: 'https://munich-business-society.com', ...headers }
+  });
+}

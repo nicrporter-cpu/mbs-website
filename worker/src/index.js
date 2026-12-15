@@ -1,7 +1,10 @@
 import { corsHeaders, handlePreflight, jsonResponse } from './lib/cors.js';
 import { looksLikeSpam } from './lib/spam.js';
 import { validate } from './lib/validate.js';
-import { storeJoinFiles, getStoredFile } from './lib/files.js';
+import { storeJoinFiles, deleteStoredFiles, getStoredFile, FILE_KEY_RE } from './lib/files.js';
+import { readFormData, BodyTooLarge } from './lib/body.js';
+import { ipAllowed, recipientAllowed } from './lib/ratelimit.js';
+import { safeEqual } from './lib/secure.js';
 import { handleDecision } from './decision.js';
 import { findEvent, registrationProblem } from './lib/events.js';
 import { appendRow } from './lib/sheets.js';
@@ -24,11 +27,21 @@ function nowMunichTime() {
   return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
 }
 
+function rateLimited(request, env) {
+  const response = jsonResponse({ ok: false, error: 'rate_limited' }, 429, request, env);
+  response.headers.set('Retry-After', '60');
+  return response;
+}
+
 async function handleSubmit(request, env) {
+  // Checked before the body is read, so a flood of requests costs little.
+  if (!(await ipAllowed(env, request))) return rateLimited(request, env);
+
   let formData;
   try {
-    formData = await request.formData();
+    formData = await readFormData(request);
   } catch (e) {
+    if (e instanceof BodyTooLarge) return jsonResponse({ ok: false, error: 'too_large' }, 413, request, env);
     return jsonResponse({ ok: false, error: 'bad_request' }, 400, request, env);
   }
 
@@ -42,7 +55,7 @@ async function handleSubmit(request, env) {
     return jsonResponse({ ok: true }, 200, request, env);
   }
 
-  const { valid, errors } = validate(formType, formData);
+  const { valid, errors, fileTypes } = await validate(formType, formData);
   if (!valid) {
     return jsonResponse({ ok: false, errors }, 400, request, env);
   }
@@ -53,6 +66,10 @@ async function handleSubmit(request, env) {
     if (problem) return jsonResponse({ ok: false, error: problem }, 409, request, env);
   }
 
+  // Every form sends an auto-reply to the address typed in. This limit stops
+  // the forms from being used to fill a stranger's inbox.
+  if (!(await recipientAllowed(env, formData.get(EMAIL_FIELD[formType])))) return rateLimited(request, env);
+
   const submissionId = crypto.randomUUID();
   const submittedAt = nowMunichTime();
   const lang = String(formData.get('mbs_lang') || 'en') === 'de' ? 'de' : 'en';
@@ -61,11 +78,12 @@ async function handleSubmit(request, env) {
   if (formType === 'join') {
     try {
       const baseUrl = new URL(request.url).origin;
-      files = await storeJoinFiles(env, formData, submissionId, env.ADMIN_FILE_TOKEN, baseUrl);
+      files = await storeJoinFiles(env, formData, submissionId, fileTypes, env.ADMIN_FILE_TOKEN, baseUrl);
     } catch (e) {
-      console.error('File storage failed:', e);
-      // Non-fatal: continue without file links rather than losing the whole
-      // application over a storage hiccup.
+      console.error('File storage failed:', e && e.name);
+      // Both files are required, so an application without them is not
+      // complete. The visitor sees the "email us directly" message instead.
+      return jsonResponse({ ok: false, error: 'delivery_failed' }, 502, request, env);
     }
   }
 
@@ -122,7 +140,9 @@ async function handleSubmit(request, env) {
 
   if (!sheetOk && !notifyOk) {
     // Genuinely nothing succeeded — tell the frontend so it can show the
-    // "please email us directly" fallback instead of a false success.
+    // "please email us directly" fallback instead of a false success. Nobody
+    // knows about the stored files, so they are deleted again.
+    await deleteStoredFiles(env, [files.cv, files.enrollment].filter(Boolean).map(f => f.key));
     return jsonResponse({ ok: false, error: 'delivery_failed' }, 502, request, env);
   }
 
@@ -200,22 +220,51 @@ function buildSheetRow(formType, formData, submittedAt, files, event, lang, subm
   return [submittedAt, formData.get('news_email') || ''];
 }
 
-async function handleGetFile(request, env, key) {
+// Only the types the Join form accepts are served with their own type.
+const SERVABLE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+// Content-Disposition with an ASCII fallback name and the full name in UTF-8
+// (RFC 6266 / RFC 5987), so names such as "Lebenslauf_Müller.pdf" work.
+export function contentDisposition(name) {
+  const full = String(name || 'file').normalize('NFC').replace(/[\u0000-\u001f\u007f]/g, '');
+  const ascii = full.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '');
+  const encoded = encodeURIComponent(full).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return `attachment; filename="${ascii || 'file'}"; filename*=UTF-8''${encoded}`;
+}
+
+async function handleGetFile(request, env, rawKey) {
+  // Files are opened by the board straight from an email or the Sheet, never
+  // by a script on another site, so these responses carry no CORS headers.
+  const plain = (text, status) => new Response(text, {
+    status,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
+  });
+
   const url = new URL(request.url);
   const token = url.searchParams.get('token') || '';
-  if (!env.ADMIN_FILE_TOKEN || token !== env.ADMIN_FILE_TOKEN) {
-    return new Response('Forbidden', { status: 403, headers: corsHeaders(request, env) });
+  if (!env.ADMIN_FILE_TOKEN || !(await safeEqual(token, env.ADMIN_FILE_TOKEN))) return plain('Forbidden', 403);
+
+  let key;
+  try {
+    key = decodeURIComponent(rawKey);
+  } catch (e) {
+    return plain('Bad request', 400);
   }
+  if (!FILE_KEY_RE.test(key)) return plain('Not found', 404);
 
   const object = await getStoredFile(env, key);
-  if (!object) {
-    return new Response('Not found', { status: 404, headers: corsHeaders(request, env) });
-  }
+  if (!object) return plain('Not found', 404);
 
-  const headers = new Headers(corsHeaders(request, env));
-  headers.set('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream');
-  const originalName = object.customMetadata?.originalName;
-  headers.set('Content-Disposition', `attachment${originalName ? `; filename="${originalName.replace(/"/g, '')}"` : ''}`);
+  const stored = object.httpMetadata?.contentType;
+  const headers = new Headers({
+    'Content-Type': SERVABLE_TYPES.includes(stored) ? stored : 'application/octet-stream',
+    'Content-Disposition': contentDisposition(object.customMetadata?.originalName),
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'private, no-store',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+    'Referrer-Policy': 'no-referrer'
+  });
   return new Response(object.body, { status: 200, headers });
 }
 
@@ -244,8 +293,12 @@ export default {
     }
 
     if (request.method === 'GET' && url.pathname.startsWith('/files/')) {
-      const key = decodeURIComponent(url.pathname.slice('/files/'.length));
-      return handleGetFile(request, env, key);
+      try {
+        return await handleGetFile(request, env, url.pathname.slice('/files/'.length));
+      } catch (e) {
+        console.error('Unhandled /files error:', e && e.name);
+        return new Response('Server error', { status: 500 });
+      }
     }
 
     return new Response('Not found', { status: 404, headers: corsHeaders(request, env) });

@@ -8,6 +8,7 @@ import { jsonResponse } from './lib/cors.js';
 import { sendEmail } from './lib/email.js';
 import { findEvent, formatEventDate } from './lib/events.js';
 import { EMAIL_RE } from './lib/validate.js';
+import { safeEqual } from './lib/secure.js';
 
 const TEMPLATE = { zugesagt: 'event-confirmed', abgesagt: 'event-declined' };
 const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -16,13 +17,7 @@ const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 async function authorized(request, env) {
   const secret = env.DECISION_SECRET || '';
   if (secret.length < 32) return false; // not set up (or too weak): stay closed
-  const hash = text => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  const [a, b] = (await Promise.all([
-    hash(request.headers.get('Authorization') || ''), hash(`Bearer ${secret}`)
-  ])).map(buffer => new Uint8Array(buffer));
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
+  return safeEqual(request.headers.get('Authorization') || '', `Bearer ${secret}`);
 }
 
 function decisionEmail(event, status, lang) {

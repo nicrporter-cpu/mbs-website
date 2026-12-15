@@ -131,19 +131,19 @@ function RegisterForm({ C, ev }) {
 
       <div className="mbs-form-row">
         <Field label={J.f.firstname} required error={errors.firstname}>
-          <Input name="firstname" autoComplete="given-name" placeholder={J.ph.firstname} onInput={clear('firstname')} />
+          <Input name="firstname" maxLength={100} autoComplete="given-name" placeholder={J.ph.firstname} onInput={clear('firstname')} />
         </Field>
         <Field label={J.f.lastname} required error={errors.lastname}>
-          <Input name="lastname" autoComplete="family-name" placeholder={J.ph.lastname} onInput={clear('lastname')} />
+          <Input name="lastname" maxLength={100} autoComplete="family-name" placeholder={J.ph.lastname} onInput={clear('lastname')} />
         </Field>
       </div>
 
       <div className="mbs-form-row">
         <Field label={J.f.email} required error={errors.email}>
-          <Input type="email" name="email" autoComplete="email" inputMode="email" placeholder={J.ph.email} onInput={clear('email')} />
+          <Input type="email" name="email" maxLength={254} autoComplete="email" inputMode="email" placeholder={J.ph.email} onInput={clear('email')} />
         </Field>
         <Field label={R.f.phone} help={R.help.phone} error={errors.phone}>
-          <Input type="tel" name="phone" autoComplete="tel" inputMode="tel" placeholder={R.ph.phone} onInput={clear('phone')} />
+          <Input type="tel" name="phone" maxLength={25} autoComplete="tel" inputMode="tel" placeholder={R.ph.phone} onInput={clear('phone')} />
         </Field>
       </div>
 

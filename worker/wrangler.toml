@@ -29,3 +29,19 @@ FROM_EMAIL = "Munich Business Society <no-reply@mail.munich-business-society.com
 [[r2_buckets]]
 binding = "UPLOADS"
 bucket_name = "mbs-form-uploads"
+
+# Request limits for POST /submit (see src/lib/ratelimit.js). Needs Wrangler
+# 4.36 or later. Counts are per Cloudflare location and per minute (the
+# binding allows only 10 or 60 seconds). namespace_id must be a number that no
+# other rate limiter in the Cloudflare account uses.
+# Per visitor IP: enough to send two or three forms in a minute.
+[[ratelimits]]
+name = "SUBMIT_IP_LIMITER"
+namespace_id = "2026121501"
+simple = { limit = 5, period = 60 }
+
+# Per address an auto-reply goes to: at most 2 a minute, from any number of IPs.
+[[ratelimits]]
+name = "SUBMIT_EMAIL_LIMITER"
+namespace_id = "2026121502"
+simple = { limit = 2, period = 60 }

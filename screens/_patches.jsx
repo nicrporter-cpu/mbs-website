@@ -214,7 +214,7 @@ function Newsletter({ nl = {} }) {
     window.MBS_SUBMIT_FORM(data, 'newsletter').then(result => {
       setSubmitting(false);
       if (result.ok) setDone(true);
-      else setError(nl.sendError || 'Something went wrong. Please try again.');
+      else setError((result.error === 'rate_limited' && nl.rateLimited) || nl.sendError || 'Something went wrong. Please try again.');
     });
   };
 
@@ -229,7 +229,7 @@ function Newsletter({ nl = {} }) {
       ) : (
         <form onSubmit={onSubmit} noValidate className="mbs-news-form">
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
-          <input id={id} name="news_email" type="email" inputMode="email" placeholder={nl.placeholder}
+          <input id={id} name="news_email" type="email" maxLength={254} inputMode="email" placeholder={nl.placeholder}
             aria-invalid={error ? 'true' : undefined} aria-describedby={error ? id + '-err' : undefined}
             className="mbs-news-input" />
           {/* Honeypot — see worker/src/lib/spam.js. */}

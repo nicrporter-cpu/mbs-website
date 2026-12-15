@@ -362,7 +362,8 @@ window.MBS_CONTENT = {
         err: 'Please enter a valid email address.',
         consent: "I've read the ", consentLink: 'privacy policy', consentEnd: ' and agree to receive the newsletter. I can unsubscribe at any time.',
         errConsent: 'Please agree to the privacy policy to sign up.',
-        sendError: 'Something went wrong. Please email us directly at munichbusinesssociety@gmail.com instead.'
+        sendError: 'Something went wrong. Please email us directly at munichbusinesssociety@gmail.com instead.',
+        rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.'
       },
       copyright: '© 2026 Munich Business Society e.V.'
     },
@@ -611,6 +612,12 @@ window.MBS_CONTENT = {
       errOne: 'One field still needs your attention.', errMany: 'fields still need your attention.',
       submitting: 'Sending…',
       sendError: "Something went wrong sending this. Please email us directly at munichbusinesssociety@gmail.com instead.",
+      rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
+      fileErrors: {
+        cv: 'Please upload your CV as a PDF or Word file.',
+        enrollment: 'Please upload the certificate as a PDF, JPG or PNG file.',
+        too_large: 'This file is larger than 10 MB. Please upload a smaller one.'
+      },
       f: { firstname: 'First name', lastname: 'Last name', email: 'Email address', university: 'University', level: 'Degree level',
         studyprogram: 'Degree programme', language: 'Preferred language', motivation: 'What are you hoping to get out of Munich Business Society?',
         interests: "Subject areas you'd like to see in the club", cv: 'CV / résumé', enrollment: 'Certificate of enrollment' },
@@ -673,7 +680,8 @@ window.MBS_CONTENT = {
         event_unknown: "We couldn't find this event. Please reload the page and try again.",
         event_full: 'This event is now fully booked, so we could not accept your registration.',
         event_closed: 'Registration for this event is now closed.',
-        event_members_only: 'This event is for members only.'
+        event_members_only: 'This event is for members only.',
+        rate_limited: 'Too many attempts in a short time. Please wait a minute and try again.'
       },
       successTitle: 'Your registration is in',
       successText: "This isn't a confirmed place yet. We'll email you to let you know whether you have a place."
@@ -694,6 +702,7 @@ window.MBS_CONTENT = {
       errFirstname: 'Please add your first name.', errLastname: 'Please add your last name.', errEmail: "That email address doesn't look complete. Please check it.", errMsg: 'Please add a message.',
       sending: 'Sending…',
       sendError: "Something went wrong sending this. Please email us directly at munichbusinesssociety@gmail.com instead.",
+      rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
       sentTitle: 'Message sent', sentA: "We'll come back to you as soon as possible."
     }
   },
@@ -749,7 +758,8 @@ window.MBS_CONTENT = {
         err: 'Bitte gib eine gültige E-Mail-Adresse ein.',
         consent: 'Ich habe die ', consentLink: 'Datenschutzerklärung', consentEnd: ' gelesen und willige ein, den Newsletter zu erhalten. Die Einwilligung kann ich jederzeit widerrufen.',
         errConsent: 'Bitte stimme der Datenschutzerklärung zu, um dich anzumelden.',
-        sendError: 'Etwas ist schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.'
+        sendError: 'Etwas ist schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
+        rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.'
       },
       copyright: '© 2026 Munich Business Society e.V.'
     },
@@ -997,6 +1007,12 @@ window.MBS_CONTENT = {
       errOne: 'Ein Feld braucht noch deine Aufmerksamkeit.', errMany: 'Felder brauchen noch deine Aufmerksamkeit.',
       submitting: 'Wird gesendet…',
       sendError: 'Beim Senden ist etwas schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
+      rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
+      fileErrors: {
+        cv: 'Bitte lade deinen Lebenslauf als PDF- oder Word-Datei hoch.',
+        enrollment: 'Bitte lade die Bescheinigung als PDF-, JPG- oder PNG-Datei hoch.',
+        too_large: 'Diese Datei ist größer als 10 MB. Bitte lade eine kleinere hoch.'
+      },
       f: { firstname: 'Vorname', lastname: 'Nachname', email: 'E-Mail-Adresse', university: 'Hochschule', level: 'Studienniveau',
         studyprogram: 'Studiengang', language: 'Bevorzugte Sprache', motivation: 'Was erhoffst du dir von der Munich Business Society?',
         interests: 'Fachliche Interessen, die du gerne im Club sehen würdest', cv: 'Lebenslauf', enrollment: 'Immatrikulationsbescheinigung' },
@@ -1057,7 +1073,8 @@ window.MBS_CONTENT = {
         event_unknown: 'Wir konnten dieses Event nicht finden. Bitte lade die Seite neu und versuch es noch einmal.',
         event_full: 'Dieses Event ist inzwischen ausgebucht. Deine Anmeldung konnten wir deshalb nicht annehmen.',
         event_closed: 'Die Anmeldung für dieses Event ist inzwischen geschlossen.',
-        event_members_only: 'Dieses Event ist nur für Mitglieder.'
+        event_members_only: 'Dieses Event ist nur für Mitglieder.',
+        rate_limited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.'
       },
       successTitle: 'Deine Anmeldung ist eingegangen',
       successText: 'Das ist noch keine feste Zusage. Wir schreiben dir per E-Mail, ob du einen Platz hast.'
@@ -1078,6 +1095,7 @@ window.MBS_CONTENT = {
       errFirstname: 'Bitte gib deinen Vornamen an.', errLastname: 'Bitte gib deinen Nachnamen an.', errEmail: 'Diese E-Mail-Adresse sieht nicht vollständig aus. Bitte prüf sie.', errMsg: 'Bitte gib eine Nachricht ein.',
       sending: 'Wird gesendet…',
       sendError: 'Beim Senden ist etwas schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
+      rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
       sentTitle: 'Nachricht gesendet', sentA: 'Wir melden uns so schnell wie möglich.'
     }
   }
