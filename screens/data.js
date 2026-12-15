@@ -635,7 +635,7 @@ window.MBS_CONTENT = {
         motivation: 'A line or two is enough.',
         interests: 'Your interests' },
       help: { cv: 'PDF or Word, a page or two.',
-        enrollment: "Your Immatrikulationsbescheinigung, so we can confirm you're currently a student." },
+        enrollment: "Your Immatrikulationsbescheinigung, so we can confirm you're currently a student. You can black out your date of birth, address and student number, as we only need your name, university and current semester." },
       levels: ['Bachelor', 'Master', 'MBA', 'Doctorate / PhD', 'Exchange semester', 'Leave of absence semester', 'Other'],
       /* Grouped so the list matches "any subject": business first, every other
          field after it, and a catch-all that sits outside both groups. */
@@ -1031,7 +1031,7 @@ window.MBS_CONTENT = {
         motivation: 'Ein, zwei Zeilen reichen.',
         interests: 'Deine Interessen' },
       help: { cv: 'PDF oder Word, ein bis zwei Seiten.',
-        enrollment: 'Damit wir bestätigen können, dass du aktuell eingeschrieben bist.' },
+        enrollment: 'Damit wir bestätigen können, dass du aktuell eingeschrieben bist. Geburtsdatum, Adresse und Matrikelnummer kannst du schwärzen, denn wir brauchen nur deinen Namen, deine Hochschule und das aktuelle Semester.' },
       levels: ['Bachelor', 'Master', 'MBA', 'Promotion', 'Auslandssemester', 'Urlaubssemester', 'Sonstiges'],
       studyPrograms: [
         { group: 'Wirtschaft', items: ['Betriebswirtschaftslehre (BWL)', 'International Business', 'Wirtschaftsinformatik',
