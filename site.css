@@ -1207,3 +1207,58 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-size: var(--mbs-fs-body-sm);
   line-height: 1.6;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Static legal text and no-JS footer (written by build/build.py).
+   .mbs-static-legal is the Impressum / Datenschutz text that sits in #root
+   before React renders; React's first render replaces it. The footer sits in
+   <noscript>, so it only shows when JavaScript is off.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.mbs-static-legal {
+  display: block;
+  max-width: var(--mbs-prose-max);
+  margin: 0 auto;
+  padding: 64px 24px 48px;
+  font-family: var(--mbs-font-body);
+  font-size: 15px;
+  line-height: var(--mbs-lh-prose);
+  color: var(--mbs-gray);
+}
+.mbs-static-legal h1 {
+  font-family: var(--mbs-font-serif);
+  font-size: var(--mbs-fs-h1);
+  line-height: var(--mbs-lh-heading);
+  color: var(--mbs-navy);
+  margin: 0 0 8px;
+}
+.mbs-static-legal-sub { margin: 0 0 40px; }
+.mbs-static-legal h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: var(--mbs-fs-h2);
+  line-height: var(--mbs-lh-heading);
+  color: var(--mbs-navy);
+  margin: 56px 0 20px;
+  padding-top: 32px;
+  border-top: 1px solid var(--mbs-border);
+}
+.mbs-static-legal h3 {
+  font-family: var(--mbs-font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--mbs-navy);
+  margin: 32px 0 10px;
+}
+.mbs-static-legal p { margin: 0 0 16px; overflow-wrap: anywhere; }
+.mbs-static-legal a { text-decoration: underline; }
+
+.mbs-noscript-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  padding: 32px 24px;
+  border-top: 1px solid var(--mbs-border);
+  font-family: var(--mbs-font-body);
+  font-size: 14px;
+}
+.mbs-noscript-footer a { text-decoration: underline; }

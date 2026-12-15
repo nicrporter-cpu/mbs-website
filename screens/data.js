@@ -71,7 +71,14 @@ window.MBS_EVENT_STATE = function (ev) {
  * ImpressumScreen.jsx and DatenschutzScreen.jsx. Brackets can nest (an
  * instruction that quotes an example sentence which itself has a `[X]`
  * inside it); the renderer walks bracket depth rather than a flat regex so
- * that still comes out as one placeholder, not a broken one. */
+ * that still comes out as one placeholder, not a broken one.
+ *
+ * build/build.py also reads these constants and writes them into
+ * impressum/index.html and datenschutz/index.html as static HTML, so the text
+ * is readable without JavaScript. Keep each one a plain template literal
+ * (no ${...}, no backslashes); the build stops if it cannot read them. */
+const MBS_LEGAL_IMPRESSUM_SUBTITLE = `Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)`;
+
 const MBS_LEGAL_IMPRESSUM = `
 ### Munich Business Society e.V.
 
@@ -371,7 +378,8 @@ window.MBS_CONTENT = {
       whatwedo: 'What We Do', calendar: 'Events', membership: 'Membership', companies: 'For Companies', team: 'Team',
       join: 'Apply for membership', register: 'Event registration', contact: 'Contact', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
 
-    legal: { impressum: MBS_LEGAL_IMPRESSUM, datenschutz: MBS_LEGAL_DATENSCHUTZ },
+    legal: { impressum: MBS_LEGAL_IMPRESSUM, impressumSubtitle: MBS_LEGAL_IMPRESSUM_SUBTITLE,
+      datenschutz: MBS_LEGAL_DATENSCHUTZ },
 
     pillars: [
       { icon: 'users', title: 'Network', tag: "Meet people you'd never sit next to.",
@@ -767,7 +775,8 @@ window.MBS_CONTENT = {
       whatwedo: 'Was wir tun', calendar: 'Termine', membership: 'Mitgliedschaft', companies: 'Für Unternehmen', team: 'Team',
       join: 'Bewerbung zur Mitgliedschaft', register: 'Event-Anmeldung', contact: 'Kontakt', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
 
-    legal: { impressum: MBS_LEGAL_IMPRESSUM, datenschutz: MBS_LEGAL_DATENSCHUTZ },
+    legal: { impressum: MBS_LEGAL_IMPRESSUM, impressumSubtitle: MBS_LEGAL_IMPRESSUM_SUBTITLE,
+      datenschutz: MBS_LEGAL_DATENSCHUTZ },
 
     pillars: [
       { icon: 'users', title: 'Netzwerk', tag: 'Triff Menschen, neben denen du sonst nie sitzt.',
