@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { makeEnv, stubFetch, forms, submitRequest, fakeEvent, configuredLimits, memoryBucket, file, bytes } from './helpers.js';
+import { makeEnv, stubFetch, forms, submitRequest, fakeEvent, configuredLimits, memoryBucket, file, bytes, FILE_LINK_SECRET } from './helpers.js';
 
 const realFetch = globalThis.fetch;
 let calls;
@@ -30,6 +30,41 @@ test('a join application stores both files and links them in the row', async () 
   assert.equal(env.UPLOADS.objects.size, 2);
   const row = calls.sheetRows()[0];
   assert.match(row[10], /^https:\/\/worker\.example\/files\/join%2F/);
+});
+
+// Checklist B4: the Sheet and the board's email carry one signed link per
+// file, and never a secret that opens other files.
+test('the Sheet row and the notification email hold signed links that open the files', async () => {
+  const oldToken = 'test-file-token-'.padEnd(48, 'x');
+  const env = await makeEnv({ ADMIN_FILE_TOKEN: oldToken }); // left over in production until deleted
+  await send(env, forms.join());
+  const row = calls.sheetRows()[0];
+  const notification = calls.emails().find(e => e.to === env.NOTIFY_TO_EMAIL || (Array.isArray(e.to) && e.to.includes(env.NOTIFY_TO_EMAIL)));
+  assert.ok(notification, 'notification email sent');
+  const emailLinks = [...notification.html.matchAll(/href="([^"]*\/files\/[^"]*)"/g)]
+    .map(m => m[1].replace(/&amp;/g, '&'));
+
+  const everything = JSON.stringify(calls.map(c => c.body));
+  assert.ok(!everything.includes(FILE_LINK_SECRET), 'secret absent from every outgoing request');
+  assert.ok(!everything.includes(oldToken), 'old token absent from every outgoing request');
+  assert.ok(!everything.includes('token='), 'no ?token= link');
+
+  assert.deepEqual(emailLinks, [row[10], row[11]]);
+  for (const url of [row[10], row[11]]) {
+    assert.deepEqual([...new URL(url).searchParams.keys()], ['exp', 'sig']);
+    const res = await worker.fetch(new Request(url), env);
+    assert.equal(res.status, 200, url);
+  }
+  const cv = await worker.fetch(new Request(row[10]), env);
+  assert.deepEqual(new Uint8Array(await cv.arrayBuffer()), bytes.pdf());
+});
+
+test('without FILE_LINK_SECRET a join application fails and stores nothing', async () => {
+  const env = await makeEnv({ FILE_LINK_SECRET: undefined });
+  const { status, body } = await send(env, forms.join());
+  assert.equal(status, 502);
+  assert.equal(body.error, 'delivery_failed');
+  assert.equal(env.UPLOADS.objects.size, 0);
 });
 
 test('spam gets a fake success and nothing is sent', async () => {

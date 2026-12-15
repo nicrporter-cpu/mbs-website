@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import EVENTS from '../src/events.js';
 
-export const FILE_TOKEN = 'test-file-token-'.padEnd(48, 'x');
+export const FILE_LINK_SECRET = 'test-file-link-secret-'.padEnd(48, 'x');
 export const DECISION_SECRET = 'test-decision-secret-'.padEnd(48, 'y');
 
 // The limits in wrangler.toml, so the tests use what production uses.
@@ -19,6 +19,14 @@ export function configuredLimits() {
     if (!Number.isInteger(limits[name])) throw new Error(`wrangler.toml has no [[ratelimits]] entry for ${name}`);
   }
   return limits;
+}
+
+// FILE_LINK_DAYS from wrangler.toml.
+export function configuredLinkDays() {
+  const toml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const match = toml.match(/^FILE_LINK_DAYS\s*=\s*"(\d+)"/m);
+  if (!match) throw new Error('wrangler.toml has no FILE_LINK_DAYS');
+  return match[1];
 }
 
 // Behaves like a Cloudflare rate limiting binding within one location.
@@ -83,7 +91,8 @@ export async function makeEnv(overrides = {}) {
     EVENTS_SPREADSHEET_ID: 'sheet-events',
     FROM_EMAIL: 'Test <no-reply@example.org>',
     RESEND_API_KEY: 're_test',
-    ADMIN_FILE_TOKEN: FILE_TOKEN,
+    FILE_LINK_SECRET,
+    FILE_LINK_DAYS: configuredLinkDays(),
     DECISION_SECRET,
     GOOGLE_SERVICE_ACCOUNT_B64: await fakeServiceAccount(),
     UPLOADS: memoryBucket(),

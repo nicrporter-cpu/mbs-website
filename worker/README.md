@@ -68,6 +68,8 @@ Edit `wrangler.toml`'s `[vars]` block: set `SPREADSHEET_ID` and
 `EVENTS_SPREADSHEET_ID` from step 3.6 above. `NOTIFY_TO_EMAIL`, `ALLOWED_ORIGINS` and `FROM_EMAIL` already have
 sensible production defaults — change `FROM_EMAIL` if you verified a
 different sending domain/subdomain in Resend than the default.
+`FILE_LINK_DAYS` (default 183) is how long a file link stays valid; it is a
+board decision, see "File links" below.
 
 Set secrets (never committed, never appear in `wrangler.toml`):
 
@@ -79,9 +81,10 @@ npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_B64
 # paste the base64 of the ENTIRE downloaded service-account JSON file, one line:
 #   macOS/Linux: base64 -i path/to/key.json | tr -d '\n'
 
-npx wrangler secret put ADMIN_FILE_TOKEN
-# a long random string used to gate /files/:key downloads, e.g.:
-#   openssl rand -hex 32
+npx wrangler secret put FILE_LINK_SECRET
+# a long random string (32+ characters) that signs the CV/certificate links,
+# e.g.: openssl rand -hex 32
+# Without it, Join applications fail and /files/ refuses every link.
 
 npx wrangler secret put DECISION_SECRET
 # another long random string (32+ characters), shared only with the Sheet's
@@ -124,6 +127,71 @@ How it avoids wrong or double emails:
 - Resend's daily limit counts every email. On the free plan (100 a day), each
   registration already uses two. When the limit is reached, the script stops.
   Run it again later for the rest.
+
+## File links
+
+The Join form's CV and enrollment certificate are stored in R2. The
+notification email and the Sheet get one link per file:
+
+```
+https://<worker>/files/<key>?exp=<unix seconds>&sig=<signature>
+```
+
+`sig` is an HMAC-SHA256 with `FILE_LINK_SECRET` over `files:<key>:<exp>`. It
+binds the file and the expiry, so a link opens that one file and nothing
+else, and changing any part of it makes it invalid. Links contain no shared
+secret. A link expires `FILE_LINK_DAYS` days after the application (183 days,
+the 6-month retention in the privacy notice). A link that claims a later
+expiry than `FILE_LINK_DAYS` plus one day is refused, so lowering the value
+also shortens links already sent.
+
+The route answers every bad link (altered, incomplete, expired, signed with
+another secret, old `?token=` style) with the same `403 Forbidden`, and logs
+`file_link_rejected` with a short reason (`missing`, `malformed`,
+`bad_signature`, `expired`, `too_far`, `not_configured`), never the key or
+the signature. `npm run tail` shows these lines; they can feed an alert later.
+
+### Issuing a new link
+
+For an expired link, or an old `?token=` link from before signed links:
+
+```bash
+cd worker
+read -rs FILE_LINK_SECRET && export FILE_LINK_SECRET   # paste the secret, Enter
+node scripts/sign-file-link.mjs '<old link>'
+# or with a bare key: node scripts/sign-file-link.mjs 'join/<id>/cv-...' --base https://mbs-website.<account>.workers.dev
+unset FILE_LINK_SECRET
+```
+
+The script needs the same `FILE_LINK_SECRET` the Worker has (keep it in the
+board's password manager; Cloudflare can't show a secret again). It reads the
+secret from the environment only, refuses anything that isn't a file key, and
+prints only the new link. Paste it over the old one in the Sheet. `--days <n>`
+issues a shorter link, never a longer one than `FILE_LINK_DAYS`. The script
+makes no network calls and doesn't check that the file still exists.
+
+### Switching from the old shared token
+
+Before this change every link held the same `ADMIN_FILE_TOKEN`. After the new
+version is deployed those links return 403. Then:
+
+1. `npx wrangler secret delete ADMIN_FILE_TOKEN` (the Worker no longer reads it).
+2. Re-issue the links in the Sheet's `Join` tab that are still needed with the
+   script above. Old notification emails keep their dead links; use the Sheet.
+
+### Revoking links
+
+To revoke every link at once (a link was forwarded, a laptop was lost, a board
+member left), rotate the secret:
+
+```bash
+openssl rand -hex 32   # new value, store it in the password manager
+npx wrangler secret put FILE_LINK_SECRET
+```
+
+Every link issued so far stops working immediately. Re-issue the ones still
+needed. Single links can't be revoked on their own; they expire after
+`FILE_LINK_DAYS`.
 
 ## Local development
 
@@ -193,11 +261,14 @@ rerun `../build/build.py` and `../build/build_single.py`.
   be bypassed by calling `/submit` directly. It works out each upload's type
   from its first bytes (`lib/filetype.js`) instead of trusting the type the
   browser sends, and the file is stored and downloaded under that type.
-- Uploaded files (`GET /files/:key`) are never public — every link requires
-  `?token=` to match the `ADMIN_FILE_TOKEN` secret. Files are always sent as
-  downloads, with `nosniff` and `no-store`. If you want per-person
-  access control instead of one shared token, Cloudflare Access is the
-  natural upgrade — not implemented here.
+- Uploaded files (`GET /files/:key`) are never public. Each link is signed
+  for one file and expires (see "File links"); signatures are compared in
+  constant time. Files are always sent as downloads, with `nosniff` and
+  `no-store`, and without CORS headers. A signed link is still a bearer link:
+  whoever has it can open that one file until it expires, and the Worker
+  can't tell who opened it. Cloudflare Access in front of `/files/*` would add
+  a login per board member, per-person revocation and an access log; it needs
+  account setup and a board decision, and is not implemented here.
 
 ## Known limits
 

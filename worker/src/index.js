@@ -4,7 +4,7 @@ import { validate } from './lib/validate.js';
 import { storeJoinFiles, deleteStoredFiles, getStoredFile, FILE_KEY_RE } from './lib/files.js';
 import { readFormData, BodyTooLarge } from './lib/body.js';
 import { ipAllowed, recipientAllowed } from './lib/ratelimit.js';
-import { safeEqual } from './lib/secure.js';
+import { verifyFileLink } from './lib/filelink.js';
 import { handleDecision } from './decision.js';
 import { findEvent, registrationProblem } from './lib/events.js';
 import { appendRow } from './lib/sheets.js';
@@ -78,7 +78,7 @@ async function handleSubmit(request, env) {
   if (formType === 'join') {
     try {
       const baseUrl = new URL(request.url).origin;
-      files = await storeJoinFiles(env, formData, submissionId, fileTypes, env.ADMIN_FILE_TOKEN, baseUrl);
+      files = await storeJoinFiles(env, formData, submissionId, fileTypes, baseUrl);
     } catch (e) {
       console.error('File storage failed:', e && e.name);
       // Both files are required, so an application without them is not
@@ -242,8 +242,12 @@ async function handleGetFile(request, env, rawKey) {
   });
 
   const url = new URL(request.url);
-  const token = url.searchParams.get('token') || '';
-  if (!env.ADMIN_FILE_TOKEN || !(await safeEqual(token, env.ADMIN_FILE_TOKEN))) return plain('Forbidden', 403);
+  // Every failed check gets the same answer, so a probe learns nothing about
+  // which part was wrong or whether the file exists.
+  const forbidden = reason => {
+    console.warn('file_link_rejected', reason); // no key, no signature: safe to keep in logs
+    return plain('Forbidden', 403);
+  };
 
   let key;
   try {
@@ -251,6 +255,15 @@ async function handleGetFile(request, env, rawKey) {
   } catch (e) {
     return plain('Bad request', 400);
   }
+
+  const check = await verifyFileLink({
+    secret: env.FILE_LINK_SECRET,
+    days: env.FILE_LINK_DAYS,
+    key,
+    searchParams: url.searchParams
+  });
+  if (!check.ok) return forbidden(check.reason);
+
   if (!FILE_KEY_RE.test(key)) return plain('Not found', 404);
 
   const object = await getStoredFile(env, key);

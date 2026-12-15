@@ -1,9 +1,9 @@
 // Join-form file uploads (CV, enrollment certificate) -> R2. Files are never
-// public; the board retrieves them via GET /files/:key?token=... (see
-// index.js), gated by the ADMIN_FILE_TOKEN secret. See the plan's open
-// question 5 if you want stronger per-person access control later.
+// public; the board opens them through a signed link per file that expires
+// (lib/filelink.js), checked by GET /files/:key in index.js.
 
 import { EXTENSION } from './filetype.js';
+import { signFileLink, linkDays } from './filelink.js';
 
 function safeName(name) {
   return String(name || 'file')
@@ -31,11 +31,13 @@ export const FILE_KEY_RE = /^join\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 // formData: parsed multipart body.
 // submissionId: a per-request id, used to group a submission's files.
 // fileTypes: { cv, enrollment }, the content types validate.js found in the files.
+// baseUrl: the Worker's origin, for the links.
 // Returns { cv: {key, url, name} | null, enrollment: ... } where `url` is the
-// /files/:key?token=... link to embed in the notification email. If a file
-// can't be stored, the files stored so far are deleted again and the error
-// is passed on.
-export async function storeJoinFiles(env, formData, submissionId, fileTypes, adminFileToken, baseUrl) {
+// signed /files/:key?exp=...&sig=... link for the notification email and the
+// Sheet. Without a usable FILE_LINK_SECRET nothing is stored and an error is
+// thrown. If a file can't be stored, the files stored so far are deleted
+// again and the error is passed on.
+export async function storeJoinFiles(env, formData, submissionId, fileTypes, baseUrl) {
   const result = { cv: null, enrollment: null };
   const stored = [];
 
@@ -47,17 +49,15 @@ export async function storeJoinFiles(env, formData, submissionId, fileTypes, adm
       const type = fileTypes[field];
       const name = downloadName(file.name, type);
       const key = `join/${submissionId}/${field}-${randomId()}-${safeName(name)}`;
+      // Signed before the upload, so a missing secret leaves nothing behind.
+      const url = await signFileLink(env.FILE_LINK_SECRET, baseUrl, key, { days: linkDays(env.FILE_LINK_DAYS) });
       await env.UPLOADS.put(key, file.stream(), {
         httpMetadata: { contentType: type },
         customMetadata: { originalName: name }
       });
       stored.push(key);
 
-      result[field] = {
-        key,
-        url: `${baseUrl}/files/${encodeURIComponent(key)}?token=${encodeURIComponent(adminFileToken)}`,
-        name
-      };
+      result[field] = { key, url, name };
     }
   } catch (e) {
     await deleteStoredFiles(env, stored);

@@ -23,6 +23,11 @@ EVENTS_SPREADSHEET_ID = "17vqwfF6XnHrH1sLNmgP63sOViVeCCAmo2eY5NpacUc0"
 # The "From" address used for outgoing mail. Must be on a domain verified in
 # Resend (see README step 2) before this will actually send anything.
 FROM_EMAIL = "Munich Business Society <no-reply@mail.munich-business-society.com>"
+# How many days a signed CV/certificate link (GET /files/...) stays valid.
+# Board decision: 183 days matches the 6-month retention in the privacy notice.
+# Links that claim a later expiry than this plus one day are refused, so
+# lowering the value also shortens links already sent. Whole days, 1 to 3650.
+FILE_LINK_DAYS = "183"
 
 # Private file storage for Join-form uploads (CV, enrollment certificate).
 # Create the bucket first: `wrangler r2 bucket create mbs-form-uploads`
