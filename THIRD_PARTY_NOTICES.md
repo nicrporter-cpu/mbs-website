@@ -15,7 +15,7 @@ Notes:
 
 - The three JavaScript files in `vendor/` are byte-identical to `umd/react.development.js`, `umd/react-dom.development.js` and `babel.min.js` in the npm packages listed above.
 - Font versions are read from the name table of the embedded font files ("Version 1.000;[b76b70a41]" for Fraunces, "Version 4.004;gftools[0.9.30]" for DM Sans). The Fraunces font files carry the copyright line "Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)"; the project's OFL.txt below says 2018. Both are reproduced as published.
-- The SIL Open Font License requires that each copy of the fonts, including copies bundled with software, contains the copyright notice and the licence. This file carries them for the copies in `fonts/fonts.css` and the local bundle `dist/mbs-website-standalone.html`.
+- The SIL Open Font License requires that each copy of the fonts, including copies bundled with software, contains the copyright notice and the licence. This file carries them for the copies in `fonts/fonts.css` and the local bundle `dist/mbs-website-standalone.html`. `build/publish.py` publishes this file with the site as `/third-party-notices.txt`.
 - Seven of the twelve icon glyphs in the design system (users, star, trending, briefcase, pin, calendar, check) have the same geometry as the corresponding Feather icons. The design system does not document where its icons come from, so the Feather licence is included as a precaution.
 - The form backend in `worker/` has no runtime dependencies. Its only dependency, `wrangler` (Cloudflare's build and deploy tool, licensed MIT OR Apache-2.0), is a devDependency and is not shipped to visitors.
 

@@ -9,3 +9,7 @@ dist/
 
 # Python bytecode from running build/ scripts and tests.
 __pycache__/
+
+# build/publish.py copies the files visitors need here; the Pages workflow
+# deploys this folder. Never commit it.
+_site/

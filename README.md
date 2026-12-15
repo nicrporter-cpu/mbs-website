@@ -66,7 +66,9 @@ assets/                      MBS logos
 fonts/fonts.css              Fraunces + DM Sans, embedded as data URIs
 vendor/                      react, react-dom, babel
 THIRD_PARTY_NOTICES.md       licences of the vendored code, fonts and icons
-build/build.py               regenerates the pages from screens/
+build/build.py               regenerates the pages (and 404.html) from screens/
+build/publish.py             copies only what visitors need into _site/
+.github/workflows/pages.yml  builds _site/ and deploys it to GitHub Pages
 build/build_single.py        bundles the whole site into one portable file
 build/extract_assets.py      re-extracts vendor/ and fonts/ from the design system
 ```
@@ -99,6 +101,51 @@ redundant — delete it from `_patches.jsx` and its export, then rebuild.
 The original mockups in `~/Downloads/MBS Design System/mockups/` load React and Babel
 from unpkg.com and the fonts from Google Fonts, and their navigation is stubbed out
 (`go={()=>{}}`). Both are fixed here.
+
+## Publishing
+
+The repository is public. The domain should still serve only the website, not
+`worker/`, `build/`, `screens/*.jsx` or the Markdown notes. So the site is
+published from a folder built for visitors rather than from the repo root:
+
+1. `python3 build/build.py` writes the pages, including `404.html`.
+2. `python3 build/publish.py` copies into `_site/` (git-ignored) every page,
+   every local file those pages reference (scripts, stylesheets and what they
+   import, images, fonts), `CNAME`, and `THIRD_PARTY_NOTICES.md` as
+   `third-party-notices.txt`, because the font licence asks that it travel
+   with the fonts. Nothing else. It stops with a list if a referenced file is
+   missing, and refuses to publish anything under `worker/`, `build/`,
+   `dist/` or `.claude/`, or any `.jsx`, `.md` or `.py` file.
+3. `.github/workflows/pages.yml` runs both steps on GitHub and deploys
+   `_site/` with GitHub Pages' artifact deployment.
+
+Check locally with `python3 -m http.server 8807 --directory _site`.
+
+**Until someone switches the Pages source, the live site is still published
+from the repo root, and the workflow only runs when started by hand.** To
+switch, someone with admin rights on the repository:
+
+1. Pins the two actions in `.github/workflows/pages.yml`: replace each
+   `<PIN-SHA>` with the full commit SHA of the latest release of
+   `actions/upload-pages-artifact` and `actions/deploy-pages` (from each
+   repository's Releases page), and write the version in the comment.
+   Commit and push.
+2. Opens the repository on GitHub, then **Settings → Pages → Build and
+   deployment → Source** and chooses **GitHub Actions**.
+3. Opens **Actions → Publish site → Run workflow**, branch `main`, **Run
+   workflow**, and waits for both jobs to finish.
+4. Checks that the site loads and that
+   `https://munich-business-society.com/worker/README.md` returns 404, and
+   that **Settings → Pages → Custom domain** still shows
+   `munich-business-society.com` with **Enforce HTTPS** ticked.
+5. Uncomments the `push:` trigger in `pages.yml` and pushes, so every push to
+   `main` publishes again.
+
+To go back, set the source to **Deploy from a branch**, branch `main`, folder
+`/ (root)`.
+
+The privacy notice's hosting section stays correct: the site is still served
+by GitHub Pages, only the files it serves change.
 
 ## One file to send someone
 
@@ -167,7 +214,7 @@ The event then appears in the calendar, and its "Register now" button opens
   `"declineNote"` to both `"en"` and `"de"`. Each is one paragraph of up to 600
   characters, shown in the confirmed or declined email. Don't put anything
   confidential there (door codes, private links): it isn't shown on the site,
-  but `events.json` can be read publicly.
+  but the repository is public, so anyone can read `events.json`.
 
 ## Changing things
 
