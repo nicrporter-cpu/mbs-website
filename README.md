@@ -65,6 +65,7 @@ design-system/               styles.css, base.css, tokens/, _ds_bundle.js
 assets/                      MBS logos
 fonts/fonts.css              Fraunces + DM Sans, embedded as data URIs
 vendor/                      react, react-dom, babel
+THIRD_PARTY_NOTICES.md       licences of the vendored code, fonts and icons
 build/build.py               regenerates the pages from screens/
 build/build_single.py        bundles the whole site into one portable file
 build/extract_assets.py      re-extracts vendor/ and fonts/ from the design system
