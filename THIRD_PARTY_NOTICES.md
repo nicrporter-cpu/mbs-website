@@ -4,16 +4,16 @@ The website ships the third-party software and fonts listed below. Each licence 
 
 | Component | Version | Where in this repo | Licence | Source of the licence text |
 |---|---|---|---|---|
-| React | 18.3.1 | `vendor/react.development.js`, inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | MIT | `package/LICENSE` in https://registry.npmjs.org/react/-/react-18.3.1.tgz |
-| ReactDOM | 18.3.1 | `vendor/react-dom.development.js`, inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | MIT | `package/LICENSE` in https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz |
-| Babel standalone (`@babel/standalone`) | 7.29.0 | `vendor/babel.min.js`, inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | MIT | `package/LICENSE` in https://registry.npmjs.org/@babel/standalone/-/standalone-7.29.0.tgz |
+| React | 18.3.1 | `vendor/react.production.min.js`, inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | MIT | `package/LICENSE` in https://registry.npmjs.org/react/-/react-18.3.1.tgz |
+| ReactDOM | 18.3.1 | `vendor/react-dom.production.min.js`, inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | MIT | `package/LICENSE` in https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz |
+| Babel standalone (`@babel/standalone`) | 7.29.0 | `vendor/babel.min.js`, used by the build to compile JSX; the pages do not load it | MIT | `package/LICENSE` in https://registry.npmjs.org/@babel/standalone/-/standalone-7.29.0.tgz |
 | Fraunces (font) | 1.000 | `fonts/fonts.css` (WOFF2 data URIs), inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | SIL Open Font License 1.1 | https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/fraunces/OFL.txt |
 | DM Sans (font) | 4.004 | `fonts/fonts.css` (WOFF2 data URIs), inlined in the local bundle `dist/mbs-website-standalone.html` (git-ignored, not published) | SIL Open Font License 1.1 | https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/dmsans/OFL.txt |
 | Feather Icons (geometry of some icon glyphs) | unknown | `ICON_PATHS` in `design-system/_ds_bundle.js` | MIT | https://raw.githubusercontent.com/feathericons/feather/3dc050d97405062eba78aa57115c0a15c63abdaa/LICENSE |
 
 Notes:
 
-- The three JavaScript files in `vendor/` are byte-identical to `umd/react.development.js`, `umd/react-dom.development.js` and `babel.min.js` in the npm packages listed above.
+- The three JavaScript files in `vendor/` are byte-identical to `umd/react.production.min.js`, `umd/react-dom.production.min.js` and `babel.min.js` in the npm packages listed above.
 - Font versions are read from the name table of the embedded font files ("Version 1.000;[b76b70a41]" for Fraunces, "Version 4.004;gftools[0.9.30]" for DM Sans). The Fraunces font files carry the copyright line "Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)"; the project's OFL.txt below says 2018. Both are reproduced as published.
 - The SIL Open Font License requires that each copy of the fonts, including copies bundled with software, contains the copyright notice and the licence. This file carries them for the copies in `fonts/fonts.css` and the local bundle `dist/mbs-website-standalone.html`. `build/publish.py` publishes this file with the site as `/third-party-notices.txt`.
 - Seven of the twelve icon glyphs in the design system (users, star, trending, briefcase, pin, calendar, check) have the same geometry as the corresponding Feather icons. The design system does not document where its icons come from, so the Feather licence is included as a precaution.

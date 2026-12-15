@@ -1,5 +1,5 @@
 /* MBS local site — routing glue shared by every page.
-   Loaded as plain JS before the Babel-compiled page script. */
+   Loaded as plain JS before the page's own script. */
 
 /* Nav id (from screens/data.js) -> the clean, extension-less URL that serves
    that screen (build.py writes each one to <name>/index.html on disk so the
@@ -18,6 +18,25 @@ window.MBS_ROUTES = {
   impressum: '/impressum/',
   datenschutz: '/datenschutz/'
 };
+
+/* Opened from disk (file://, double-click), a root-relative path would point
+   at the root of the file system. There, routes and asset paths are resolved
+   against the folder this file sits in, and a route names its index.html,
+   since nothing serves a folder's index.html on disk. Over http(s) both stay
+   as they are. */
+(function () {
+  var onDisk = window.location.protocol === 'file:';
+  var script = document.currentScript;
+  var root = onDisk && script ? script.src.replace(/site\.js(\?.*)?$/, '') : '/';
+  window.MBS_URL = function (path) {
+    return onDisk && typeof path === 'string' && path.charAt(0) === '/' ? root + path.slice(1) : path;
+  };
+  if (onDisk) {
+    Object.keys(window.MBS_ROUTES).forEach(function (id) {
+      window.MBS_ROUTES[id] = window.MBS_URL(window.MBS_ROUTES[id]) + 'index.html';
+    });
+  }
+})();
 
 /* ?event=<id> deep-links straight into an event dialog, e.g. what-we-do.html?event=launch */
 window.MBS_INITIAL_EVENT = (function () {

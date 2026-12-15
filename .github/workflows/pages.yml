@@ -36,7 +36,8 @@ jobs:
           git fetch -q --depth 1 origin "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
 
-      # Standard library only; the runner's python3 is enough.
+      # Python standard library plus Node.js, which compiles the JSX with the
+      # vendored vendor/babel.min.js (no npm packages). The runner has both.
       - name: Build pages
         run: python3 build/build.py
 

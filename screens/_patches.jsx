@@ -884,7 +884,7 @@ function MemberCard({ name, role, initials, description, photoSrc, photoStyle, s
           borderBottom: '3px solid var(--mbs-gold)', overflow: 'hidden', position: 'relative'
         }}>
           {photoSrc ? (
-            <img src={photoSrc} alt={name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', ...photoStyle }} />
+            <img src={window.MBS_URL ? window.MBS_URL(photoSrc) : photoSrc} alt={name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', ...photoStyle }} />
           ) : (
             <React.Fragment>
               <span aria-hidden="true" style={{

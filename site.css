@@ -1250,6 +1250,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 }
 .mbs-static-legal p { margin: 0 0 16px; overflow-wrap: anywhere; }
 .mbs-static-legal a { text-decoration: underline; }
+/* Placeholders in legal text can be long, so they wrap (a class rather than a
+   style attribute: the Content Security Policy blocks inline style attributes). */
+.mbs-static-legal .mbs-ph { white-space: normal; }
 
 .mbs-noscript-footer {
   display: flex;

@@ -3,8 +3,8 @@
 Eleven pages wired into a browsable website, **bilingual (English EN-GB + German)**,
 with the cross-university positioning from the copy deck (v1.0). Every nav item,
 logo, and in-page button loads a real page; the event dialog opens, closes on Esc,
-and can be deep-linked. The site itself fetches nothing from the internet — React,
-Babel and both webfonts are vendored locally. Two exceptions: the Join, Event
+and can be deep-linked. The site itself fetches nothing from the internet — React
+and both webfonts are vendored locally. Two exceptions: the Join, Event
 registration, Contact and Newsletter forms post to a small external backend (see `worker/README.md`),
 and every page loads Cloudflare's Web Analytics beacon — cookie-free, no
 visitor-level tracking, see `datenschutz/index.html` for the privacy-policy
@@ -23,7 +23,9 @@ gold underline so it's visibly a fill-in, in both languages.
 ## Open it
 
 **Double-click `index.html`.** No server, no build step, no connection needed — the
-pages carry their own React, Babel and fonts, and nothing is loaded over XHR.
+pages carry their own React and fonts, and nothing is loaded over XHR. Asset
+paths in the pages are relative, and `site.js` points links at each folder's
+`index.html` when the page is opened from disk.
 
 If your browser is locked down for local files (some Chrome policies block scripts on
 `file://`), or you want clean URLs or access from another device, serve it instead:
@@ -64,9 +66,10 @@ screens/                     the design system's screen sources (JSX) + data.js
 design-system/               styles.css, base.css, tokens/, _ds_bundle.js
 assets/                      MBS logos
 fonts/fonts.css              Fraunces + DM Sans, embedded as data URIs
-vendor/                      react, react-dom, babel
+vendor/                      react, react-dom (production builds); babel (build only)
 THIRD_PARTY_NOTICES.md       licences of the vendored code, fonts and icons
 build/build.py               regenerates the pages (and 404.html) from screens/
+build/compile_jsx.js         compiles the JSX for build.py (Node + vendor/babel.min.js)
 build/publish.py             copies only what visitors need into _site/
 .github/workflows/pages.yml  builds _site/ and deploys it to GitHub Pages
 build/build_single.py        bundles the whole site into one portable file
@@ -74,10 +77,21 @@ build/extract_assets.py      re-extracts vendor/ and fonts/ from the design syst
 ```
 
 Each page inlines the patch layer, one screen, and a small shell (header, footer,
-event dialog) into a single `<script type="text/babel">` block. That is deliberate:
-Babel fetches external `src` files over XHR, which `file://` forbids, so inlining is
-what makes double-click work. It also keeps all three in one lexical scope, which
-they need — every screen destructures the same design-system names.
+event dialog) into a single `<script>` block. `build.py` compiles their JSX to plain
+JavaScript once, at build time (`build/compile_jsx.js` runs the vendored Babel in
+Node), so visitors download neither Babel nor JSX, and the pages load React's
+production builds. Keeping all three in one script keeps them in one lexical scope,
+which they need — every screen destructures the same design-system names.
+
+Every page carries a Content Security Policy as a `<meta>` tag (GitHub Pages cannot
+send headers), written by `build.py`. It allows the site's own files, the page's one
+inline script and two inline styles by SHA-256 hash, fonts and images as `data:`,
+the Cloudflare Web Analytics script and beacon endpoint, and the form backend
+(deployed and local Worker). A new inline script or style, an inline `style="…"`
+attribute in generated HTML, or a new external host is blocked until the policy in
+`build.py` allows it. `frame-ancestors` has no effect in a `<meta>` tag, so the
+pages do not set it. Opened from disk, Chrome treats `'self'` as matching local
+files, so double-click still works under the policy.
 
 ### The two site-owned files
 
@@ -149,8 +163,8 @@ by GitHub Pages, only the files it serves change.
 
 ## One file to send someone
 
-`build/build_single.py` bundles everything — React, Babel, both webfonts, the
-design system, the logo, all seven screens — into a single 4.7 MB
+`build/build_single.py` bundles everything — React, both webfonts, the
+design system, the logo, all seven screens, JSX compiled the same way — into a single 2.8 MB
 `dist/mbs-website-standalone.html` with no external references at all. `dist/` is
 git-ignored, so the bundle is never published with the site:
 
@@ -224,6 +238,9 @@ Edit the copies in `screens/`, then regenerate:
 python3 /Users/np/projects/mbs-website/build/build.py
 ```
 
+The build needs Python 3 and Node (any current version; it compiles the JSX with
+the vendored `vendor/babel.min.js`, no npm packages).
+
 To pull a fresh design system — **tokens and the component bundle only**. The
 `screens/` and `screens/data.js` in this repo are project-owned now (bilingual copy,
 the new page structure), so the old snippet that copied `ui_kits/website/*.jsx` over
@@ -246,7 +263,7 @@ branch other than `main`. It deploys nothing and uses no secrets. Its jobs:
 
 - **worker-tests**: `npm ci --ignore-scripts` and `npm test` in `worker/`
   (Node.js 22 or later).
-- **site-build**: runs `python3 build/build.py` and fails if that changes any
+- **site-build**: runs `python3 build/build.py` (Python and Node) and fails if that changes any
   file. Rebuild and commit the generated pages together with their sources.
 - **secret-scan**: `python3 build/check_secrets.py` looks for API keys, private
   keys and tokens in tracked files; its tests are in
@@ -288,7 +305,3 @@ python3 -m unittest discover -s build -p 'test_*.py' && python3 build/check_secr
   Google Sheet shared with a service account. Until that's done, a real
   submission will show the "something went wrong, email us directly" fallback
   rather than a false success.
-- **First load is ~4.7 MB**, almost all of it Babel (3.1 MB) plus React's development
-  builds (1.2 MB), because JSX is compiled in the browser to keep double-click
-  working. Pre-compiling the JSX in `build.py` would remove Babel entirely and keep
-  `file://` support, but that needs Node on the build machine.
