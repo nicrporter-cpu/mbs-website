@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RlMdf89UinSuaR34gYRGevWCcHgajZ+zJAY87fp+110=' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787 https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UJD64So5tIA8ZjTTVdQDy4kX7Sl/H/951HHumBpf4FU=' https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787 https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, Contact</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="description" content="Munich's first cross-university case club.">
-<link rel="stylesheet" href="../design-system/styles.css?v=a170833290">
-<link rel="stylesheet" href="../site.css?v=a170833290">
+<link rel="stylesheet" href="../design-system/styles.css?v=6492dac755">
+<link rel="stylesheet" href="../site.css?v=6492dac755">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 <noscript><style>#root{min-height:0}</style></noscript>
 </head>
@@ -25,10 +25,10 @@
 </noscript>
 <script src="../vendor/react.production.min.js"></script>
 <script src="../vendor/react-dom.production.min.js"></script>
-<script src="../design-system/_ds_bundle.js?v=a170833290"></script>
-<script src="../screens/events.js?v=a170833290"></script>
-<script src="../screens/data.js?v=a170833290"></script>
-<script src="../site.js?v=a170833290"></script>
+<script src="../design-system/_ds_bundle.js?v=6492dac755"></script>
+<script src="../screens/events.js?v=6492dac755"></script>
+<script src="../screens/data.js?v=6492dac755"></script>
+<script src="../site.js?v=6492dac755"></script>
 <script>
 (() => {
   const DS = window.MBSDesignSystem_f206f7;
@@ -147,8 +147,16 @@
           toggleRef.current && toggleRef.current.focus();
         }
       };
+      const onFocus = e => {
+        const nav = toggleRef.current && toggleRef.current.closest('.mbs-nav');
+        if (nav && !nav.contains(e.target)) setOpen(false);
+      };
       document.addEventListener('keydown', onKey);
-      return () => document.removeEventListener('keydown', onKey);
+      document.addEventListener('focusin', onFocus);
+      return () => {
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('focusin', onFocus);
+      };
     }, [open]);
     return React.createElement("nav", {
       className: "mbs-nav",
@@ -262,6 +270,7 @@
     const [consentError, setConsentError] = React.useState(null);
     const [submitting, setSubmitting] = React.useState(false);
     const doneRef = React.useRef(null);
+    const formRef = React.useRef(null);
     const renderedAtRef = React.useRef(Date.now());
     const id = useUid();
     const hpId = useUid();
@@ -277,7 +286,11 @@
       const consentOk = !!data.get('news_consent');
       setError(emailOk ? null : nl.err || 'Please enter a valid email address.');
       setConsentError(consentOk ? null : nl.errConsent || 'Please agree to the privacy policy.');
-      if (!emailOk || !consentOk) return;
+      if (!emailOk || !consentOk) {
+        const el = formRef.current && formRef.current.elements[emailOk ? 'news_consent' : 'news_email'];
+        if (el) el.focus();
+        return;
+      }
       setSubmitting(true);
       data.set('mbs_rendered_at', String(renderedAtRef.current));
       data.set('news_consent_version', window.MBS_NEWSLETTER_CONSENT_VERSION);
@@ -309,14 +322,15 @@
       ref: doneRef,
       tabIndex: -1,
       role: "status",
+      className: "mbs-status",
       style: {
-        outline: 'none',
         fontSize: '13px',
         color: 'var(--mbs-gold-on-navy)',
         margin: 0,
         alignSelf: 'center'
       }
     }, nl.done) : React.createElement("form", {
+      ref: formRef,
       onSubmit: onSubmit,
       noValidate: true,
       className: "mbs-news-form"
@@ -564,6 +578,7 @@
       }
     }, subtitle)));
   }
+  const MODAL_FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   function Modal({
     open = true,
     tag,
@@ -583,19 +598,27 @@
       openerRef.current = document.activeElement;
       const panel = panelRef.current;
       if (panel) {
-        const first = panel.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        const first = panel.querySelector(MODAL_FOCUSABLE);
         (first || panel).focus();
       }
       const onKey = e => {
         if (e.key !== 'Tab' || !panel) return;
-        const f = [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
-        if (!f.length) return;
+        const f = [...panel.querySelectorAll(MODAL_FOCUSABLE)].filter(el => el.offsetParent !== null);
+        if (!f.length) {
+          e.preventDefault();
+          panel.focus();
+          return;
+        }
         const first = f[0],
           last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        const at = document.activeElement;
+        if (!panel.contains(at) || at === panel) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && at === first) {
           e.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+        } else if (!e.shiftKey && at === last) {
           e.preventDefault();
           first.focus();
         }
@@ -603,7 +626,16 @@
       document.addEventListener('keydown', onKey);
       return () => {
         document.removeEventListener('keydown', onKey);
-        if (openerRef.current && openerRef.current.focus) openerRef.current.focus();
+        const opener = openerRef.current;
+        if (opener && opener !== document.body && opener.isConnected && opener.focus) {
+          opener.focus();
+          return;
+        }
+        const h1 = document.querySelector('main h1');
+        if (h1) {
+          h1.setAttribute('tabindex', '-1');
+          h1.focus();
+        }
       };
     }, [open]);
     if (!open) return null;
@@ -1167,6 +1199,7 @@
       }
     }, React.createElement("button", {
       type: "button",
+      className: "mbs-faq-btn",
       onClick: () => setOpen(o => !o),
       "aria-expanded": open,
       "aria-controls": id,
@@ -1743,9 +1776,7 @@ function ContactForm({
       ref: statusRef,
       tabIndex: -1,
       role: "status",
-      style: {
-        outline: 'none'
-      }
+      className: "mbs-status"
     }, React.createElement("div", {
       style: {
         color: 'var(--mbs-gold-text)',

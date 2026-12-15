@@ -110,8 +110,15 @@ function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Bus
     const onKey = e => {
       if (e.key === 'Escape') { setOpen(false); toggleRef.current && toggleRef.current.focus(); }
     };
+    /* Tabbing past the last menu item moves focus into the page below the
+       open drawer; close it so the drawer never covers the focused element. */
+    const onFocus = e => {
+      const nav = toggleRef.current && toggleRef.current.closest('.mbs-nav');
+      if (nav && !nav.contains(e.target)) setOpen(false);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('focusin', onFocus); };
   }, [open]);
 
   return (
@@ -194,6 +201,7 @@ function Newsletter({ nl = {} }) {
   const [consentError, setConsentError] = React.useState(null);
   const [submitting, setSubmitting] = React.useState(false);
   const doneRef = React.useRef(null);
+  const formRef = React.useRef(null);
   const renderedAtRef = React.useRef(Date.now());
   const id = useUid();
   const hpId = useUid();
@@ -209,7 +217,13 @@ function Newsletter({ nl = {} }) {
     const consentOk = !!data.get('news_consent');
     setError(emailOk ? null : (nl.err || 'Please enter a valid email address.'));
     setConsentError(consentOk ? null : (nl.errConsent || 'Please agree to the privacy policy.'));
-    if (!emailOk || !consentOk) return;
+    if (!emailOk || !consentOk) {
+      /* Focus the first invalid field, so a keyboard or screen reader user
+         lands on the control the error belongs to. */
+      const el = formRef.current && formRef.current.elements[emailOk ? 'news_consent' : 'news_email'];
+      if (el) el.focus();
+      return;
+    }
     setSubmitting(true);
     data.set('mbs_rendered_at', String(renderedAtRef.current));
     data.set('news_consent_version', window.MBS_NEWSLETTER_CONSENT_VERSION);
@@ -229,9 +243,9 @@ function Newsletter({ nl = {} }) {
         <p style={{ fontSize: '13px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.6, margin: 0, maxWidth: '420px' }}>{nl.body}</p>
       </div>
       {done ? (
-        <p ref={doneRef} tabIndex={-1} role="status" style={{ outline: 'none', fontSize: '13px', color: 'var(--mbs-gold-on-navy)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
+        <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-gold-on-navy)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="mbs-news-form">
+        <form ref={formRef} onSubmit={onSubmit} noValidate className="mbs-news-form">
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
           <input id={id} name="news_email" type="email" maxLength={254} inputMode="email" placeholder={nl.placeholder}
             aria-invalid={error ? 'true' : undefined} aria-describedby={error ? id + '-err' : undefined}
@@ -353,7 +367,13 @@ function PageHeader({ title, subtitle, height = 300, imageSrc, style }) {
 
 /* ── Modal ──────────────────────────────────────────────────────────────────
    Real dialog semantics: labelled by its own title, focus moved in on open,
-   tab cycled inside, focus returned to the opener on close. */
+   tab cycled inside, focus returned to the opener on close. A disabled button
+   (the "Fully booked" footer) is not a tab stop, so it must not count as the
+   last stop of the cycle, or Tab walks out of the dialog. A dialog opened from
+   a deep link has no opener; focus then goes to the page's h1, so the next Tab
+   starts from the top of the content instead of from nowhere. */
+
+const MODAL_FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function Modal({ open = true, tag, title, meta = [], children, footer, onClose, closeLabel = 'Close dialog', style }) {
   const panelRef = React.useRef(null);
@@ -365,22 +385,27 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
     openerRef.current = document.activeElement;
     const panel = panelRef.current;
     if (panel) {
-      const first = panel.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const first = panel.querySelector(MODAL_FOCUSABLE);
       (first || panel).focus();
     }
     const onKey = e => {
       if (e.key !== 'Tab' || !panel) return;
-      const f = [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      const f = [...panel.querySelectorAll(MODAL_FOCUSABLE)]
         .filter(el => el.offsetParent !== null);
-      if (!f.length) return;
+      if (!f.length) { e.preventDefault(); panel.focus(); return; }
       const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      const at = document.activeElement;
+      if (!panel.contains(at) || at === panel) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (openerRef.current && openerRef.current.focus) openerRef.current.focus();
+      const opener = openerRef.current;
+      if (opener && opener !== document.body && opener.isConnected && opener.focus) { opener.focus(); return; }
+      const h1 = document.querySelector('main h1');
+      if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
     };
   }, [open]);
 
@@ -695,7 +720,7 @@ function FaqItem({ question, children, defaultOpen = false, style }) {
       borderRadius: 'var(--mbs-r)', overflow: 'hidden', boxShadow: 'var(--mbs-sh-xs)', ...style
     }}>
       <h3 style={{ margin: 0 }}>
-        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id}
+        <button type="button" className="mbs-faq-btn" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id}
           style={{
             width: '100%', padding: '20px 24px', cursor: 'pointer', display: 'flex',
             justifyContent: 'space-between', alignItems: 'center', gap: '16px',

@@ -230,6 +230,26 @@ footer :focus-visible,
   outline-color: var(--mbs-gold-on-navy);
 }
 
+/* Form controls draw their own focus as a faint inline box-shadow (about
+   1.9:1 on white) and set outline: none inline. A solid ring on top makes the
+   focused field obvious; !important is the only way past an inline style. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--mbs-gold-text) !important;
+  outline-offset: 1px;
+}
+footer input:focus-visible,
+[data-on-navy] input:focus-visible { outline-color: var(--mbs-gold-on-navy) !important; }
+
+/* Success messages take focus after a form is sent (tabindex="-1"), so a
+   keyboard user lands on them; the ring shows where focus went. */
+.mbs-status:focus-visible { outline-offset: 6px; }
+
+/* FAQ cards clip their overflow (rounded corners), which cut the ring off
+   the full-width question button. The ring sits inside the button instead. */
+.mbs-faq-btn:focus-visible { outline-offset: -4px; }
+
 /* Skip link — first stop for a keyboard user on every page. */
 .mbs-skip {
   position: absolute;

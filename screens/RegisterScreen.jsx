@@ -91,7 +91,7 @@ function RegisterForm({ C, ev }) {
   if (sent) {
     return (
       <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
-        <div ref={successRef} tabIndex={-1} role="status" style={{ outline: 'none' }}>
+        <div ref={successRef} tabIndex={-1} role="status" className="mbs-status">
           <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
           <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '22px', margin: '0 0 8px' }}>{R.successTitle}</h2>
           <p style={{ fontSize: '14px', lineHeight: 1.8, maxWidth: '420px', margin: '0 auto 24px' }}>{R.successText}</p>
