@@ -1,0 +1,160 @@
+# Checks for every pull request and every push to a branch other than main.
+#
+# This workflow only tests. It deploys nothing, uses no secrets and no
+# third-party actions: every step is a plain shell command on a GitHub-hosted
+# runner. The code is fetched with plain git over anonymous HTTPS, which works
+# because the repository is public, so the job token needs no permissions at
+# all (permissions: {}). If the repository is ever made private, the fetch
+# fails; then set permissions to contents: read and pass the token to git.
+#
+# Jobs to require in branch protection: worker-tests, site-build, secret-scan.
+# npm-audit is meant as a warning, not a blocker; see the comment on that job.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  worker-tests:
+    name: worker-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='Checked out %H'
+
+      - name: Use Node.js 22 or later
+        # The runner's default Node.js may be older than 22. Hosted runners keep
+        # further Node.js versions in their tool cache; use the newest one there.
+        run: |
+          major() { "$1" -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
+          echo "Default Node.js: $(node --version 2>/dev/null || echo none)"
+          if command -v node >/dev/null && [ "$(major node)" -ge 22 ]; then
+            exit 0
+          fi
+          for dir in $(ls -d "${RUNNER_TOOL_CACHE:-/opt/hostedtoolcache}"/node/*/x64 2>/dev/null | sort -V -r); do
+            if [ "$(major "$dir/bin/node")" -ge 22 ]; then
+              echo "Using Node.js $("$dir/bin/node" --version) from $dir"
+              echo "$dir/bin" >> "$GITHUB_PATH"
+              exit 0
+            fi
+          done
+          echo "::error::Node.js 22 or later is needed (worker/package.json engines) and none was found on this runner."
+          exit 1
+
+      - name: Check the Node.js version
+        run: |
+          node --version
+          npm --version
+          node -e 'const v = process.versions.node.split(".")[0]; if (+v < 22) { console.error("Node.js 22 or later is needed, found " + process.version); process.exit(1); }'
+
+      - name: Install exactly what package-lock.json lists
+        working-directory: worker
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run the worker tests
+        working-directory: worker
+        run: npm test
+
+  site-build:
+    name: site-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='Checked out %H'
+
+      - name: Check the Python version
+        run: |
+          python3 --version
+          python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else "Python 3.11 or later is needed, found " + sys.version.split()[0])'
+
+      - name: Build the site
+        run: python3 build/build.py
+
+      - name: Generated files must match their sources
+        run: |
+          changes="$(git status --porcelain)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            git --no-pager diff --stat
+            echo "::error::build/build.py changed the files above. Run python3 build/build.py and commit the result."
+            exit 1
+          fi
+          echo "Generated pages are in sync with their sources."
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='Checked out %H'
+
+      - name: Check the Python version
+        run: |
+          python3 --version
+          python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else "Python 3.11 or later is needed, found " + sys.version.split()[0])'
+
+      - name: Test the secret scanner
+        run: python3 -m unittest discover -s build -p 'test_*.py' -v
+
+      - name: Scan tracked files for secrets
+        run: python3 build/check_secrets.py
+
+  # npm audit compares package-lock.json with the advisories in the npm
+  # registry. Its result can change without any change in this repository,
+  # and the only dependency (Wrangler) runs on developer machines and in
+  # deploys, not inside the deployed Worker. So this job fails visibly on a
+  # high or critical advisory, but it is not a required check: a new advisory
+  # does not block unrelated pull requests. A red npm-audit job means: update
+  # Wrangler in a separate pull request.
+  npm-audit:
+    name: npm-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='Checked out %H'
+
+      - name: Show the npm version
+        run: |
+          node --version
+          npm --version
+
+      - name: Audit dependencies (high and critical)
+        working-directory: worker
+        run: npm audit --audit-level=high

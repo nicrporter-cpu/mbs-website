@@ -6,3 +6,6 @@
 # build/build_single.py writes the one-file bundle here. The repo root is the
 # published site, so the bundle stays out of git and off the live domain.
 dist/
+
+# Python bytecode from running build/ scripts and tests.
+__pycache__/

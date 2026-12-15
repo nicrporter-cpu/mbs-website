@@ -192,6 +192,31 @@ Then restore the local font override (that copy overwrites it) and rebuild:
 cd /Users/np/projects/mbs-website && printf '@import url("../../fonts/fonts.css");\n' > design-system/tokens/fonts.css && python3 build/extract_assets.py && python3 build/build.py
 ```
 
+## Checks on pull requests
+
+`.github/workflows/ci.yml` runs on every pull request and on every push to a
+branch other than `main`. It deploys nothing and uses no secrets. Its jobs:
+
+- **worker-tests**: `npm ci --ignore-scripts` and `npm test` in `worker/`
+  (Node.js 22 or later).
+- **site-build**: runs `python3 build/build.py` and fails if that changes any
+  file. Rebuild and commit the generated pages together with their sources.
+- **secret-scan**: `python3 build/check_secrets.py` looks for API keys, private
+  keys and tokens in tracked files; its tests are in
+  `build/test_check_secrets.py`. If it reports a real key, rotate the key:
+  removing it in a later commit leaves it in the git history.
+- **npm-audit**: `npm audit --audit-level=high` in `worker/`. It can turn red
+  because of a new advisory without any change here, so it warns but should
+  not be a required check.
+
+The same checks locally:
+
+```bash
+python3 build/build.py && git status --porcelain
+python3 -m unittest discover -s build -p 'test_*.py' && python3 build/check_secrets.py
+(cd worker && npm ci --ignore-scripts && npm test && npm audit --audit-level=high)
+```
+
 ## Known gaps
 
 - **No photography.** The navy `BILD` / `FOTO` boxes and the dashed `Partnerlogo`
