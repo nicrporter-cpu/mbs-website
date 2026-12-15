@@ -2,6 +2,7 @@
 // and fetch() throws for any host that isn't stubbed below.
 
 import fs from 'node:fs';
+import { format } from 'node:util';
 import EVENTS from '../src/events.js';
 
 export const FILE_LINK_SECRET = 'test-file-link-secret-'.padEnd(48, 'x');
@@ -21,12 +22,18 @@ export function configuredLimits() {
   return limits;
 }
 
+// A [vars] value from wrangler.toml, so tests can check what production uses.
+export function configuredVar(name) {
+  const toml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const vars = toml.split(/^\[vars\]\s*$/m)[1].split(/^\[/m)[0];
+  const match = vars.match(new RegExp(`^${name}\\s*=\\s*"([^"]*)"`, 'm'));
+  if (!match) throw new Error(`wrangler.toml [vars] has no ${name}`);
+  return match[1];
+}
+
 // FILE_LINK_DAYS from wrangler.toml.
 export function configuredLinkDays() {
-  const toml = fs.readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
-  const match = toml.match(/^FILE_LINK_DAYS\s*=\s*"(\d+)"/m);
-  if (!match) throw new Error('wrangler.toml has no FILE_LINK_DAYS');
-  return match[1];
+  return configuredVar('FILE_LINK_DAYS');
 }
 
 // Behaves like a Cloudflare rate limiting binding within one location.
@@ -102,26 +109,58 @@ export async function makeEnv(overrides = {}) {
   };
 }
 
-// Replaces global fetch. fail: { resend: true, sheets: true } makes that
-// service answer with an error. Returns the list of calls made.
+// Fake personal data and a fake secret that a provider's error might quote.
+// Nothing the Worker logs or returns may contain them.
+export const LEAK_EMAIL = 'leak.person@example.net';
+export const LEAK_TOKEN = 'ya29.FAKE-LEAK-TOKEN-0123456789';
+const leakyError = service => JSON.stringify({
+  error: { message: `${service} rejected request for ${LEAK_EMAIL} with token ${LEAK_TOKEN}`, status: 'INTERNAL' }
+});
+
+// Replaces global fetch. fail: { resend: true, sheets: true, token: true }
+// makes that service answer with an error; resendTo: 'a@b' fails only Resend
+// calls to that address. Error bodies quote LEAK_EMAIL and LEAK_TOKEN.
+// Returns the list of calls made.
 export function stubFetch(fail = {}) {
   const calls = [];
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(String(url));
     const body = typeof init.body === 'string' ? init.body : '';
     calls.push({ host: u.host, path: u.pathname, body });
-    if (u.host === 'oauth2.googleapis.com') return Response.json({ access_token: 'fake-token' });
+    if (u.host === 'oauth2.googleapis.com') {
+      return fail.token ? new Response(leakyError('oauth2'), { status: 400 }) : Response.json({ access_token: 'fake-token' });
+    }
     if (u.host === 'sheets.googleapis.com') {
-      return fail.sheets ? new Response('backend error', { status: 500 }) : Response.json({});
+      return fail.sheets ? new Response(leakyError('sheets'), { status: 500 }) : Response.json({});
     }
     if (u.host === 'api.resend.com') {
-      return fail.resend ? new Response('resend error', { status: 500 }) : Response.json({ id: 'email_1' });
+      const to = [].concat(JSON.parse(body).to);
+      const failed = fail.resend || (fail.resendTo && to.includes(fail.resendTo));
+      return failed ? new Response(leakyError('resend'), { status: fail.resendStatus || 500 }) : Response.json({ id: 'email_1' });
     }
     throw new Error(`Unexpected network call in a test: ${u.host}`);
   };
   calls.emails = () => calls.filter(c => c.host === 'api.resend.com').map(c => JSON.parse(c.body));
   calls.sheetRows = () => calls.filter(c => c.host === 'sheets.googleapis.com').map(c => JSON.parse(c.body).values[0]);
   return calls;
+}
+
+// Records everything written to the console until restore() is called.
+// lines(): every call as one formatted string; events(): the parsed JSON log
+// lines from src/lib/log.js.
+export function captureConsole() {
+  const methods = ['log', 'info', 'warn', 'error', 'debug'];
+  const saved = Object.fromEntries(methods.map(m => [m, console[m]]));
+  const output = [];
+  for (const m of methods) console[m] = (...args) => output.push({ level: m, text: format(...args) });
+  return {
+    output,
+    lines: () => output.map(o => o.text),
+    events: () => output.map(o => {
+      try { return JSON.parse(o.text); } catch (e) { return { unstructured: o.text }; }
+    }),
+    restore: () => Object.assign(console, saved)
+  };
 }
 
 export function fakeEvent(overrides = {}) {

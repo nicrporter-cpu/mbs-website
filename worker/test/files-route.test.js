@@ -158,7 +158,10 @@ test('a rejected link is logged with a reason, never with the key or signature',
   bad.searchParams.set('sig', 'A'.repeat(43));
   await open(bad.href);
   await open(await linkWithExp(nowSeconds() - 1));
-  assert.deepEqual(warnings, [['file_link_rejected', 'bad_signature'], ['file_link_rejected', 'expired']]);
+  assert.deepEqual(warnings.map(args => JSON.parse(args[0])), [
+    { event: 'file_auth_rejected', code: 'bad_signature' },
+    { event: 'file_auth_rejected', code: 'expired' },
+  ]);
   const logged = JSON.stringify(warnings);
   assert.ok(!logged.includes('join/') && !logged.includes(good.searchParams.get('sig')) && !logged.includes(FILE_LINK_SECRET));
 });

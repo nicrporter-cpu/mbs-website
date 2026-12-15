@@ -4,6 +4,7 @@
 
 import { EXTENSION } from './filetype.js';
 import { signFileLink, linkDays } from './filelink.js';
+import { LOG_EVENTS, logEvent, errorFields } from './log.js';
 
 function safeName(name) {
   return String(name || 'file')
@@ -72,7 +73,7 @@ export async function deleteStoredFiles(env, keys) {
   try {
     await env.UPLOADS.delete(keys);
   } catch (e) {
-    console.error('Could not delete partly stored files');
+    logEvent(LOG_EVENTS.STORAGE_CLEANUP_FAILED, { name: errorFields(e).name });
   }
 }
 

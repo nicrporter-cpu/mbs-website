@@ -2,6 +2,11 @@
 # before running `wrangler dev`. These are only used for local testing —
 # production secrets are set separately with `wrangler secret put`, see README.
 
+# Overrides ALLOWED_ORIGINS from wrangler.toml under `wrangler dev`, so the
+# site's local dev server can call the local Worker. Production allows only the
+# real site. Add other ports here if you serve the site on a different one.
+ALLOWED_ORIGINS=http://localhost:8765
+
 RESEND_API_KEY=re_your_test_key
 GOOGLE_SERVICE_ACCOUNT_B64=eyJ0eXBlIjoic2VydmljZV9hY2NvdW50Ii4uLg==
 DECISION_SECRET=another-long-random-string-openssl-rand-hex-32

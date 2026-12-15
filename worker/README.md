@@ -71,6 +71,9 @@ different sending domain/subdomain in Resend than the default.
 `FILE_LINK_DAYS` (default 183) is how long a file link stays valid; it is a
 board decision, see "File links" below.
 
+`ALLOWED_ORIGINS` lists production origins only; local development sets its
+own value in `.dev.vars` (see "Local development").
+
 Set secrets (never committed, never appear in `wrangler.toml`):
 
 ```bash
@@ -147,7 +150,7 @@ also shortens links already sent.
 
 The route answers every bad link (altered, incomplete, expired, signed with
 another secret, old `?token=` style) with the same `403 Forbidden`, and logs
-`file_link_rejected` with a short reason (`missing`, `malformed`,
+`file_auth_rejected` with a short reason code (`missing`, `malformed`,
 `bad_signature`, `expired`, `too_far`, `not_configured`), never the key or
 the signature. `npm run tail` shows these lines; they can feed an alert later.
 
@@ -206,7 +209,11 @@ npm run dev
 In a second terminal, run the site's existing dev server (`../serve.sh`, or
 the `.claude/launch.json` config) so the frontend runs from a real HTTP
 origin at `http://localhost:8765` — required for CORS to behave like
-production. Opening the site by double-clicking the HTML files (`file://`)
+production. The production `ALLOWED_ORIGINS` in `wrangler.toml` does not
+include that origin. `.dev.vars.example` sets
+`ALLOWED_ORIGINS=http://localhost:8765`, and under `wrangler dev` a value in
+`.dev.vars` overrides the one in `wrangler.toml`. If you serve the site on
+another port, change it in your `.dev.vars`, not in `wrangler.toml`. Opening the site by double-clicking the HTML files (`file://`)
 cannot be used to test form submission, since `file://` has no CORS-
 compatible origin. `screens/data.js`'s `window.MBS_API_ENDPOINT` already
 points at `http://localhost:8787/submit` automatically whenever the site is
@@ -270,6 +277,22 @@ rerun `../build/build.py` and `../build/build_single.py`.
   a login per board member, per-person revocation and an access log; it needs
   account setup and a board decision, and is not implemented here.
 
+## Logs
+
+Every failure and every refused request writes one JSON line, for example
+`{"event":"sheet_append_failed","form":"join","name":"ProviderError","status":500,"code":"sheets_append_failed"}`.
+The event names are listed in `src/lib/log.js` (`LOG_EVENTS`); alerts should
+match on them. A line holds at most the event, the form type, the route, the
+limiter's name, an HTTP status, a short code and an error class name. It never
+holds form content, email addresses, IPs, limiter keys, tokens or the text of
+an error from Google or Resend, which can quote any of those. Responses to the
+browser carry only fixed codes such as `delivery_failed` or `server_error`.
+
+`wrangler.toml` turns on Workers Logs with invocation logs off, so Cloudflare
+stores these lines but not request URLs, headers or IPs. `npm run tail` streams
+live requests, including URLs and headers, to your terminal; that output is
+not stored.
+
 ## Known limits
 
 - The required-field list and the length limits in `lib/validate.js` are
@@ -290,7 +313,8 @@ rerun `../build/build.py` and `../build/build_single.py`.
 - The event auto-reply uses the Resend templates `event-received-de` and
   `event-received-en`. Both must be **published**. If one isn't, or
   `RESEND_API_KEY` can't use it, the registration is still saved but no
-  auto-reply goes out; `npm run tail` shows the error. `resend-templates/`
+  auto-reply goes out; the logs show an `auto_reply_failed` line with
+  Resend's status code. `resend-templates/`
   holds copies of all six templates, so update Resend and the copy together.
 - File size cap is 10 MB per file (`lib/validate.js`'s `MAX_FILE_BYTES`);
   raise it there if needed.

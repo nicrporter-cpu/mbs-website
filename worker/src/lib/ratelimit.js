@@ -11,21 +11,26 @@
 // mistake shows up at once instead of leaving the forms unprotected. If the
 // limiter itself fails, the request goes through, so a Cloudflare hiccup
 // doesn't lose a real application.
+//
+// Each outcome is logged with the limiter's name only, never its key.
 
 import { sha256Hex } from './secure.js';
+import { LOG_EVENTS, logEvent, errorFields } from './log.js';
 
 async function allowed(limiter, name, key) {
   if (!limiter || typeof limiter.limit !== 'function') {
-    console.error(`Rate limiter ${name} is not configured`);
+    logEvent(LOG_EVENTS.RATE_LIMITER_MISSING, { limiter: name });
     return false;
   }
+  let success;
   try {
-    const { success } = await limiter.limit({ key });
-    return success;
+    ({ success } = await limiter.limit({ key }));
   } catch (e) {
-    console.error(`Rate limiter ${name} failed`);
+    logEvent(LOG_EVENTS.RATE_LIMITER_FAILED, { limiter: name, name: errorFields(e).name });
     return true;
   }
+  if (!success) logEvent(LOG_EVENTS.RATE_LIMITED, { limiter: name });
+  return success;
 }
 
 export function clientIp(request) {

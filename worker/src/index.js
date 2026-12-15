@@ -11,6 +11,7 @@ import { appendRow } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
 import { joinNotification, eventNotification, contactNotification, newsletterNotification } from './templates/notify.js';
 import { confirmationFor } from './templates/confirm.js';
+import { LOG_EVENTS, logEvent, errorFields } from './lib/log.js';
 
 const EMAIL_FIELD = { join: 'email', event: 'email', contact: 'email', newsletter: 'news_email' };
 
@@ -80,7 +81,7 @@ async function handleSubmit(request, env) {
       const baseUrl = new URL(request.url).origin;
       files = await storeJoinFiles(env, formData, submissionId, fileTypes, baseUrl);
     } catch (e) {
-      console.error('File storage failed:', e && e.name);
+      logEvent(LOG_EVENTS.STORAGE_FAILED, { form: formType, ...errorFields(e) });
       // Both files are required, so an application without them is not
       // complete. The visitor sees the "email us directly" message instead.
       return jsonResponse({ ok: false, error: 'delivery_failed' }, 502, request, env);
@@ -94,9 +95,11 @@ async function handleSubmit(request, env) {
       const row = buildSheetRow(formType, formData, submittedAt, files, event, lang, submissionId);
       await appendRow(env, spreadsheetId, sheetTabFor(formType), row);
       sheetOk = true;
+    } else {
+      logEvent(LOG_EVENTS.SHEET_APPEND_FAILED, { form: formType, code: 'not_configured' });
     }
   } catch (e) {
-    console.error('Sheet append failed:', e);
+    logEvent(LOG_EVENTS.SHEET_APPEND_FAILED, { form: formType, ...errorFields(e) });
   }
 
   // The event notification email only links to the Sheet, so without the row
@@ -120,7 +123,7 @@ async function handleSubmit(request, env) {
     });
     notifyOk = true;
   } catch (e) {
-    console.error('Notification email failed:', e);
+    logEvent(LOG_EVENTS.NOTIFY_EMAIL_FAILED, { form: formType, ...errorFields(e) });
   }
 
   // Auto-reply is a nice-to-have; its failure never changes the response.
@@ -137,7 +140,7 @@ async function handleSubmit(request, env) {
       });
     }
   } catch (e) {
-    console.error('Auto-reply failed:', e);
+    logEvent(LOG_EVENTS.AUTO_REPLY_FAILED, { form: formType, ...errorFields(e) });
   }
 
   if (!sheetOk && !notifyOk) {
@@ -245,9 +248,10 @@ async function handleGetFile(request, env, rawKey) {
 
   const url = new URL(request.url);
   // Every failed check gets the same answer, so a probe learns nothing about
-  // which part was wrong or whether the file exists.
+  // which part was wrong or whether the file exists. The log line holds only
+  // the reason code: no key, no signature.
   const forbidden = reason => {
-    console.warn('file_link_rejected', reason); // no key, no signature: safe to keep in logs
+    logEvent(LOG_EVENTS.FILE_AUTH_REJECTED, { code: reason });
     return plain('Forbidden', 403);
   };
 
@@ -293,7 +297,7 @@ export default {
       try {
         return await handleSubmit(request, env);
       } catch (e) {
-        console.error('Unhandled /submit error:', e);
+        logEvent(LOG_EVENTS.UNHANDLED_ERROR, { route: '/submit', name: errorFields(e).name });
         return jsonResponse({ ok: false, error: 'server_error' }, 500, request, env);
       }
     }
@@ -302,7 +306,7 @@ export default {
       try {
         return await handleDecision(request, env);
       } catch (e) {
-        console.error('Unhandled /event-decision error:', e);
+        logEvent(LOG_EVENTS.UNHANDLED_ERROR, { route: '/event-decision', name: errorFields(e).name });
         return jsonResponse({ ok: false, error: 'server_error' }, 500, request, env);
       }
     }
@@ -311,7 +315,7 @@ export default {
       try {
         return await handleGetFile(request, env, url.pathname.slice('/files/'.length));
       } catch (e) {
-        console.error('Unhandled /files error:', e && e.name);
+        logEvent(LOG_EVENTS.UNHANDLED_ERROR, { route: '/files', name: errorFields(e).name });
         return new Response('Server error', { status: 500 });
       }
     }

@@ -9,6 +9,8 @@
 // `base64 -i key.json | tr -d '\n'` on macOS/Linux), set via
 // `wrangler secret put GOOGLE_SERVICE_ACCOUNT_B64`.
 
+import { ProviderError, discardBody } from './log.js';
+
 const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
@@ -70,8 +72,10 @@ async function getAccessToken(serviceAccount) {
       assertion: jwt
     })
   });
+  // Google's error text is never put into the error: see ProviderError.
   if (!res.ok) {
-    throw new Error(`Google token exchange failed: ${res.status} ${await res.text()}`);
+    await discardBody(res);
+    throw new ProviderError('google_token_failed', res.status);
   }
   const data = await res.json();
   return data.access_token;
@@ -97,8 +101,14 @@ export function asPlainText(value) {
 // in the target Sheet (see worker/README.md step 3).
 // row: array of cell values, left to right.
 export async function appendRow(env, spreadsheetId, tab, row) {
-  const json = atob(env.GOOGLE_SERVICE_ACCOUNT_B64);
-  const serviceAccount = JSON.parse(json);
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(atob(env.GOOGLE_SERVICE_ACCOUNT_B64));
+  } catch (e) {
+    // JSON.parse quotes part of its input in its message, which here is the
+    // private key. Replace the error so that text is never logged.
+    throw new ProviderError('google_credentials_invalid');
+  }
   const accessToken = await getAccessToken(serviceAccount);
 
   const range = encodeURIComponent(`${tab}!A:Z`);
@@ -113,6 +123,7 @@ export async function appendRow(env, spreadsheetId, tab, row) {
     body: JSON.stringify({ values: [row.map(asPlainText)] })
   });
   if (!res.ok) {
-    throw new Error(`Sheets append failed: ${res.status} ${await res.text()}`);
+    await discardBody(res);
+    throw new ProviderError('sheets_append_failed', res.status);
   }
 }
