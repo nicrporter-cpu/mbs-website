@@ -111,6 +111,10 @@ export async function validate(formType, formData) {
   const emailField = EMAIL_FIELD[formType];
   const email = value(emailField);
   if (email && !errors[emailField] && !EMAIL_RE.test(email)) errors[emailField] = 'invalid_email';
+  // The address becomes a recipient and a reply-to. EMAIL_RE only sees the
+  // trimmed value, so line breaks or other control characters before or after
+  // it (such as "\r\nBcc:x@y.z") are refused here.
+  if (email && !errors[emailField] && /[\u0000-\u001f\u007f]/.test(formData.get(emailField))) errors[emailField] = 'invalid_email';
 
   if (formType === 'newsletter' && !formData.get('news_consent')) errors.news_consent = 'required';
 

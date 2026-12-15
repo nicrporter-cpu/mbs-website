@@ -105,6 +105,9 @@ async function handleSubmit(request, env) {
     return jsonResponse({ ok: false, error: 'delivery_failed' }, 502, request, env);
   }
 
+  // Validated above; trimmed, so it is exactly the address that was checked.
+  const submitterEmail = String(formData.get(EMAIL_FIELD[formType]) || '').trim();
+
   let notifyOk = false;
   try {
     const html = buildNotificationHtml(formType, formData, files, env, event);
@@ -113,7 +116,7 @@ async function handleSubmit(request, env) {
       subject: notificationSubject(formType, event),
       html,
       // The event notification leaves out contact details, so no reply-to either.
-      replyTo: formType === 'event' ? undefined : String(formData.get(EMAIL_FIELD[formType]) || '') || undefined
+      replyTo: formType === 'event' ? undefined : submitterEmail || undefined
     });
     notifyOk = true;
   } catch (e) {
@@ -123,7 +126,6 @@ async function handleSubmit(request, env) {
   // Auto-reply is a nice-to-have; its failure never changes the response.
   try {
     const confirmation = confirmationFor(formType, lang, event);
-    const submitterEmail = String(formData.get(EMAIL_FIELD[formType]) || '').trim();
     if (confirmation && submitterEmail) {
       await sendEmail(env, {
         to: submitterEmail,

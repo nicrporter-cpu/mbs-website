@@ -81,9 +81,15 @@ async function getAccessToken(serviceAccount) {
 // turns the timestamp into a date, but it would also run submitted text such as
 // "=IMPORTXML(…)" as a formula, read "+49 151 …" as one, and drop the leading
 // zero of "0151 …". A leading apostrophe marks those values as plain text.
+// What may come before the sign is treated broadly: whitespace (tab, CR, LF),
+// other control characters (NUL…) and invisible format characters (zero-width
+// space, bidi overrides), as is the full-width form of each sign (＝＋－＠).
+// A needless apostrophe costs nothing; a missed formula runs in the Sheet.
+const NEEDS_QUOTE = /^[\s\p{Cc}\p{Cf}]*(?:[=+\-@'\uff1d\uff0b\uff0d\uff20]|0\d)/u;
+
 export function asPlainText(value) {
   const text = String(value == null ? '' : value);
-  return /^\s*[=+\-@']|^\s*0\d/.test(text) ? `'${text}` : text;
+  return NEEDS_QUOTE.test(text) ? `'${text}` : text;
 }
 
 // spreadsheetId: the Sheet to write to; event registrations have their own.

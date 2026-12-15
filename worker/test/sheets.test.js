@@ -14,7 +14,14 @@ test('formulas, phone numbers and leading zeros become plain text', () => {
   assert.equal(asPlainText('@SUM(A1)'), `'@SUM(A1)`);
   assert.equal(asPlainText("  'quoted"), `'  'quoted`);
   assert.equal(asPlainText('0151 000'), `'0151 000`);
+  assert.equal(asPlainText('\t=1'), `'\t=1`);
+  assert.equal(asPlainText('\r\n=1'), `'\r\n=1`);
+  assert.equal(asPlainText('\u0000=1'), `'\u0000=1`);
+  assert.equal(asPlainText('\u200b=1'), `'\u200b=1`);
+  assert.equal(asPlainText('\u202e+1'), `'\u202e+1`);
+  assert.equal(asPlainText('\uff1d1+1'), `'\uff1d1+1`);
   assert.equal(asPlainText('Erika'), 'Erika');
+  assert.equal(asPlainText('a=1'), 'a=1');
   assert.equal(asPlainText(null), '');
 });
 
