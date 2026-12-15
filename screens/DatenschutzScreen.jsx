@@ -54,7 +54,7 @@ function legalInline(text) {
    plain German rather than the bilingual C tree. */
 function LegalBody({ text }) {
   return (
-    <div data-reveal style={{ maxWidth: 'var(--mbs-prose-max)', margin: '0 auto' }}>
+    <div data-reveal className="mbs-legal-body" style={{ maxWidth: 'var(--mbs-prose-max)', margin: '0 auto' }}>
       {text.trim().split(/\n\n+/).map((block, i) => {
         if (block.startsWith('## ')) {
           return (

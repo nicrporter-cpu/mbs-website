@@ -41,6 +41,13 @@
   --mbs-gold-on-navy: var(--mbs-gold-light);
   --mbs-gold-surface: var(--mbs-gold-light);
 
+  /* Pale gold, same hue. As text on the translucent panel over navy
+     (newsletter box, about #304769) --mbs-gold-light reaches only 4.37:1,
+     this 5.34:1. As the hover fill under navy text it is 6.0:1, where the
+     brand gold was 4.00:1. */
+  --mbs-gold-pale: #D6C285;
+  --mbs-gold-on-navy-fill: var(--mbs-gold-pale);
+
   /* Muted grey as text — #8C97A5 was 2.96:1 on white. The scale value itself
      moves too: every place it is used is text (timeline dates, event meta),
      and the one graphic use is the scrollbar thumb, which is unaffected. */
@@ -250,6 +257,23 @@ footer input:focus-visible,
    the full-width question button. The ring sits inside the button instead. */
 .mbs-faq-btn:focus-visible { outline-offset: -4px; }
 
+/* Long words (German compounds such as "Hochschulübergreifend" or
+   "Datenschutzerklärung") wider than a 320px screen broke out of their column
+   and made the page scroll sideways. They break inside the word now, with a
+   hyphen where the browser knows the language. */
+h1, h2, h3 { overflow-wrap: break-word; }
+@media (max-width: 480px) {
+  h1, h2, h3 { hyphens: auto; -webkit-hyphens: auto; }
+}
+
+/* Buttons keep their label on one line, which at 320px pushed the longer
+   ones ("Apply for membership →") past their card. On narrow screens the
+   label may wrap; !important is needed against the inline style. */
+@media (max-width: 400px) {
+  .mbs-btn { white-space: normal !important; text-align: center; line-height: 1.3 !important; }
+  .mbs-home-card { padding: 28px 22px !important; }
+}
+
 /* Skip link — first stop for a keyboard user on every page. */
 .mbs-skip {
   position: absolute;
@@ -409,7 +433,7 @@ select { caret-color: var(--mbs-gold-text); }
   transition: background var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-nav-cta:hover {
-  background: var(--mbs-gold);
+  background: var(--mbs-gold-pale);
   color: var(--mbs-navy);
 }
 .mbs-nav-toggle {
@@ -775,7 +799,7 @@ button.mbs-calendar-cell { cursor: pointer; }
 button.mbs-calendar-cell:hover { background: var(--mbs-off); }
 button.mbs-calendar-cell.has-event {
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-gold-dark);
+  color: var(--mbs-gold-text); /* --mbs-gold-dark was 3.4:1 on this tint */
   background: var(--mbs-gold-dim);
 }
 button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
@@ -871,7 +895,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 .mbs-news-err {
   flex-basis: 100%;
   font-size: 12px;
-  color: var(--mbs-gold-on-navy);
+  color: var(--mbs-gold-on-navy-fill);
 }
 @media (max-width: 680px) {
   .mbs-footer-news { flex-direction: column; align-items: stretch; }
@@ -1269,7 +1293,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   margin: 32px 0 10px;
 }
 .mbs-static-legal p { margin: 0 0 16px; overflow-wrap: anywhere; }
-.mbs-static-legal a { text-decoration: underline; }
+.mbs-static-legal a,
+.mbs-legal-body a { text-decoration: underline; }
 /* Placeholders in legal text can be long, so they wrap (a class rather than a
    style attribute: the Content Security Policy blocks inline style attributes). */
 .mbs-static-legal .mbs-ph { white-space: normal; }

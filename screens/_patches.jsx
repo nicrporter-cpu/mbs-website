@@ -243,7 +243,7 @@ function Newsletter({ nl = {} }) {
         <p style={{ fontSize: '13px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.6, margin: 0, maxWidth: '420px' }}>{nl.body}</p>
       </div>
       {done ? (
-        <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-gold-on-navy)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
+        <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-gold-on-navy-fill)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
       ) : (
         <form ref={formRef} onSubmit={onSubmit} noValidate className="mbs-news-form">
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
@@ -533,7 +533,7 @@ function SectionHeading({ label, title, desc, divider = true, tone = 'light', al
 
 /* ── Button ─────────────────────────────────────────────────────────────────
    Navy on brand gold is 4.00:1 at 13px; the gold fill moves to the surface
-   value, which clears 4.93:1. A <button> also defaults to type="button" now, so
+   value, which clears 4.93:1, and the hover fill to the pale gold (6.0:1). A <button> also defaults to type="button" now, so
    one dropped into a form cannot submit it by accident. */
 
 const BTN_SIZES = {
@@ -549,7 +549,7 @@ const BTN_VARIANTS = {
   onNavy: { background: 'var(--mbs-on-navy-fill-hi)', color: 'var(--mbs-on-navy-70)', borderColor: 'var(--mbs-on-navy-border)' }
 };
 const BTN_HOVER = {
-  gold: { background: 'var(--mbs-gold)' },
+  gold: { background: 'var(--mbs-gold-pale)' }, /* brand gold under navy text was 4.00:1 */
   navy: { background: 'var(--mbs-navy-mid)' },
   outline: { borderColor: 'var(--mbs-gold)', color: 'var(--mbs-gold-text)' },
   ghost: { color: 'var(--mbs-navy)' },
@@ -572,7 +572,7 @@ function Button({ children, variant = 'gold', size = 'md', href, block, disabled
   };
   const Tag = href ? 'a' : 'button';
   return (
-    <Tag href={href} onClick={onClick} style={base}
+    <Tag href={href} onClick={onClick} style={base} className="mbs-btn"
       type={href ? undefined : (type || 'button')}
       disabled={href ? undefined : disabled}
       aria-disabled={href && disabled ? 'true' : undefined}

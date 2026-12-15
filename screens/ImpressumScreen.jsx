@@ -53,8 +53,12 @@ function legalInline(text) {
    run through legalInline(). See screens/data.js for why the source is
    plain German rather than the bilingual C tree. */
 function LegalBody({ text }) {
+  /* A document with no `## ` block (the Impressum) would jump from the page's
+     h1 straight to h3. Its `### ` blocks are then the second level: h2 in the
+     markup, same look as before. */
+  const Sub = /(^|\n\n)## /.test(text.trim()) ? 'h3' : 'h2';
   return (
-    <div data-reveal style={{ maxWidth: 'var(--mbs-prose-max)', margin: '0 auto' }}>
+    <div data-reveal className="mbs-legal-body" style={{ maxWidth: 'var(--mbs-prose-max)', margin: '0 auto' }}>
       {text.trim().split(/\n\n+/).map((block, i) => {
         if (block.startsWith('## ')) {
           return (
@@ -67,10 +71,10 @@ function LegalBody({ text }) {
         }
         if (block.startsWith('### ')) {
           return (
-            <h3 key={i} style={{
+            <Sub key={i} style={{
               fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600,
               color: 'var(--mbs-navy)', margin: i === 0 ? '0 0 10px' : '32px 0 10px'
-            }}>{block.slice(4)}</h3>
+            }}>{block.slice(4)}</Sub>
           );
         }
         return (

@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yett/NMEltYt1uJjAZy6UZCiPOr5CEZIpsXDDSupSG0='; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oSNM1wg4gPTYJNGH57/VHDIdiapNF6ZrWS2AWYoZRk4='; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, Newsletter</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="description" content="Munich's first cross-university case club.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="../design-system/styles.css?v=6492dac755">
-<link rel="stylesheet" href="../site.css?v=6492dac755">
+<link rel="stylesheet" href="../design-system/styles.css?v=472f0458ff">
+<link rel="stylesheet" href="../site.css?v=472f0458ff">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 <noscript><style>#root{min-height:0}</style></noscript>
 </head>
@@ -30,10 +30,10 @@
 </noscript>
 <script src="../vendor/react.production.min.js"></script>
 <script src="../vendor/react-dom.production.min.js"></script>
-<script src="../design-system/_ds_bundle.js?v=6492dac755"></script>
-<script src="../screens/events.js?v=6492dac755"></script>
-<script src="../screens/data.js?v=6492dac755"></script>
-<script src="../site.js?v=6492dac755"></script>
+<script src="../design-system/_ds_bundle.js?v=472f0458ff"></script>
+<script src="../screens/events.js?v=472f0458ff"></script>
+<script src="../screens/data.js?v=472f0458ff"></script>
+<script src="../site.js?v=472f0458ff"></script>
 <script>
 (() => {
   const DS = window.MBSDesignSystem_f206f7;
@@ -330,7 +330,7 @@
       className: "mbs-status",
       style: {
         fontSize: '13px',
-        color: 'var(--mbs-gold-on-navy)',
+        color: 'var(--mbs-gold-on-navy-fill)',
         margin: 0,
         alignSelf: 'center'
       }
@@ -886,7 +886,7 @@
   };
   const BTN_HOVER = {
     gold: {
-      background: 'var(--mbs-gold)'
+      background: 'var(--mbs-gold-pale)'
     },
     navy: {
       background: 'var(--mbs-navy-mid)'
@@ -945,6 +945,7 @@
       href: href,
       onClick: onClick,
       style: base,
+      className: "mbs-btn",
       type: href ? undefined : type || 'button',
       disabled: href ? undefined : disabled,
       "aria-disabled": href && disabled ? 'true' : undefined,
