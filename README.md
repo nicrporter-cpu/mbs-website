@@ -32,9 +32,6 @@ If your browser is locked down for local files (some Chrome policies block scrip
 /Users/np/projects/mbs-website/serve.sh
 ```
 
-`uebersicht.html` is a working contents page listing every page — handy for review.
-It is deliberately not linked from the site itself.
-
 ## Pages
 
 | File | Page |
@@ -51,7 +48,6 @@ It is deliberately not linked from the site itself.
 | `contact.html` | Contact — three routes and a working contact form |
 | `impressum.html` | Impressum — board draft, German only, `[...]` fields still to fill in |
 | `datenschutz.html` | Datenschutzerklärung — board draft, German only, `[...]` fields still to fill in |
-| `uebersicht.html` | Contents page (review aid, not part of the site) |
 
 Interactive bits worth clicking: event rows on What We Do open the event dialog;
 `what-we-do.html?event=launch` opens one directly; the Join and Contact forms
@@ -107,7 +103,8 @@ from unpkg.com and the fonts from Google Fonts, and their navigation is stubbed 
 
 `build/build_single.py` bundles everything — React, Babel, both webfonts, the
 design system, the logo, all seven screens — into a single 4.7 MB
-`mbs-website-standalone.html` with no external references at all:
+`dist/mbs-website-standalone.html` with no external references at all. `dist/` is
+git-ignored, so the bundle is never published with the site:
 
 ```bash
 python3 /Users/np/projects/mbs-website/build/build_single.py
