@@ -30,7 +30,12 @@ export const LOG_EVENTS = Object.freeze({
   // POST /event-decision was refused because the credential was missing or wrong.
   DECISION_AUTH_REJECTED: 'decision_auth_rejected',
   // An error nobody expected; the visitor got server_error.
-  UNHANDLED_ERROR: 'unhandled_error'
+  UNHANDLED_ERROR: 'unhandled_error',
+  // The daily retention job ran (src/retention.js). Counts only.
+  RETENTION_RUN: 'retention_run',
+  // The retention job ran, but at least one part failed; that part deleted
+  // nothing or only some of its due items. Counts and error codes only.
+  RETENTION_FAILED: 'retention_failed'
 });
 
 const KNOWN_EVENTS = new Set(Object.values(LOG_EVENTS));
@@ -40,20 +45,45 @@ const KNOWN_EVENTS = new Set(Object.values(LOG_EVENTS));
 const ERROR_EVENTS = new Set([
   LOG_EVENTS.STORAGE_FAILED, LOG_EVENTS.STORAGE_CLEANUP_FAILED, LOG_EVENTS.SHEET_APPEND_FAILED,
   LOG_EVENTS.NOTIFY_EMAIL_FAILED, LOG_EVENTS.AUTO_REPLY_FAILED, LOG_EVENTS.DECISION_EMAIL_FAILED,
-  LOG_EVENTS.RATE_LIMITER_MISSING, LOG_EVENTS.RATE_LIMITER_FAILED, LOG_EVENTS.UNHANDLED_ERROR
+  LOG_EVENTS.RATE_LIMITER_MISSING, LOG_EVENTS.RATE_LIMITER_FAILED, LOG_EVENTS.UNHANDLED_ERROR,
+  LOG_EVENTS.RETENTION_FAILED
 ]);
+
+// Routine events, logged with console.log.
+const INFO_EVENTS = new Set([LOG_EVENTS.RETENTION_RUN]);
+
+const isCode = v => typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v);
+const isCount = v => Number.isInteger(v) && v >= 0;
+const isStatus = v => Number.isInteger(v) && v >= 100 && v <= 599;
+
+// One part of a retention summary: either counts, or an error code with an
+// optional HTTP status. Any other key or value drops the whole part.
+const COUNT_KEYS = ['due', 'deleted', 'kept', 'undated'];
+function isRetentionPart(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  const keys = Object.keys(v);
+  if ('error' in v) {
+    return isCode(v.error) && keys.every(k => k === 'error' || (k === 'status' && isStatus(v.status)));
+  }
+  return keys.length > 0 && keys.every(k => COUNT_KEYS.includes(k) && isCount(v[k]));
+}
 
 const FIELD_CHECKS = {
   // HTTP status code from a provider.
-  status: v => Number.isInteger(v) && v >= 100 && v <= 599,
+  status: isStatus,
   // A short code such as 'sheets_append_failed' or 'mismatch'. Lower case,
   // digits and underscores only, so no address, token or sentence fits.
-  code: v => typeof v === 'string' && /^[a-z0-9_]{1,40}$/.test(v),
+  code: isCode,
   // An error class name such as 'TypeError'. Never the message.
   name: v => typeof v === 'string' && /^[A-Za-z]{1,40}$/.test(v),
   limiter: v => v === 'SUBMIT_IP_LIMITER' || v === 'SUBMIT_EMAIL_LIMITER',
   form: v => ['join', 'event', 'contact', 'newsletter'].includes(v),
-  route: v => ['/submit', '/event-decision', '/files'].includes(v)
+  route: v => ['/submit', '/event-decision', '/files'].includes(v),
+  // Retention job (src/retention.js).
+  mode: v => ['disabled', 'dry-run', 'delete'].includes(v),
+  events: isRetentionPart,
+  contact: isRetentionPart,
+  joinFiles: isRetentionPart
 };
 
 // Builds the line logEvent() writes. Exported for the tests.
@@ -69,6 +99,7 @@ export function logLine(event, fields = {}) {
 export function logEvent(event, fields = {}) {
   const line = logLine(event, fields);
   if (ERROR_EVENTS.has(event)) console.error(line);
+  else if (INFO_EVENTS.has(event)) console.log(line);
   else console.warn(line);
 }
 

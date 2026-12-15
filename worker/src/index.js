@@ -6,6 +6,7 @@ import { readFormData, BodyTooLarge } from './lib/body.js';
 import { ipAllowed, recipientAllowed } from './lib/ratelimit.js';
 import { verifyFileLink } from './lib/filelink.js';
 import { handleDecision } from './decision.js';
+import { handleScheduled } from './retention.js';
 import { findEvent, registrationProblem } from './lib/events.js';
 import { appendRow } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
@@ -321,5 +322,11 @@ export default {
     }
 
     return new Response('Not found', { status: 404, headers: corsHeaders(request, env) });
+  },
+
+  // Cron trigger (wrangler.toml [triggers]): deletes data after the periods in
+  // the privacy notice. Off unless RETENTION_ENABLED = "true". See retention.js.
+  scheduled(controller, env, ctx) {
+    handleScheduled(controller, env, ctx);
   }
 };

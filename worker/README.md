@@ -10,6 +10,8 @@ registration, Contact, Newsletter — see `../screens/JoinScreen.jsx`,
 - for Join, stores the CV/enrollment-certificate uploads in R2
 - sends the person who submitted a short auto-reply, in their site language
 
+Once a day it can also delete old form data (see "Retention").
+
 This is a separate, independently-deployed project. It has nothing to do
 with `../build/build.py` or GitHub Pages — deploying the Worker and
 publishing the static site are two unrelated steps.
@@ -195,6 +197,53 @@ npx wrangler secret put FILE_LINK_SECRET
 Every link issued so far stops working immediately. Re-issue the ones still
 needed. Single links can't be revoked on their own; they expire after
 `FILE_LINK_DAYS`.
+
+## Retention
+
+`src/retention.js` deletes form data after the periods in the privacy notice
+(`MBS_LEGAL_DATENSCHUTZ` in `../screens/data.js`). A cron trigger in
+`wrangler.toml` runs it every day at 03:17 UTC.
+
+| What | Rule | Var (days) |
+|---|---|---|
+| `Events` tab rows | "Event-Datum" at least this many days ago | `EVENT_RETENTION_DAYS` = 181 |
+| `Contact` tab rows | timestamp in column A at least this old | `CONTACT_RETENTION_DAYS` = 365 |
+| R2 files under `join/` | uploaded at least this long ago | `JOIN_FILE_RETENTION_DAYS` = 181 |
+
+181 days is the shortest 6-month span, so nothing outlives the 6 months the
+notice promises. Values from 30 to 3650 are accepted; changing them is a board
+decision.
+
+- The `Join` tab is not touched: it has no status column, so the job can't
+  tell rejected from accepted applicants. Those rows are deleted by hand.
+- Every application file is deleted after the period, accepted members'
+  included. Copy what the member records need elsewhere first. The file links
+  in old `Join` rows and notification emails then answer "Not found".
+- Rows with no readable date are kept and counted as `undated`.
+- `Newsletter` rows are not touched: the notice ties their deletion to the
+  unsubscribe, not to a period. That is a manual step for now.
+
+Switches in `wrangler.toml`, both off by default:
+
+- `RETENTION_ENABLED`: only `"true"` runs the job. Anything else logs
+  `{"event":"retention_run","mode":"disabled"}` and does nothing else.
+- `RETENTION_DRY_RUN`: anything but `"false"` reads and counts but deletes
+  nothing.
+
+Each run logs one line with counts only, for example
+`{"event":"retention_run","mode":"dry-run","events":{"due":3,"deleted":0,"kept":40,"undated":0},...}`.
+If a part fails, the event is `retention_failed` (an alert can match on it) and
+that part shows only an error code (`{"error":"sheets_values_get_failed","status":500}`);
+the others still run. Sheet deletions are one `batchUpdate`, bottom-up, so a
+failure deletes nothing in that tab. The header row is never deleted. Don't
+sort or delete rows in the Sheets while the job runs (04:17 Munich time in
+winter, 05:17 in summer).
+
+To switch it on (a person with Cloudflare access does this):
+
+1. Set `RETENTION_ENABLED = "true"`, keep `RETENTION_DRY_RUN = "true"`, deploy.
+2. Run `npm run tail` around 03:17 UTC and check the counts against the Sheets.
+3. Set `RETENTION_DRY_RUN = "false"` and deploy again.
 
 ## Local development
 

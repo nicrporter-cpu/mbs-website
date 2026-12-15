@@ -25,10 +25,25 @@ EVENTS_SPREADSHEET_ID = "17vqwfF6XnHrH1sLNmgP63sOViVeCCAmo2eY5NpacUc0"
 # Resend (see README step 2) before this will actually send anything.
 FROM_EMAIL = "Munich Business Society <no-reply@mail.munich-business-society.com>"
 # How many days a signed CV/certificate link (GET /files/...) stays valid.
-# Board decision: 183 days matches the 6-month retention in the privacy notice.
+# Board decision: 183 days, about the 6-month retention in the privacy notice.
+# The retention job deletes the files after 181 days, so a link in its last
+# two days answers "Not found".
 # Links that claim a later expiry than this plus one day are refused, so
 # lowering the value also shortens links already sent. Whole days, 1 to 3650.
 FILE_LINK_DAYS = "183"
+# Retention job (src/retention.js, README "Retention"). Off until a person turns
+# it on. "true" runs the daily job; anything else does nothing.
+RETENTION_ENABLED = "false"
+# Anything but "false" only counts what would be deleted. Set to "false" only
+# after a dry-run log has been checked.
+RETENTION_DRY_RUN = "true"
+# Periods in days, from the privacy notice. 6 months = 181 days (the shortest
+# 6-month span, so nothing is kept past the 6-month mark), 12 months = 365.
+# Allowed: 30 to 3650. Changing them is a board decision.
+EVENT_RETENTION_DAYS = "181"
+CONTACT_RETENTION_DAYS = "365"
+# Every file under join/ in R2, accepted applicants included (board decision).
+JOIN_FILE_RETENTION_DAYS = "181"
 
 # Private file storage for Join-form uploads (CV, enrollment certificate).
 # Create the bucket first: `wrangler r2 bucket create mbs-form-uploads`
@@ -51,6 +66,12 @@ simple = { limit = 5, period = 60 }
 name = "SUBMIT_EMAIL_LIMITER"
 namespace_id = "2026121502"
 simple = { limit = 2, period = 60 }
+
+# Deletion of old form data (src/retention.js, README "Retention"). The cron
+# runs daily at 03:17 UTC. Nothing is deleted until a person sets
+# RETENTION_ENABLED = "true" AND RETENTION_DRY_RUN = "false" and deploys.
+[triggers]
+crons = ["17 3 * * *"]
 
 # Workers Logs: keeps the Worker's console lines so failures can be searched
 # and alerted on (see src/lib/log.js for the event names). Those lines hold no

@@ -81,6 +81,20 @@ async function getAccessToken(serviceAccount) {
   return data.access_token;
 }
 
+// An access token for the service account in env.GOOGLE_SERVICE_ACCOUNT_B64.
+// Valid for an hour, so one token serves every call of a request or cron run.
+export async function sheetsToken(env) {
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(atob(env.GOOGLE_SERVICE_ACCOUNT_B64));
+  } catch (e) {
+    // JSON.parse quotes part of its input in its message, which here is the
+    // private key. Replace the error so that text is never logged.
+    throw new ProviderError('google_credentials_invalid');
+  }
+  return getAccessToken(serviceAccount);
+}
+
 // USER_ENTERED makes Sheets parse each value as if it were typed. That is what
 // turns the timestamp into a date, but it would also run submitted text such as
 // "=IMPORTXML(…)" as a formula, read "+49 151 …" as one, and drop the leading
@@ -101,15 +115,7 @@ export function asPlainText(value) {
 // in the target Sheet (see worker/README.md step 3).
 // row: array of cell values, left to right.
 export async function appendRow(env, spreadsheetId, tab, row) {
-  let serviceAccount;
-  try {
-    serviceAccount = JSON.parse(atob(env.GOOGLE_SERVICE_ACCOUNT_B64));
-  } catch (e) {
-    // JSON.parse quotes part of its input in its message, which here is the
-    // private key. Replace the error so that text is never logged.
-    throw new ProviderError('google_credentials_invalid');
-  }
-  const accessToken = await getAccessToken(serviceAccount);
+  const accessToken = await sheetsToken(env);
 
   const range = encodeURIComponent(`${tab}!A:Z`);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
@@ -126,4 +132,88 @@ export async function appendRow(env, spreadsheetId, tab, row) {
     await discardBody(res);
     throw new ProviderError('sheets_append_failed', res.status);
   }
+}
+
+// ---- Reading and deleting rows (used by ../retention.js) -------------------
+//
+// These errors carry only the API call and the HTTP status, never Google's
+// response text, so a log line can't contain cell contents.
+export class SheetsError extends Error {
+  constructor(call, status) {
+    super(`Sheets ${call} failed: ${status}`);
+    this.name = 'SheetsError';
+    this.call = call;
+    this.status = status;
+    // A log code such as 'sheets_values_get_failed' (see log.js).
+    this.code = `sheets_${call.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_failed`;
+  }
+}
+
+const API = 'https://sheets.googleapis.com/v4/spreadsheets';
+
+async function sheetsCall(call, token, url, init = {}) {
+  const res = await fetch(url, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
+  });
+  if (!res.ok) throw new SheetsError(call, res.status);
+  return res.json();
+}
+
+// A tab's numeric sheetId (needed by batchUpdate), its number of grid rows and
+// of frozen rows, found by the tab's title.
+export async function getTab(token, spreadsheetId, tab) {
+  const fields = 'sheets.properties(sheetId,title,gridProperties(rowCount,frozenRowCount))';
+  const url = `${API}/${encodeURIComponent(spreadsheetId)}?fields=${encodeURIComponent(fields)}`;
+  const data = await sheetsCall('spreadsheets.get', token, url);
+  const sheet = (data.sheets || []).find(s => s.properties && s.properties.title === tab);
+  if (!sheet || !Number.isInteger(sheet.properties.sheetId)) throw new SheetsError('spreadsheets.get', 'tab_not_found');
+  const grid = sheet.properties.gridProperties || {};
+  return { sheetId: sheet.properties.sheetId, rowCount: grid.rowCount || 0, frozenRowCount: grid.frozenRowCount || 0 };
+}
+
+// All rows of a tab, header included. Dates and times come back as serial
+// numbers (days since 1899-12-30, in the Sheet's wall-clock time), so they
+// don't depend on the Sheet's locale or display format.
+export async function getRows(token, spreadsheetId, tab) {
+  const range = encodeURIComponent(`${tab}!A:Z`);
+  const url = `${API}/${encodeURIComponent(spreadsheetId)}/values/${range}` +
+    '?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER';
+  const data = await sheetsCall('values.get', token, url);
+  return data.values || [];
+}
+
+// Groups 0-based row indexes into contiguous blocks, last block first, so each
+// deletion leaves the indexes of the blocks still to come unchanged.
+export function deleteRequests(sheetId, rowIndexes) {
+  const sorted = [...new Set(rowIndexes)].sort((a, b) => b - a);
+  const requests = [];
+  for (const index of sorted) {
+    if (!Number.isInteger(index) || index < 1) throw new Error('refusing to delete the header row or an invalid index');
+    const last = requests[requests.length - 1];
+    if (last && last.deleteDimension.range.startIndex === index + 1) {
+      last.deleteDimension.range.startIndex = index;
+    } else {
+      requests.push({ deleteDimension: { range: { sheetId, dimension: 'ROWS', startIndex: index, endIndex: index + 1 } } });
+    }
+  }
+  return requests;
+}
+
+// Deletes the given rows (0-based, header = 0, never deleted) in one
+// batchUpdate. Google applies a batchUpdate completely or not at all.
+// tabInfo: what getTab() returned. Sheets refuses to delete every row below
+// the frozen ones, so in that case one empty row is added at the end first
+// (which doesn't move any of the rows to delete).
+export async function deleteRows(token, spreadsheetId, tabInfo, rowIndexes) {
+  const requests = deleteRequests(tabInfo.sheetId, rowIndexes);
+  if (!requests.length) return;
+  const remaining = tabInfo.rowCount - new Set(rowIndexes).size;
+  if (remaining - tabInfo.frozenRowCount < 1) {
+    requests.unshift({ appendDimension: { sheetId: tabInfo.sheetId, dimension: 'ROWS', length: 1 } });
+  }
+  await sheetsCall('batchUpdate', token, `${API}/${encodeURIComponent(spreadsheetId)}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({ requests })
+  });
 }

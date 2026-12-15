@@ -56,21 +56,40 @@ async function toBytes(body) {
   return new Uint8Array(await new Response(body).arrayBuffer());
 }
 
-// Enough of an R2 bucket for the Worker: put, get, delete.
-export function memoryBucket({ failPutAfter = Infinity } = {}) {
+// Enough of an R2 bucket for the Worker: put, get, delete, list.
+// opts.uploaded (a test-only put option) sets the object's upload date.
+export function memoryBucket({ failPutAfter = Infinity, failList = false } = {}) {
   const objects = new Map();
   let puts = 0;
   return {
     objects,
+    deleteCalls: [],
     async put(key, body, opts = {}) {
       if (puts++ >= failPutAfter) throw new Error('R2 put failed (test)');
-      objects.set(key, { bytes: await toBytes(body), httpMetadata: opts.httpMetadata || {}, customMetadata: opts.customMetadata || {} });
+      objects.set(key, {
+        bytes: await toBytes(body), httpMetadata: opts.httpMetadata || {}, customMetadata: opts.customMetadata || {},
+        uploaded: opts.uploaded || new Date()
+      });
+    },
+    // Like R2: sorted keys, at most `limit` per page, then truncated + cursor.
+    async list({ prefix = '', cursor, limit = 1000 } = {}) {
+      if (failList) throw new Error('R2 list failed (test)');
+      const keys = [...objects.keys()].filter(k => k.startsWith(prefix)).sort();
+      const start = cursor ? Number(cursor) : 0;
+      const page = keys.slice(start, start + limit);
+      const truncated = start + limit < keys.length;
+      return {
+        objects: page.map(key => ({ key, size: objects.get(key).bytes.length, uploaded: objects.get(key).uploaded })),
+        truncated,
+        cursor: truncated ? String(start + limit) : undefined
+      };
     },
     async get(key) {
       const o = objects.get(key);
       return o ? { body: o.bytes, httpMetadata: o.httpMetadata, customMetadata: o.customMetadata } : null;
     },
     async delete(keys) {
+      this.deleteCalls.push([].concat(keys));
       for (const key of [].concat(keys)) objects.delete(key);
     }
   };
