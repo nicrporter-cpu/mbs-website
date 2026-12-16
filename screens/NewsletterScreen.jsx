@@ -69,7 +69,7 @@ function NewsletterScreen({ C, mode = 'confirm' }) {
         <div style={{ maxWidth: 'var(--mbs-form-max)', margin: '0 auto' }}>
           <Card padding="40px" hover={false}>
             {finished ? (
-              <div ref={statusRef} tabIndex={-1} role="status" style={{ outline: 'none', textAlign: 'center' }}>
+              <div ref={statusRef} tabIndex={-1} role="status" className="mbs-status" style={{ textAlign: 'center' }}>
                 <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
                 <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '20px', margin: '0 0 8px' }}>
                   {unsubscribe ? P.unsubDoneTitle : P.confirmedTitle}
@@ -82,8 +82,8 @@ function NewsletterScreen({ C, mode = 'confirm' }) {
               <div>
                 <div className="mbs-label" style={{ marginBottom: '12px' }}>{P.label}</div>
                 {state === 'error' && (
-                  <div ref={statusRef} tabIndex={-1} role="alert" style={{
-                    display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '20px', outline: 'none',
+                  <div ref={statusRef} tabIndex={-1} role="alert" className="mbs-status" style={{
+                    display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '20px',
                     padding: '14px 18px', borderRadius: 'var(--mbs-r-sm)',
                     background: 'var(--mbs-danger-bg)', color: 'var(--mbs-danger)',
                     fontSize: 'var(--mbs-fs-body-sm)', lineHeight: 1.6

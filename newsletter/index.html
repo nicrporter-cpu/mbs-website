@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oSNM1wg4gPTYJNGH57/VHDIdiapNF6ZrWS2AWYoZRk4='; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VzkvSVps2OGmtTeeFIekKv4NWH6jkR2RQzutvk1Aoyw='; style-src 'self' 'sha256-jiJamgSP+fv9UihCnaSfXTqZw1nH5X6fxOov6SijNUg=' 'sha256-9UbhaGlnTU5Ai1BYU44bETiVv/kHPA33CPCa1mFzEO4='; font-src data:; img-src 'self' data:; connect-src https://mbs-website.nicrporter.workers.dev http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, Newsletter</title>
 <link rel="icon" type="image/png" href="../assets/favicon.png">
@@ -1795,8 +1795,8 @@ function NewsletterScreen({
     ref: statusRef,
     tabIndex: -1,
     role: "status",
+    className: "mbs-status",
     style: {
-      outline: 'none',
       textAlign: 'center'
     }
   }, React.createElement("div", {
@@ -1828,12 +1828,12 @@ function NewsletterScreen({
     ref: statusRef,
     tabIndex: -1,
     role: "alert",
+    className: "mbs-status",
     style: {
       display: 'flex',
       alignItems: 'flex-start',
       gap: '10px',
       marginBottom: '20px',
-      outline: 'none',
       padding: '14px 18px',
       borderRadius: 'var(--mbs-r-sm)',
       background: 'var(--mbs-danger-bg)',
