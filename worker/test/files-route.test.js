@@ -214,3 +214,15 @@ test('contentDisposition never produces quotes, line breaks or non-ASCII', () =>
   assert.match(value, /^[\x20-\x7e]+$/);
   assert.equal((value.match(/"/g) || []).length, 2);
 });
+
+test('a correctly signed link for a key outside the upload pattern serves nothing', async () => {
+  // Objects that exist in the bucket but are not Join uploads, e.g. a backup
+  // or a key written by hand. Even a valid signature must not open them.
+  for (const key of ['backup/export.csv', 'join/notes.txt', 'join/123e4567-e89b-42d3-a456-426614174000/other-0a1b2c3d-x.pdf']) {
+    await env.UPLOADS.put(key, bytes.pdf(), { httpMetadata: { contentType: 'application/pdf' } });
+    const res = await open(await link(key));
+    assert.equal(res.status, 404, key);
+    assert.equal(await res.text(), 'Not found', key);
+    assert.equal(res.headers.get('Content-Disposition'), null, key);
+  }
+});
