@@ -63,6 +63,8 @@ npx wrangler r2 bucket create mbs-form-uploads
    The `Newsletter` tab used to get one row per signup, unconfirmed. Those
    rows have no proof of consent; ask the board what to do with them before
    sending anything to them.
+   The board adds two columns to `Join`, right of column L: `Status` and
+   `Entschieden am` (see "Retention").
    Event registrations go to a second, separate Sheet ("Munich Business
    Society Event-Anmeldungen") with one tab named exactly `Events`. Its
    header row (17 columns):
@@ -167,7 +169,8 @@ else, and changing any part of it makes it invalid. Links contain no shared
 secret. A link expires `FILE_LINK_DAYS` days after the application (183 days,
 the 6-month retention in the privacy notice). A link that claims a later
 expiry than `FILE_LINK_DAYS` plus one day is refused, so lowering the value
-also shortens links already sent.
+also shortens links already sent. Members' files are kept (see "Retention"),
+so their links expire before the files do; issue a new link as below.
 
 The route answers every bad link (altered, incomplete, expired, signed with
 another secret, old `?token=` style) with the same `403 Forbidden`, and logs
@@ -220,29 +223,82 @@ needed. Single links can't be revoked on their own; they expire after
 ## Retention
 
 `src/retention.js` deletes form data after the periods in the privacy notice
-(`MBS_LEGAL_DATENSCHUTZ` in `../screens/data.js`). A cron trigger in
-`wrangler.toml` runs it every day at 03:17 UTC.
+(`MBS_LEGAL_DATENSCHUTZ` in `../screens/data.js`) and after board decisions.
+A cron trigger in `wrangler.toml` runs it every day at 03:17 UTC.
 
 | What | Rule | Var (days) |
 |---|---|---|
 | `Events` tab rows | "Event-Datum" at least this many days ago | `EVENT_RETENTION_DAYS` = 181 |
 | `Contact` tab rows | timestamp in column A at least this old | `CONTACT_RETENTION_DAYS` = 365 |
-| R2 files under `join/` | uploaded at least this long ago | `JOIN_FILE_RETENTION_DAYS` = 181 |
+| `Join` tab rows with `Status` = `abgelehnt` | "Entschieden am" at least this many days ago; the application's R2 files go with the row | `JOIN_FILE_RETENTION_DAYS` = 181 |
+| R2 files under `join/` that no `Join` row refers to | uploaded at least this long ago | `JOIN_FILE_RETENTION_DAYS` = 181 |
+| `Newsletter-Abmeldungen` rows | date in column A at least this old | `BLOCKLIST_RETENTION_DAYS` = 365 |
 
 181 days is the shortest 6-month span, so nothing outlives the 6 months the
 notice promises. Values from 30 to 3650 are accepted; changing them is a board
-decision.
+decision. The notice counts the 6 months for rejected applications "nach
+Abschluss des Auswahlverfahrens", so the job needs the decision date, not the
+application date. The block-list period (one year) is a board decision of
+16 December 2026; the privacy notice does not mention the block list yet.
 
-- The `Join` tab is not touched: it has no status column, so the job can't
-  tell rejected from accepted applicants. Those rows are deleted by hand.
-- Every application file is deleted after the period, accepted members'
-  included. Copy what the member records need elsewhere first. The file links
-  in old `Join` rows and notification emails then answer "Not found".
-- Rows with no readable date are kept and counted as `undated`.
-- `Newsletter` rows are not touched: the notice ties their deletion to the
-  unsubscribe, not to a period. That is a manual step for now.
-  `Newsletter-Abmeldungen` isn't touched either: the block list has to outlast
-  the address (see "Newsletter").
+### Join tab: what the board has to do
+
+The job tells members from rejected applicants by two columns the board adds
+to the `Join` tab and fills in by hand:
+
+- `Status`: `aufgenommen` (accepted) or `abgelehnt` (rejected, and any other
+  application that ends without a membership). Upper/lower case and spaces
+  around the word don't matter. Anything else, an empty cell included, counts
+  as undecided.
+- `Entschieden am`: the date of the decision, typed as `16.12.2026` or
+  `2026-12-16` (or picked as a Sheets date).
+
+Put both columns **to the right of column L**, e.g. M and N. The Worker writes
+each new application into columns A to L, so a column inserted between them
+would shift every new row. The header text must be exactly `Status` and
+`Entschieden am`; their order doesn't matter.
+
+What the job does with each row:
+
+- `aufgenommen`: kept, with its files, with no time limit. When a membership
+  ends, the board deletes the row by hand; the job then deletes the files as
+  leftovers (see below), at the latest 181 days after their upload.
+- `abgelehnt` with a date at least 181 days ago: the row is deleted, then the
+  application's files in R2.
+- `abgelehnt` with a newer date: kept for now, counted as `kept`.
+- `abgelehnt` without a readable date: kept, counted as `undated`. Add the date.
+- anything else: kept, counted as `undecided`. Nothing is ever deleted for
+  these rows.
+
+Files: every file of one application sits in `join/<submission id>/`, and the
+row's links (columns K and L) contain that id. A row refers to an application
+if any of its cells contains the id, so a cleared link cell doesn't expose
+the other file. Files of accepted and undecided rows, and of rejected rows not
+yet due, are never deleted. A file no row refers to (left over when the Sheet
+row could not be written, or after a row was deleted by hand) is deleted 181
+days after its upload. If the board works from a notification email whose
+application has no `Join` row, add the row by hand (with the two links from
+the email), or the files count as leftovers. Don't turn the link cells into
+formulas such as `HYPERLINK()`: the job reads the cell values.
+
+The file part depends on the `Join` part. If the `Join` tab can't be read, the
+`Status` or `Entschieden am` header is missing (`header_missing`) or appears
+twice (`header_ambiguous`), the rows changed during the run, or the row
+deletion fails, the job deletes **no file at all** and logs
+`"joinFiles":{"error":"skipped_join_failed"}`.
+
+### Newsletter block list
+
+Rows of `Newsletter-Abmeldungen` whose date in column A (same formats as in
+"Newsletter" below) is at least 365 days old are deleted. Rows without a
+readable date are kept (`undated`). A row whose hash still appears in column F
+of `Newsletter` is kept as well (`listed`): that `Newsletter` row is a
+leftover of a failed deletion, and the block-list entry is what keeps it out
+of a send. The job reads only column F of `Newsletter`, never the addresses.
+`Newsletter` rows themselves are not touched: the notice ties their deletion
+to the unsubscribe (the Worker deletes them then).
+
+### Switches and logs
 
 Switches in `wrangler.toml`, both off by default:
 
@@ -252,21 +308,25 @@ Switches in `wrangler.toml`, both off by default:
   nothing.
 
 Each run logs one line with counts only, for example
-`{"event":"retention_run","mode":"dry-run","events":{"due":3,"deleted":0,"kept":40,"undated":0},...}`.
-If a part fails, the event is `retention_failed` (an alert can match on it) and
-that part shows only an error code (`{"error":"sheets_values_get_failed","status":500}`);
-the others still run. Sheet deletions are one `batchUpdate`, bottom-up, so a
-failure deletes nothing in that tab. The header row is never deleted. Just
-before deleting, the job reads the tab again; if anything changed since the
-first read, it deletes nothing there and reports `rows_changed`. Still, don't
-sort or delete rows in the Sheets while the job runs (04:17 Munich time in
-winter, 05:17 in summer).
+`{"event":"retention_run","mode":"dry-run","events":{"due":3,"deleted":0,"kept":40,"undated":0},...,"join":{"due":2,"deleted":0,"kept":1,"undated":1,"accepted":12,"undecided":3},"joinFiles":{"due":5,"deleted":0,"kept":30,"undated":0,"orphans":1},"blockList":{"due":2,"deleted":0,"kept":8,"undated":0,"listed":0}}`.
+`orphans` is how many of the due files belong to no row. If a part fails, the
+event is `retention_failed` (an alert can match on it) and that part shows
+only an error code (`{"error":"sheets_values_get_failed","status":500}`); the
+others still run (except the file part, see above). Sheet deletions are one
+`batchUpdate`, bottom-up, so a failure deletes nothing in that tab. The header
+row is never deleted. Just before deleting, the job reads the tab again; if
+anything changed since the first read, it deletes nothing there and reports
+`rows_changed`. Still, don't sort or delete rows in the Sheets while the job
+runs (04:17 Munich time in winter, 05:17 in summer).
 
 To switch it on (a person with Cloudflare access does this):
 
-1. Set `RETENTION_ENABLED = "true"`, keep `RETENTION_DRY_RUN = "true"`, deploy.
-2. Run `npm run tail` around 03:17 UTC and check the counts against the Sheets.
-3. Set `RETENTION_DRY_RUN = "false"` and deploy again.
+1. Add the `Status` and `Entschieden am` columns and fill them in for every
+   existing `Join` row (see above).
+2. Set `RETENTION_ENABLED = "true"`, keep `RETENTION_DRY_RUN = "true"`, deploy.
+3. Run `npm run tail` around 03:17 UTC and check the counts against the Sheets
+   and the bucket.
+4. Set `RETENTION_DRY_RUN = "false"` and deploy again.
 
 ## Newsletter
 

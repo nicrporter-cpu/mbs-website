@@ -26,8 +26,9 @@ EVENTS_SPREADSHEET_ID = "17vqwfF6XnHrH1sLNmgP63sOViVeCCAmo2eY5NpacUc0"
 FROM_EMAIL = "Munich Business Society <no-reply@mail.munich-business-society.com>"
 # How many days a signed CV/certificate link (GET /files/...) stays valid.
 # Board decision: 183 days, about the 6-month retention in the privacy notice.
-# The retention job deletes the files after 181 days, so a link in its last
-# two days answers "Not found".
+# The retention job deletes a rejected applicant's files 181 days after the
+# decision and leftover files 181 days after upload; members' files stay, and
+# a new link for them can be made with scripts/sign-file-link.mjs.
 # Links that claim a later expiry than this plus one day are refused, so
 # lowering the value also shortens links already sent. Whole days, 1 to 3650.
 FILE_LINK_DAYS = "183"
@@ -42,8 +43,14 @@ RETENTION_DRY_RUN = "true"
 # Allowed: 30 to 3650. Changing them is a board decision.
 EVENT_RETENTION_DAYS = "181"
 CONTACT_RETENTION_DAYS = "365"
-# Every file under join/ in R2, accepted applicants included (board decision).
+# Join tab rows with Status "abgelehnt", counted from "Entschieden am", with
+# their R2 files; and R2 files under join/ that no Join row refers to, counted
+# from the upload. Rows "aufgenommen" and undecided rows are kept, with their
+# files (board decision of 16 Dec 2026).
 JOIN_FILE_RETENTION_DAYS = "181"
+# Newsletter-Abmeldungen rows, counted from the date in column A (board
+# decision of 16 Dec 2026: one year). Undated rows are kept.
+BLOCKLIST_RETENTION_DAYS = "365"
 # The website, without a trailing slash. Newsletter confirmation and
 # unsubscribe links point at its /newsletter/ pages.
 SITE_URL = "https://munich-business-society.com"

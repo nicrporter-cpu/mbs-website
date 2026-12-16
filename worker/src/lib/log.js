@@ -70,7 +70,7 @@ const isStatus = v => Number.isInteger(v) && v >= 100 && v <= 599;
 
 // One part of a retention summary: either counts, or an error code with an
 // optional HTTP status. Any other key or value drops the whole part.
-const COUNT_KEYS = ['due', 'deleted', 'kept', 'undated'];
+const COUNT_KEYS = ['due', 'deleted', 'kept', 'undated', 'accepted', 'undecided', 'orphans', 'listed'];
 function isRetentionPart(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
   const keys = Object.keys(v);
@@ -95,7 +95,9 @@ const FIELD_CHECKS = {
   mode: v => ['disabled', 'dry-run', 'delete'].includes(v),
   events: isRetentionPart,
   contact: isRetentionPart,
-  joinFiles: isRetentionPart
+  join: isRetentionPart,
+  joinFiles: isRetentionPart,
+  blockList: isRetentionPart
 };
 
 // Builds the line logEvent() writes. Exported for the tests.

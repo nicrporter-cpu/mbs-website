@@ -176,9 +176,10 @@ export async function getTab(token, spreadsheetId, tab) {
 
 // All rows of a tab, header included. Dates and times come back as serial
 // numbers (days since 1899-12-30, in the Sheet's wall-clock time), so they
-// don't depend on the Sheet's locale or display format.
-export async function getRows(token, spreadsheetId, tab) {
-  const range = encodeURIComponent(`${tab}!A:Z`);
+// don't depend on the Sheet's locale or display format. `columns` narrows the
+// read, e.g. 'F:F' for one column.
+export async function getRows(token, spreadsheetId, tab, columns = 'A:Z') {
+  const range = encodeURIComponent(`${tab}!${columns}`);
   const url = `${API}/${encodeURIComponent(spreadsheetId)}/values/${range}` +
     '?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER';
   const data = await sheetsCall('values.get', token, url);
