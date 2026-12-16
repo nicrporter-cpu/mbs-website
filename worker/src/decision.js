@@ -9,6 +9,7 @@ import { sendEmail } from './lib/email.js';
 import { findEvent, formatEventDate } from './lib/events.js';
 import { EMAIL_RE } from './lib/validate.js';
 import { safeEqual } from './lib/secure.js';
+import { reserveEmail } from './lib/budget.js';
 import { LOG_EVENTS, logEvent, errorFields } from './lib/log.js';
 
 const TEMPLATE = { zugesagt: 'event-confirmed', abgesagt: 'event-declined' };
@@ -80,6 +81,13 @@ export async function handleDecision(request, env) {
   if (!event) return reply({ ok: false, error: 'event_unknown' }, 409);
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' });
   if (event.iso < today) return reply({ ok: false, error: 'event_past' }, 409);
+
+  // Decisions may use the whole daily email budget, including the reserve the
+  // forms can't touch (lib/budget.js). When it is used up, the answer is the
+  // same as for Resend's own limit, so the Sheet's script stops and says so.
+  if (!(await reserveEmail(env, { pool: 'decision', log: { route: '/event-decision', mail: 'decision' } }))) {
+    return reply({ ok: false, error: 'email_limit' }, 429);
+  }
 
   const { subject, variables, attachments } = decisionEmail(event, status, lang);
   try {

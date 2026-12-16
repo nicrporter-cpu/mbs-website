@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { format } from 'node:util';
 import EVENTS from '../src/events.js';
+import { budgetLimits, checkRequest, decide, utcDay } from '../src/lib/budget.js';
 
 // The current consent text version, written out here on purpose: if it
 // changes in src/lib/newsletter.js, test/newsletter.test.js says so.
@@ -54,6 +55,99 @@ export function memoryLimiter(limit) {
       return { success: true };
     }
   };
+}
+
+// Behaves like the EMAIL_BUDGET Durable Object namespace (src/lib/budget.js)
+// with one instance, kept in a Map. Uses the same rule (decide) and the same
+// checks as the real class; test/budget.test.js checks that both agree.
+//   fail: true       every reserve() throws, as if the object were down
+//   answer: value    every reserve() returns this value instead
+// budget.clock() is the time it counts in; tests may replace it.
+// budget.seed({ total: 90 }) sets today's counts; budget.count(key) reads one.
+// budget.names: every idFromName() name; budget.requests: every reserve()
+// request; budget.counts: the stored "day|key" entries.
+export function memoryBudget(env, { fail = false, answer } = {}) {
+  const counts = new Map();
+  const budget = {
+    counts,
+    names: [],
+    requests: [],
+    clock: () => Date.now(),
+    today: () => utcDay(budget.clock()),
+    seed(values) {
+      for (const [key, n] of Object.entries(values)) counts.set(`${budget.today()}|${key}`, n);
+    },
+    count: key => counts.get(`${budget.today()}|${key}`) || 0,
+    idFromName(name) {
+      budget.names.push(name);
+      return { name };
+    },
+    get() {
+      return stub;
+    }
+  };
+  const stub = {
+    async reserve(request) {
+      budget.requests.push(structuredClone(request));
+      if (fail) throw new Error(`budget object down for ${LEAK_EMAIL}`);
+      if (answer !== undefined) return answer;
+      const { pool, recipient } = checkRequest(request);
+      const day = budget.today();
+      for (const key of [...counts.keys()]) if (key.split('|')[0] < day) counts.delete(key);
+      const recipientKey = recipient ? `to:${recipient}` : null;
+      const verdict = decide(budgetLimits(env), pool, budget.count('total'), recipientKey ? budget.count(recipientKey) : null);
+      if (verdict.ok) {
+        for (const key of ['total', recipientKey].filter(Boolean)) counts.set(`${day}|${key}`, budget.count(key) + 1);
+      }
+      return verdict;
+    }
+  };
+  return budget;
+}
+
+// A Durable Object ctx whose ctx.storage.sql runs on Node's built-in SQLite
+// (node:sqlite), enough for the EmailBudget class: exec() with bindings,
+// toArray(), one(), rowsWritten and transactionSync(). Null if this Node has
+// no node:sqlite. ctx.db is the database, for looking at the stored rows.
+export async function sqliteCtx() {
+  let DatabaseSync;
+  try {
+    ({ DatabaseSync } = await import('node:sqlite'));
+  } catch (e) {
+    return null;
+  }
+  const db = new DatabaseSync(':memory:');
+  const sql = {
+    exec(query, ...bindings) {
+      const statement = db.prepare(query);
+      const reads = /^\s*SELECT\b/i.test(query);
+      const rows = reads ? statement.all(...bindings) : [];
+      const rowsWritten = reads ? 0 : Number(statement.run(...bindings).changes);
+      return {
+        rowsWritten,
+        toArray: () => rows.map(r => ({ ...r })),
+        one() {
+          if (rows.length !== 1) throw new Error('Expected exactly one row');
+          return { ...rows[0] };
+        }
+      };
+    }
+  };
+  const storage = {
+    sql,
+    transactionSync(fn) {
+      db.exec('BEGIN');
+      try {
+        const result = fn();
+        db.exec('COMMIT');
+        return result;
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    }
+  };
+  return { storage, db };
 }
 
 async function toBytes(body) {
@@ -115,7 +209,7 @@ async function fakeServiceAccount() {
 
 export async function makeEnv(overrides = {}) {
   const limits = configuredLimits();
-  return {
+  const env = {
     NOTIFY_TO_EMAIL: 'board@example.org',
     ALLOWED_ORIGINS: 'https://munich-business-society.com',
     SPREADSHEET_ID: 'sheet-main',
@@ -131,8 +225,14 @@ export async function makeEnv(overrides = {}) {
     UPLOADS: memoryBucket(),
     SUBMIT_IP_LIMITER: memoryLimiter(limits.SUBMIT_IP_LIMITER),
     SUBMIT_EMAIL_LIMITER: memoryLimiter(limits.SUBMIT_EMAIL_LIMITER),
+    EMAIL_DAILY_LIMIT: configuredVar('EMAIL_DAILY_LIMIT'),
+    EMAIL_DECISION_RESERVE: configuredVar('EMAIL_DECISION_RESERVE'),
+    EMAIL_PER_RECIPIENT_DAILY: configuredVar('EMAIL_PER_RECIPIENT_DAILY'),
     ...overrides
   };
+  // Pass EMAIL_BUDGET: undefined to test a missing binding.
+  if (!Object.hasOwn(overrides, 'EMAIL_BUDGET')) env.EMAIL_BUDGET = memoryBudget(env);
+  return env;
 }
 
 // Fake personal data and a fake secret that a provider's error might quote.

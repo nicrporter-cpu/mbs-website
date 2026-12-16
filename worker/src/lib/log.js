@@ -25,6 +25,14 @@ export const LOG_EVENTS = Object.freeze({
   RATE_LIMITER_MISSING: 'rate_limiter_missing',
   // A rate limiter threw; the request was let through without a limit.
   RATE_LIMITER_FAILED: 'rate_limiter_failed',
+  // The daily email budget (src/lib/budget.js) is used up, so one email was
+  // not sent. `code` is 'daily' (all of today's emails are used) or
+  // 'recipient' (this mailbox got its emails for today); `mail` says which
+  // email; `form` or `route` where. Never the address.
+  EMAIL_BUDGET_EXHAUSTED: 'email_budget_exhausted',
+  // The email budget could not be asked (`code` 'missing', 'error' or
+  // 'bad_answer'). The email was sent without counting it.
+  EMAIL_BUDGET_FAILED: 'email_budget_failed',
   // GET /files/ was refused because the token was missing or wrong.
   FILE_AUTH_REJECTED: 'file_auth_rejected',
   // POST /event-decision was refused because the credential was missing or wrong.
@@ -58,7 +66,7 @@ const ERROR_EVENTS = new Set([
   LOG_EVENTS.NOTIFY_EMAIL_FAILED, LOG_EVENTS.AUTO_REPLY_FAILED, LOG_EVENTS.DECISION_EMAIL_FAILED,
   LOG_EVENTS.RATE_LIMITER_MISSING, LOG_EVENTS.RATE_LIMITER_FAILED, LOG_EVENTS.UNHANDLED_ERROR,
   LOG_EVENTS.RETENTION_FAILED, LOG_EVENTS.NEWSLETTER_NOT_CONFIGURED, LOG_EVENTS.NEWSLETTER_EMAIL_FAILED,
-  LOG_EVENTS.NEWSLETTER_SAVE_FAILED, LOG_EVENTS.NEWSLETTER_ROW_DELETE_FAILED
+  LOG_EVENTS.NEWSLETTER_SAVE_FAILED, LOG_EVENTS.NEWSLETTER_ROW_DELETE_FAILED, LOG_EVENTS.EMAIL_BUDGET_FAILED
 ]);
 
 // Routine events, logged with console.log.
@@ -90,6 +98,8 @@ const FIELD_CHECKS = {
   name: v => typeof v === 'string' && /^[A-Za-z]{1,40}$/.test(v),
   limiter: v => v === 'SUBMIT_IP_LIMITER' || v === 'SUBMIT_EMAIL_LIMITER',
   form: v => ['join', 'event', 'contact', 'newsletter'].includes(v),
+  // Which email a budget line is about (src/lib/budget.js).
+  mail: v => ['notification', 'auto_reply', 'confirmation', 'decision'].includes(v),
   route: v => ['/submit', '/event-decision', '/files', '/newsletter/confirm', '/newsletter/unsubscribe'].includes(v),
   // Retention job (src/retention.js).
   mode: v => ['disabled', 'dry-run', 'delete'].includes(v),

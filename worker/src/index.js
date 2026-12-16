@@ -3,7 +3,8 @@ import { looksLikeSpam } from './lib/spam.js';
 import { validate } from './lib/validate.js';
 import { storeJoinFiles, deleteStoredFiles, getStoredFile, FILE_KEY_RE } from './lib/files.js';
 import { readFormData, BodyTooLarge } from './lib/body.js';
-import { ipAllowed, recipientAllowed } from './lib/ratelimit.js';
+import { ipAllowed, recipientAllowed, recipientHash } from './lib/ratelimit.js';
+import { reserveEmail } from './lib/budget.js';
 import { verifyFileLink } from './lib/filelink.js';
 import { handleDecision } from './decision.js';
 import { handleScheduled } from './retention.js';
@@ -16,6 +17,9 @@ import { LOG_EVENTS, logEvent, errorFields } from './lib/log.js';
 import { munichTime } from './lib/time.js';
 import { NEWSLETTER_CONSENT_VERSION } from './lib/newsletter.js';
 import { handleNewsletterSignup, handleNewsletterConfirm, handleNewsletterUnsubscribe } from './newsletter.js';
+
+// The Durable Object class behind the EMAIL_BUDGET binding (wrangler.toml).
+export { EmailBudget } from './lib/budget.js';
 
 const EMAIL_FIELD = { join: 'email', event: 'email', contact: 'email', newsletter: 'news_email' };
 
@@ -111,25 +115,34 @@ async function handleSubmit(request, env) {
   // Validated above; trimmed, so it is exactly the address that was checked.
   const submitterEmail = String(formData.get(EMAIL_FIELD[formType]) || '').trim();
 
+  // The notification needs a slot of the day's emails (lib/budget.js). When
+  // they are used up, it is skipped: the row is in the Sheet, and the log
+  // shows email_budget_exhausted.
   let notifyOk = false;
-  try {
-    const html = buildNotificationHtml(formType, formData, files, env, event);
-    await sendEmail(env, {
-      to: env.NOTIFY_TO_EMAIL,
-      subject: notificationSubject(formType, event),
-      html,
-      // The event notification leaves out contact details, so no reply-to either.
-      replyTo: formType === 'event' ? undefined : submitterEmail || undefined
-    });
-    notifyOk = true;
-  } catch (e) {
-    logEvent(LOG_EVENTS.NOTIFY_EMAIL_FAILED, { form: formType, ...errorFields(e) });
+  if (await reserveEmail(env, { pool: 'shared', log: { form: formType, mail: 'notification' } })) {
+    try {
+      const html = buildNotificationHtml(formType, formData, files, env, event);
+      await sendEmail(env, {
+        to: env.NOTIFY_TO_EMAIL,
+        subject: notificationSubject(formType, event),
+        html,
+        // The event notification leaves out contact details, so no reply-to either.
+        replyTo: formType === 'event' ? undefined : submitterEmail || undefined
+      });
+      notifyOk = true;
+    } catch (e) {
+      logEvent(LOG_EVENTS.NOTIFY_EMAIL_FAILED, { form: formType, ...errorFields(e) });
+    }
   }
 
-  // Auto-reply is a nice-to-have; its failure never changes the response.
+  // Auto-reply is a nice-to-have; its failure never changes the response. It
+  // needs a slot of the day's emails and one of this mailbox's emails; if
+  // either is used up, it is skipped and the visitor still sees success.
   try {
     const confirmation = confirmationFor(formType, lang, event);
-    if (confirmation && submitterEmail) {
+    if (confirmation && submitterEmail && await reserveEmail(env, {
+      pool: 'shared', recipient: await recipientHash(submitterEmail), log: { form: formType, mail: 'auto_reply' }
+    })) {
       await sendEmail(env, {
         to: submitterEmail,
         subject: confirmation.subject,
