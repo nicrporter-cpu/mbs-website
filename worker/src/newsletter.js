@@ -68,12 +68,12 @@ export async function handleNewsletterSignup(request, env, formData, lang) {
 
   // The email is the only thing a signup does, so without a slot of the day's
   // emails or of this mailbox's emails (lib/budget.js) there is nothing to
-  // do: the visitor gets rate_limited and can try again tomorrow.
+  // do: the visitor gets daily_limit and can try again tomorrow.
   const budget = await reserveEmail(env, {
     pool: 'shared', recipient: await recipientHash(email), log: { form: 'newsletter', mail: 'confirmation' }
   });
   if (!budget) {
-    const response = reply({ ok: false, error: 'rate_limited' }, 429);
+    const response = reply({ ok: false, error: 'daily_limit' }, 429);
     response.headers.set('Retry-After', String(secondsUntilNextUtcDay()));
     return response;
   }

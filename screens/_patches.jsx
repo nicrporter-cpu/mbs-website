@@ -231,6 +231,7 @@ function Newsletter({ nl = {} }) {
       setSubmitting(false);
       if (result.ok) setDone(true);
       else setError((result.error === 'rate_limited' && nl.rateLimited)
+        || (result.error === 'daily_limit' && nl.dailyLimit)
         || (result.error === 'consent_version' && nl.outdated)
         || nl.sendError || 'Something went wrong. Please try again.');
     });

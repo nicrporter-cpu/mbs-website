@@ -173,7 +173,7 @@ Object (`EmailBudget`, SQLite storage, binding `EMAIL_BUDGET` in
 |---|---|---|
 | Board notification (Join, Contact, event) | the shared part: `EMAIL_DAILY_LIMIT` minus `EMAIL_DECISION_RESERVE` (90) | not sent. The row is in the Sheet (and the files in R2); the visitor sees success. |
 | Auto-reply (Join, Contact, event) | the shared part, and `EMAIL_PER_RECIPIENT_DAILY` (2) a day per mailbox | not sent; the visitor sees success. |
-| Newsletter confirmation | the shared part, and the same 2 a day per mailbox | the visitor gets `rate_limited` (HTTP 429) and the form shows its "too many attempts" message. |
+| Newsletter confirmation | the shared part, and the same 2 a day per mailbox | the visitor gets `daily_limit` (HTTP 429) and the footer form says no more emails can be sent today. |
 | Confirmed/declined (`POST /event-decision`) | the whole `EMAIL_DAILY_LIMIT` (100), including the reserve | `email_limit` (HTTP 429); the Sheet's script stops. |
 
 The submission itself is always saved as before; only emails are skipped.

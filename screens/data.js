@@ -373,6 +373,7 @@ window.MBS_CONTENT = {
         errConsent: 'Please agree to the privacy policy to sign up.',
         sendError: 'Something went wrong. Please email us directly at munichbusinesssociety@gmail.com instead.',
         rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
+        dailyLimit: "We can't send any more emails today. Please try again tomorrow.",
         outdated: 'This page is out of date. Please reload it and try again.'
       },
       copyright: '© 2026 Munich Business Society e.V.'
@@ -797,6 +798,7 @@ window.MBS_CONTENT = {
         errConsent: 'Bitte stimme der Datenschutzerklärung zu, um dich anzumelden.',
         sendError: 'Etwas ist schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
         rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
+        dailyLimit: 'Wir können heute keine weiteren E-Mails senden. Bitte versuch es morgen noch einmal.',
         outdated: 'Diese Seite ist nicht mehr aktuell. Bitte lade sie neu und versuch es noch einmal.'
       },
       copyright: '© 2026 Munich Business Society e.V.'

@@ -215,7 +215,7 @@ test('one person gets at most 2 auto-replies a day, whatever the case or +tag', 
   nextMinute(env);
   const news = await send(env, forms.newsletter({ news_email: 'erika+news@example.org' }), '198.51.100.50');
   assert.equal(news.status, 429);
-  assert.deepEqual(news.body, { ok: false, error: 'rate_limited' });
+  assert.deepEqual(news.body, { ok: false, error: 'daily_limit' });
   assert.equal(toVisitors(env).length, 2);
 
   // Someone else is not affected.
@@ -240,12 +240,12 @@ test('the last 10 emails of the day are kept for confirmed and declined emails',
   assert.equal(env.EMAIL_BUDGET.count('total'), 100);
 });
 
-test('a newsletter signup gets rate_limited when the day\'s emails are used up', async () => {
+test('a newsletter signup gets daily_limit when the day\'s emails are used up', async () => {
   const env = await makeEnv();
   env.EMAIL_BUDGET.seed({ total: 90 });
   const { status, body, headers } = await send(env, forms.newsletter({ news_email: 'nina@example.org' }));
   assert.equal(status, 429);
-  assert.deepEqual(body, { ok: false, error: 'rate_limited' });
+  assert.deepEqual(body, { ok: false, error: 'daily_limit' });
   const retry = Number(headers.get('Retry-After'));
   assert.ok(retry >= 1 && retry <= 86400, String(retry));
   assert.equal(calls.length, 0, 'no email, no Sheet');
