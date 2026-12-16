@@ -407,11 +407,19 @@ def legal_html(title, subtitle, text):
     parts = [f'<h1>{html.escape(title)}</h1>']
     if subtitle:
         parts.append(f'<p class="mbs-static-legal-sub">{html.escape(subtitle.strip())}</p>')
-    for block in re.split(r'\n\n+', text.strip()):
+    blocks = re.split(r'\n\n+', text.strip())
+    # Same rule as LegalBody(): a text with no `## ` block (the Impressum)
+    # would jump from h1 to h3, so its `### ` blocks become h2, styled as a
+    # subheading.
+    has_h2 = any(block.startswith('## ') for block in blocks)
+    for block in blocks:
         if block.startswith('## '):
             parts.append(f'<h2>{html.escape(block[3:])}</h2>')
         elif block.startswith('### '):
-            parts.append(f'<h3>{html.escape(block[4:])}</h3>')
+            if has_h2:
+                parts.append(f'<h3>{html.escape(block[4:])}</h3>')
+            else:
+                parts.append(f'<h2 class="mbs-static-legal-sub-h">{html.escape(block[4:])}</h2>')
         else:
             parts.append(f'<p>{legal_inline(block)}</p>')
     return '\n<main id="main" class="mbs-static-legal" lang="de">\n' + '\n'.join(parts) + '\n</main>\n'

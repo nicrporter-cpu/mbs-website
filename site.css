@@ -1285,13 +1285,16 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   padding-top: 32px;
   border-top: 1px solid var(--mbs-border);
 }
-.mbs-static-legal h3 {
+.mbs-static-legal h3,
+.mbs-static-legal h2.mbs-static-legal-sub-h {
   font-family: var(--mbs-font-serif);
   font-size: 18px;
   font-weight: 600;
   color: var(--mbs-navy);
   margin: 32px 0 10px;
 }
+/* Impressum: `### ` blocks are h2 (no `## ` level), styled like h3. */
+.mbs-static-legal h2.mbs-static-legal-sub-h { line-height: var(--mbs-lh-heading); padding-top: 0; border-top: 0; }
 .mbs-static-legal p { margin: 0 0 16px; overflow-wrap: anywhere; }
 .mbs-static-legal a,
 .mbs-legal-body a { text-decoration: underline; }
