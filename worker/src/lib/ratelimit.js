@@ -52,7 +52,13 @@ export function mailboxKey(email) {
   return address.slice(0, at).replace(/\+.*$/, '') + address.slice(at);
 }
 
+// SHA-256 hex of the mailbox. Used as the per-address key here and in the
+// daily email budget (budget.js), so neither ever holds the address itself.
+export function recipientHash(email) {
+  return sha256Hex(mailboxKey(email));
+}
+
 export async function recipientAllowed(env, email) {
-  const key = `to:${await sha256Hex(mailboxKey(email))}`;
+  const key = `to:${await recipientHash(email)}`;
   return allowed(env.SUBMIT_EMAIL_LIMITER, 'SUBMIT_EMAIL_LIMITER', key);
 }

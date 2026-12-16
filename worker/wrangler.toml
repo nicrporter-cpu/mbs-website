@@ -47,6 +47,16 @@ JOIN_FILE_RETENTION_DAYS = "181"
 # The website, without a trailing slash. Newsletter confirmation and
 # unsubscribe links point at its /newsletter/ pages.
 SITE_URL = "https://munich-business-society.com"
+# Daily email budget (src/lib/budget.js, README "Daily email budget"), counted
+# per UTC day. Whole numbers. Resend's free plan sends 100 emails a day.
+# All emails the Worker may send in one day.
+EMAIL_DAILY_LIMIT = "100"
+# Of those, how many only POST /event-decision may use, so the confirmed and
+# declined emails still go out after the forms have used up their share.
+EMAIL_DECISION_RESERVE = "10"
+# At most this many auto-replies and newsletter confirmations a day to one
+# mailbox (lower case, "+tag" removed).
+EMAIL_PER_RECIPIENT_DAILY = "2"
 
 # Private file storage for Join-form uploads (CV, enrollment certificate).
 # Create the bucket first: `wrangler r2 bucket create mbs-form-uploads`
@@ -70,6 +80,19 @@ simple = { limit = 5, period = 60 }
 name = "SUBMIT_EMAIL_LIMITER"
 namespace_id = "2026121502"
 simple = { limit = 2, period = 60 }
+
+# The daily email budget: one Durable Object with SQLite storage (works on the
+# Workers Free plan). The class is exported from src/index.js.
+[[durable_objects.bindings]]
+name = "EMAIL_BUDGET"
+class_name = "EmailBudget"
+
+# Creates the EmailBudget class on the first deploy. Never edit or remove an
+# applied migration; a later change to the class list needs a new [[migrations]]
+# entry with a new tag.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["EmailBudget"]
 
 # Deletion of old form data (src/retention.js, README "Retention"). The cron
 # runs daily at 03:17 UTC. Nothing is deleted until a person sets

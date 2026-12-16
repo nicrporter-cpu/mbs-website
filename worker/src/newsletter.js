@@ -32,7 +32,8 @@
 
 import { jsonResponse } from './lib/cors.js';
 import { readFormData, BodyTooLarge } from './lib/body.js';
-import { ipAllowed } from './lib/ratelimit.js';
+import { ipAllowed, recipientHash } from './lib/ratelimit.js';
+import { reserveEmail, secondsUntilNextUtcDay } from './lib/budget.js';
 import { appendRow, readRanges, sheetsToken, getTab, findRows, deleteRows } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
 import { munichTime, munichSerial, cellSerial, blockListSerial } from './lib/time.js';
@@ -63,6 +64,18 @@ export async function handleNewsletterSignup(request, env, formData, lang) {
   if (!secretConfigured(env)) {
     logEvent(LOG_EVENTS.NEWSLETTER_NOT_CONFIGURED, { route: '/submit', code: 'newsletter_secret_missing' });
     return reply({ ok: false, error: 'delivery_failed' }, 502);
+  }
+
+  // The email is the only thing a signup does, so without a slot of the day's
+  // emails or of this mailbox's emails (lib/budget.js) there is nothing to
+  // do: the visitor gets rate_limited and can try again tomorrow.
+  const budget = await reserveEmail(env, {
+    pool: 'shared', recipient: await recipientHash(email), log: { form: 'newsletter', mail: 'confirmation' }
+  });
+  if (!budget) {
+    const response = reply({ ok: false, error: 'rate_limited' }, 429);
+    response.headers.set('Retry-After', String(secondsUntilNextUtcDay()));
+    return response;
   }
 
   const token = await createConfirmToken(env, { email, lang });

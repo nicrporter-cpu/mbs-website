@@ -82,7 +82,9 @@ Edit `wrangler.toml`'s `[vars]` block: set `SPREADSHEET_ID` and
 sensible production defaults — change `FROM_EMAIL` if you verified a
 different sending domain/subdomain in Resend than the default.
 `FILE_LINK_DAYS` (default 183) is how long a file link stays valid; it is a
-board decision, see "File links" below.
+board decision, see "File links" below. `EMAIL_DAILY_LIMIT`,
+`EMAIL_DECISION_RESERVE` and `EMAIL_PER_RECIPIENT_DAILY` set the daily email
+budget, see "Daily email budget" below.
 
 `ALLOWED_ORIGINS` lists production origins only; local development sets its
 own value in `.dev.vars` (see "Local development").
@@ -149,8 +151,58 @@ How it avoids wrong or double emails:
   Resend rejects the repeat. Check Resend's log before trying again.
 - Nothing is sent for events that are over or not in the deployed list.
 - Resend's daily limit counts every email. On the free plan (100 a day), each
-  registration already uses two. When the limit is reached, the script stops.
-  Run it again later for the rest.
+  registration already uses two. The Worker keeps the last 10 of the day for
+  these emails (see "Daily email budget"). When the limit is reached, the
+  Worker answers `email_limit` and the script stops. Run it again later (after
+  midnight UTC) for the rest.
+
+## Daily email budget
+
+Resend's free plan sends 100 emails a day. Every Join, Contact and event form
+sends two (board notification and auto-reply), a newsletter signup one
+(confirmation link), and every confirmed/declined email one. The per-minute
+limits in "Security model" can't count per day, so without a budget one
+person could use up the day's emails in a few minutes, and the
+confirmed/declined emails would fail.
+
+`src/lib/budget.js` counts the Worker's emails per UTC day in one Durable
+Object (`EmailBudget`, SQLite storage, binding `EMAIL_BUDGET` in
+`wrangler.toml`). Before each email the Worker asks it for a slot:
+
+| Email | May use | If there's no slot |
+|---|---|---|
+| Board notification (Join, Contact, event) | the shared part: `EMAIL_DAILY_LIMIT` minus `EMAIL_DECISION_RESERVE` (90) | not sent. The row is in the Sheet (and the files in R2); the visitor sees success. |
+| Auto-reply (Join, Contact, event) | the shared part, and `EMAIL_PER_RECIPIENT_DAILY` (2) a day per mailbox | not sent; the visitor sees success. |
+| Newsletter confirmation | the shared part, and the same 2 a day per mailbox | the visitor gets `rate_limited` (HTTP 429) and the form shows its "too many attempts" message. |
+| Confirmed/declined (`POST /event-decision`) | the whole `EMAIL_DAILY_LIMIT` (100), including the reserve | `email_limit` (HTTP 429); the Sheet's script stops. |
+
+The submission itself is always saved as before; only emails are skipped.
+"Mailbox" means the address in lower case without a `+tag`, so
+`Erika+1@Example.org` and `erika@example.org` count together. The Durable
+Object stores only a SHA-256 hash of it, never the address, and deletes each
+day's counts on the next day. A slot counts once reserved, even if Resend then
+fails.
+
+Changing the numbers: edit the three values in `wrangler.toml` `[vars]`
+(whole numbers; a missing or invalid value falls back to 100, 10 and 2) and
+deploy. Lower `EMAIL_DAILY_LIMIT` if the same Resend account also sends
+emails some other way (tests, broadcasts, another project), because the Worker
+only counts its own. The count starts again at midnight UTC (01:00 in Munich
+in winter, 02:00 in summer). If Resend still refuses emails with 429 before the
+Worker's count is used up, Resend counts its day differently; lower the limit
+a little. Don't set `EMAIL_DECISION_RESERVE` as high as the limit: then the
+forms send no emails at all.
+
+If the binding is missing or the Durable Object fails, every email is sent
+without counting and the log shows `email_budget_failed` (see "Logs"). A
+Cloudflare problem should not cost an application or a decision, and Resend
+still applies its own limit.
+
+What the board sees: when the day's share is used up, new applications,
+messages and registrations still arrive in the Sheets, but no notification
+email comes and the senders get no auto-reply. The Worker's logs show one
+`email_budget_exhausted` line per skipped email. Check the Sheets on such a
+day.
 
 ## File links
 
@@ -368,7 +420,10 @@ npm test
 
 Runs the tests in `test/` with Node's built-in test runner (Node 22 or
 later). Every network call is stubbed, so the tests never reach Google,
-Resend or Cloudflare. `test/options.test.js` also fails if the dropdown
+Resend or Cloudflare. `test/shims/` lets Node load the Durable Object class,
+which imports the runtime module `cloudflare:workers`; `test/budget.test.js`
+runs that class on Node's built-in SQLite (`node:sqlite`, Node 22.13 or later;
+those tests are skipped on older versions). `test/options.test.js` also fails if the dropdown
 values in `../screens/data.js` change without `src/lib/options.js`.
 
 ## Deploy
@@ -381,6 +436,13 @@ npm run deploy
 `package-lock.json` pins the exact Wrangler version; `npm ci` installs exactly
 that. The rate limiting bindings in `wrangler.toml` need Wrangler 4.36 or
 later.
+
+The `[[migrations]]` entry (tag `v1`) creates the `EmailBudget` Durable Object
+class on the first deploy that includes it; later deploys skip it. Never edit
+or delete an applied migration. Renaming or removing the class needs a new
+entry with a new tag, or the deploy fails (or, for `deleted_classes`, the
+counts are deleted). To check the config without uploading anything:
+`npx wrangler deploy --dry-run --outdir <some temp dir>`.
 
 This publishes to `https://mbs-website.<your-account>.workers.dev`. Confirm
 that exact URL matches the production branch of `window.MBS_API_BASE` in
@@ -398,6 +460,8 @@ rerun `../build/build.py` and `../build/build_single.py`.
   `[[ratelimits]]` entries in `wrangler.toml`). A request over the limit gets
   HTTP 429 with `error: "rate_limited"`, and the forms tell the visitor to
   wait a minute. The address is hashed before it is used as a limiter key.
+  On top of that, the daily email budget ("Daily email budget") caps the
+  emails per UTC day, in total and per mailbox.
   Bodies over 21 MB are refused before they are read in full.
 - The spam defense is `lib/spam.js`: a hidden honeypot field
   and a minimum time-since-the-form-rendered check, both verified
@@ -424,7 +488,20 @@ Every failure and every refused request writes one JSON line, for example
 `{"event":"sheet_append_failed","form":"join","name":"ProviderError","status":500,"code":"sheets_append_failed"}`.
 The event names are listed in `src/lib/log.js` (`LOG_EVENTS`); alerts should
 match on them. A line holds at most the event, the form type, the route, the
-limiter's name, an HTTP status, a short code and an error class name. It never
+limiter's name, which email it is about (`mail`), an HTTP status, a short code
+and an error class name.
+
+The daily email budget ("Daily email budget") adds two events:
+
+- `email_budget_exhausted` (warning): one email was not sent. `code` is
+  `daily` (today's emails are used up) or `recipient` (this mailbox had its
+  2 for today); `mail` is `notification`, `auto_reply`, `confirmation` or
+  `decision`; `form` or `route` says where. Example:
+  `{"event":"email_budget_exhausted","code":"daily","form":"join","mail":"notification"}`.
+  An alert on `code` `daily` with `mail` `notification` tells the board to
+  look in the Sheets for submissions that came without an email.
+- `email_budget_failed` (error): the budget could not be asked (`code`
+  `missing`, `error` or `bad_answer`), and the email was sent without counting. It never
 holds form content, email addresses, IPs, limiter keys, tokens or the text of
 an error from Google or Resend, which can quote any of those. Responses to the
 browser carry only fixed codes such as `delivery_failed` or `server_error`.
