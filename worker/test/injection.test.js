@@ -135,8 +135,13 @@ function assertRowIsPlain(row, ctx) {
 
 // The submitted value must reach the Sheet unchanged, apart from the quote.
 // Addresses may be stored with or without surrounding spaces.
+// A leading byte-order mark may or may not survive form parsing, depending on
+// the runtime (Node 22 drops it, Node 24 keeps it), so it is ignored here.
 function assertRowHolds(row, value, ctx, { trim = false } = {}) {
-  const norm = s => (trim ? s.trim() : s);
+  const norm = s => {
+    const noBom = s.replace(/^('?)\uFEFF/, '$1');
+    return trim ? noBom.trim() : noBom;
+  };
   const v = norm(received(value));
   const found = row.some(cell => norm(cell) === v || norm(cell) === norm(`'${v}`) || (cell.startsWith("'") && norm(cell.slice(1)) === v));
   assert.ok(found, `${ctx}: ${JSON.stringify(v)} not found in row ${JSON.stringify(row)}`);
