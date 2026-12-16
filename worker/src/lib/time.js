@@ -33,6 +33,32 @@ export function munichSerial(ms) {
   return serialFromWallClock(+p.year, +p.month, +p.day, +p.hour, +p.minute, +p.second);
 }
 
+// A date in the block list, which people also fill in by hand. Besides what
+// cellSerial() reads, it takes DD.MM.YYYY with or without a time, and
+// YYYY-MM-DD without one. A date without a time counts as the end of that day,
+// so every link signed on that day is covered. Anything else is null.
+export function blockListSerial(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    // A whole number is a date Sheets parsed from text typed without a time.
+    return Number.isInteger(value) ? value + 86_399 / 86_400 : value;
+  }
+  const text = String(value ?? '').trim().replace(/^'/, '');
+  const iso = cellSerial(text);
+  if (iso !== null) return iso;
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (m) return validDate(+m[1], +m[2], +m[3]) ? serialFromWallClock(+m[1], +m[2], +m[3], 23, 59, 59) : null;
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(text);
+  if (!m || !validDate(+m[3], +m[2], +m[1])) return null;
+  if (m[4] === undefined) return serialFromWallClock(+m[3], +m[2], +m[1], 23, 59, 59);
+  if (+m[4] > 23 || +m[5] > 59 || +(m[6] || 0) > 59) return null;
+  return serialFromWallClock(+m[3], +m[2], +m[1], +m[4], +m[5], +(m[6] || 0));
+}
+
+function validDate(y, mo, d) {
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
+}
+
 // A date cell read back from the Sheet: a serial number if Sheets turned the
 // text into a date, or the text itself if it did not. Anything else is null.
 export function cellSerial(value) {

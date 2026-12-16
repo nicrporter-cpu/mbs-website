@@ -43,7 +43,16 @@ export function ipAllowed(env, request) {
   return allowed(env.SUBMIT_IP_LIMITER, 'SUBMIT_IP_LIMITER', `ip:${clientIp(request)}`);
 }
 
+// The mailbox an address delivers to, for counting only: lower case and
+// without a "+tag" before the @, so erika+1@ and erika+2@ count as erika@.
+export function mailboxKey(email) {
+  const address = String(email).trim().toLowerCase();
+  const at = address.lastIndexOf('@');
+  if (at < 1) return address;
+  return address.slice(0, at).replace(/\+.*$/, '') + address.slice(at);
+}
+
 export async function recipientAllowed(env, email) {
-  const key = `to:${await sha256Hex(String(email).trim().toLowerCase())}`;
+  const key = `to:${await sha256Hex(mailboxKey(email))}`;
   return allowed(env.SUBMIT_EMAIL_LIMITER, 'SUBMIT_EMAIL_LIMITER', key);
 }

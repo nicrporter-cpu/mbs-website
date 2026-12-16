@@ -256,7 +256,9 @@ Each run logs one line with counts only, for example
 If a part fails, the event is `retention_failed` (an alert can match on it) and
 that part shows only an error code (`{"error":"sheets_values_get_failed","status":500}`);
 the others still run. Sheet deletions are one `batchUpdate`, bottom-up, so a
-failure deletes nothing in that tab. The header row is never deleted. Don't
+failure deletes nothing in that tab. The header row is never deleted. Just
+before deleting, the job reads the tab again; if anything changed since the
+first read, it deletes nothing there and reports `rows_changed`. Still, don't
 sort or delete rows in the Sheets while the job runs (04:17 Munich time in
 winter, 05:17 in summer).
 
@@ -299,7 +301,9 @@ Unsubscribing:
   which never expires. Whatever tool sends the newsletter must put that link
   in every newsletter email. The tool does not exist yet.
 - The page's button posts to `POST /newsletter/unsubscribe`, which appends the
-  date and the hash (never the address) to `Newsletter-Abmeldungen`.
+  date and the hash (never the address) to `Newsletter-Abmeldungen`. A second
+  click on the same link adds no second row, unless the address was confirmed
+  again in between.
 - The Worker does not delete the row in `Newsletter`. The board takes the
   address off the sending list by hand, promptly: in `Newsletter`, add a
   column with
@@ -313,14 +317,19 @@ Unsubscribing:
   newsletter goes out.
 - Block list rule: an unsubscribe wins over every confirmation that is not
   newer. A confirmation link signed before the unsubscribe is refused
-  ("unsubscribed"). A new signup made and confirmed after the unsubscribe is
-  new consent and adds a new row. The same rule applies to any future import:
+  ("unsubscribed"). A new signup made more than an hour after the unsubscribe
+  and then confirmed is new consent and adds a new row. The hour covers the
+  last Sunday of October, when one Munich hour happens twice and the Sheet's
+  times can't tell the order. The same rule applies to any future import:
   only add an address if it has a confirmation newer than its latest
   unsubscribe.
 - Unsubscribe requests by email are handled the same way: the board adds the
   date and the address's hash to `Newsletter-Abmeldungen` (any SHA-256 tool,
   address trimmed and lower-cased first) and takes the row off the list as
-  above.
+  above. The date may be typed as `2026-12-16 10:00`, `16.12.2026 10:00`,
+  `16.12.2026` or `2026-12-16`; a date without a time counts as the end of that
+  day. A row for the address whose date the Worker can't read blocks every
+  confirmation until the date is fixed.
 
 When the consent wording next to the checkbox changes, set a new date in
 `NEWSLETTER_CONSENT_VERSION` (`src/lib/newsletter.js`),

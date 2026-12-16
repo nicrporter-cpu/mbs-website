@@ -115,6 +115,9 @@ export async function validate(formType, formData) {
   // trimmed value, so line breaks or other control characters before or after
   // it (such as "\r\nBcc:x@y.z") are refused here.
   if (email && !errors[emailField] && /[\u0000-\u001f\u007f]/.test(formData.get(emailField))) errors[emailField] = 'invalid_email';
+  // Brackets, quotes, commas and semicolons belong to display names and
+  // address lists, never to the single address a person types in.
+  if (email && !errors[emailField] && /[,;<>"]/.test(email)) errors[emailField] = 'invalid_email';
 
   if (formType === 'newsletter' && !formData.get('news_consent')) errors.news_consent = 'required';
 

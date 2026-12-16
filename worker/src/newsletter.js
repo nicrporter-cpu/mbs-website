@@ -20,13 +20,20 @@
 // The block list wins over every confirmation that is not newer than it: a
 // confirmation link signed before the unsubscribe is refused, a fresh signup
 // confirmed after it is new consent.
+//
+// Times in the Sheet are Munich wall-clock times. On the last Sunday of
+// October one wall-clock hour happens twice, so two times less than an hour
+// apart can be in the wrong order. Every comparison with an unsubscribe time
+// therefore adds one hour in favour of the unsubscribe. A block-list row for
+// the address whose date can't be read blocks every confirmation until a
+// person fixes the date.
 
 import { jsonResponse } from './lib/cors.js';
 import { readFormData, BodyTooLarge } from './lib/body.js';
 import { ipAllowed } from './lib/ratelimit.js';
 import { appendRow, readRanges, sheetsToken } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
-import { munichTime, munichSerial, cellSerial } from './lib/time.js';
+import { munichTime, munichSerial, cellSerial, blockListSerial } from './lib/time.js';
 import {
   NEWSLETTER_CONSENT_VERSION, NEWSLETTER_TAB, BLOCK_TAB, secretConfigured, validAddress, addressHash,
   createConfirmToken, readConfirmToken, readUnsubscribeToken, confirmUrl
@@ -94,11 +101,19 @@ async function readToken(request, env, route) {
 const hashCell = value => String(value ?? '').trim().replace(/^'/, '').toLowerCase();
 
 // The latest date in timeCol among the rows whose hashCol holds this hash.
-const latest = (rows, hash, hashCol, timeCol) => rows.reduce((max, row) => {
+// `parse` turns a cell into a serial number, null if it can't be read;
+// `unreadable` is what such a cell counts as.
+const latest = (rows, hash, hashCol, timeCol, parse = cellSerial, unreadable = -Infinity) => rows.reduce((max, row) => {
   if (!Array.isArray(row) || hashCell(row[hashCol]) !== hash) return max;
-  const t = cellSerial(row[timeCol]);
-  return t !== null && t > max ? t : max;
+  const parsed = parse(row[timeCol]);
+  const t = parsed === null ? unreadable : parsed;
+  return t > max ? t : max;
 }, -Infinity);
+
+// The latest unsubscribe of this hash, plus one hour for the repeated hour in
+// October (see the top of this file). +Infinity if a date can't be read.
+const ONE_HOUR = 1 / 24;
+const lastUnsubscribeOf = (blocked, hash) => latest(blocked, hash, 1, 0, blockListSerial, Infinity) + ONE_HOUR;
 
 export async function handleNewsletterConfirm(request, env) {
   const reply = (body, status) => jsonResponse(body, status, request, env);
@@ -119,7 +134,7 @@ export async function handleNewsletterConfirm(request, env) {
     const accessToken = await sheetsToken(env);
     const [subscribers, blocked] = await readRanges(env, env.SPREADSHEET_ID,
       [`${NEWSLETTER_TAB}!A:F`, `${BLOCK_TAB}!A:B`], accessToken);
-    const lastUnsubscribe = latest(blocked, hash, 1, 0);
+    const lastUnsubscribe = lastUnsubscribeOf(blocked, hash);
     const lastConfirmation = latest(subscribers, hash, 5, 2);
 
     // Signed up before the latest unsubscribe: that consent was withdrawn.
@@ -156,8 +171,18 @@ export async function handleNewsletterUnsubscribe(request, env) {
   }
 
   try {
+    const hash = await addressHash(read.email);
+    const accessToken = await sheetsToken(env);
+    const [subscribers, blocked] = await readRanges(env, env.SPREADSHEET_ID,
+      [`${NEWSLETTER_TAB}!A:F`, `${BLOCK_TAB}!A:B`], accessToken);
+    // Already unsubscribed and not confirmed again since: a second click on
+    // the same link adds no second row.
+    const onBlockList = latest(blocked, hash, 1, 0, blockListSerial, Infinity) > -Infinity;
+    if (onBlockList && latest(subscribers, hash, 5, 2) <= lastUnsubscribeOf(blocked, hash)) {
+      return reply({ ok: true, already: true }, 200);
+    }
     // Only the hash: the block list must not become another copy of the address.
-    await appendRow(env, env.SPREADSHEET_ID, BLOCK_TAB, [munichTime(), await addressHash(read.email)]);
+    await appendRow(env, env.SPREADSHEET_ID, BLOCK_TAB, [munichTime(), hash], accessToken);
   } catch (e) {
     logEvent(LOG_EVENTS.NEWSLETTER_SAVE_FAILED, { route, ...errorFields(e) });
     return reply({ ok: false, error: 'delivery_failed' }, 502);

@@ -37,6 +37,8 @@ FAKES = {
     'cf.sh': 'export CLOUDFLARE_API_TOKEN=' + 'Zx9' * 13 + 'q',
     'admin.env': 'ADMIN_FILE_TOKEN=' + '3f9a1c7e5b2d8046' * 4,
     'decision.js': "env.DECISION_SECRET = '" + 'q8Rt2Lm9Vx4Np7Kw' * 3 + "';",
+    'filelink.env': 'FILE_LINK_SECRET=' + '7c1e9a3f5b0d2468' * 4,
+    'newsletter.env': 'NEWSLETTER_SECRET="' + 'b5e2d8a1f4c7093e' * 4 + '"',
     'b64.env': 'GOOGLE_SERVICE_ACCOUNT_B64=' + base64.b64encode(json.dumps({
         'type': 'service_account', 'client_email': 'x@y.iam.gserviceaccount.com',
         'private_key': PEM_HEAD + '\n' + KEY_BODY + '\n' + PEM_TAIL}).encode()).decode(),
@@ -49,7 +51,7 @@ HARMLESS = {
     'sheets.js': ".replace(/" + PEM_HEAD + "/, '')\npemToArrayBuffer(serviceAccount.private_key)\n",
     'helpers.js': "const pem = `" + PEM_HEAD + "\\n${body}\\n" + PEM_TAIL + "`;\n",
     'names.py': 're_' + 'event_id_pattern_for_registration = 1\n',
-    'short.env': 'DECISION_SECRET=short\nADMIN_FILE_TOKEN=\n',
+    'short.env': 'DECISION_SECRET=short\nADMIN_FILE_TOKEN=\nFILE_LINK_SECRET=\nNEWSLETTER_SECRET=change-me\n',
     'readme.md': 'npx wrangler secret put ADMIN_FILE_TOKEN\n# openssl rand -hex 32\n',
 }
 

@@ -289,8 +289,9 @@ const EMAIL_FIELDS = [['join', 'email'], ['event', 'email'], ['contact', 'email'
 for (const [type, field] of EMAIL_FIELDS) {
   test(`${type}.${field}: valid but formula-like or markup addresses stay text`, async () => {
     for (const value of EMAIL_PAYLOADS) {
-      if (type !== 'newsletter') await assertAcceptedAndSafe(type, field, value);
-      else if (NEWSLETTER_REFUSED.test(value)) await assertRefusedAndNothingSent(type, field, value);
+      // Every form refuses brackets and quotes in an address (NEWSLETTER_REFUSED).
+      if (NEWSLETTER_REFUSED.test(value)) await assertRefusedAndNothingSent(type, field, value);
+      else if (type !== 'newsletter') await assertAcceptedAndSafe(type, field, value);
       else await assertNewsletterAcceptedAndSafe(field, value);
     }
     // The reply-to and the auto-reply go to the address without the spaces.

@@ -296,14 +296,17 @@ test('a confirmation link sent before an unsubscribe is refused afterwards', asy
 
 test('a fresh signup confirmed after unsubscribing is new consent', async () => {
   const env = await makeEnv();
-  const t0 = Date.now() - 10 * 60_000;
+  const t0 = Date.now() - 3 * 60 * 60_000;
   // Subscribed, then unsubscribed.
   await post(env, 'confirm', await createConfirmToken(env, { email: 'erika@example.org', lang: 'en', now: t0 }));
   calls.seed(SHEET, 'Newsletter', subscribers().map(r => [r[0], r[1], munichTime(t0 + 60_000), r[3], r[4], r[5]]));
   calls.seed(SHEET, 'Newsletter-Abmeldungen', [[munichTime(t0 + 120_000), await sha256Hex('erika@example.org')]]);
-  // The old link is refused, a new signup after the unsubscribe is accepted.
+  // The old link is refused, and so is a new signup within the hour after the
+  // unsubscribe (the October clock-change margin). A later one is accepted.
   assert.equal((await post(env, 'confirm', await createConfirmToken(env, { email: 'erika@example.org', lang: 'en', now: t0 }))).body.error, 'unsubscribed');
-  const fresh = await createConfirmToken(env, { email: 'erika@example.org', lang: 'de', now: t0 + 180_000 });
+  const tooSoon = await createConfirmToken(env, { email: 'erika@example.org', lang: 'de', now: t0 + 30 * 60_000 });
+  assert.equal((await post(env, 'confirm', tooSoon)).body.error, 'unsubscribed');
+  const fresh = await createConfirmToken(env, { email: 'erika@example.org', lang: 'de', now: t0 + 2 * 60 * 60_000 });
   assert.deepEqual((await post(env, 'confirm', fresh)).body, { ok: true });
   assert.equal(subscribers().length, 2);
   // Confirming the fresh link again adds nothing.
@@ -430,7 +433,7 @@ test('newsletter failures are logged as events without address, token or provide
     }
     assert.deepEqual(out.events().map(e => [e.event, e.route || e.form, e.code]), [
       ['newsletter_save_failed', '/newsletter/confirm', 'sheets_read_failed'],
-      ['newsletter_save_failed', '/newsletter/unsubscribe', 'sheets_append_failed'],
+      ['newsletter_save_failed', '/newsletter/unsubscribe', 'sheets_read_failed'],
       ['newsletter_email_failed', 'newsletter', 'resend_send_failed'],
       ['newsletter_not_configured', '/newsletter/confirm', 'newsletter_secret_missing']
     ]);

@@ -423,3 +423,27 @@ test('the retention log line keeps only counts and codes; anything else drops th
   }));
   assert.deepEqual(line, { event: 'retention_run', mode: 'delete', events: { due: 1, deleted: 1, kept: 0, undated: 0 } });
 });
+
+test('rows changed between reading and deleting: nothing is deleted in that tab', async () => {
+  const { books, calls } = fakeSheets();
+  const fakeFetch = globalThis.fetch;
+  let contactReads = 0;
+  // Someone inserts a row at the top of Contact right after the job's first read.
+  globalThis.fetch = async (url, init) => {
+    const res = await fakeFetch(url, init);
+    if (String(url).includes('/values/Contact')) {
+      contactReads++;
+      if (contactReads === 1) books['sheet-main'].Contact.rows.splice(1, 0, ['2026-12-15 09:00:00', 'Neu']);
+    }
+    return res;
+  };
+  captureConsole();
+  const before = structuredClone(books['sheet-main'].Contact.rows);
+  const summary = await runRetention(await retentionEnv(), { now: NOW });
+  assert.deepEqual(summary.contact, { error: 'rows_changed' });
+  const expected = [...before];
+  expected.splice(1, 0, ['2026-12-15 09:00:00', 'Neu']);
+  assert.deepEqual(books['sheet-main'].Contact.rows, expected, 'only the inserted row changed Contact');
+  assert.equal(calls.batchUpdates().filter(r => JSON.stringify(r).includes(String(books['sheet-main'].Contact.sheetId))).length, 0);
+  assert.equal(summary.events.deleted, 3, 'the other parts still run');
+});

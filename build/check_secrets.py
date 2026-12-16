@@ -63,8 +63,9 @@ RULES = [
      re.compile(r'\b(?:CLOUDFLARE_API_TOKEN|CLOUDFLARE_API_KEY|CF_API_TOKEN|CF_API_KEY|api_token)\b'
                 r'\s*[:=]\s*["\']?([A-Za-z0-9_-]{37,})'),
      lambda m: looks_random(m.group(1))),
-    ('ADMIN_FILE_TOKEN or DECISION_SECRET value',
-     re.compile(r'\b(?:ADMIN_FILE_TOKEN|DECISION_SECRET)\b\s*[:=]\s*["\'`]?([^\s"\'`;,]+)'),
+    ('Worker secret value (file links, decisions, newsletter)',
+     re.compile(r'\b(?:ADMIN_FILE_TOKEN|DECISION_SECRET|FILE_LINK_SECRET|NEWSLETTER_SECRET)\b'
+                r'\s*[:=]\s*["\'`]?([^\s"\'`;,]+)'),
      lambda m: looks_random(m.group(1))),
 ]
 

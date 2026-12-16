@@ -115,7 +115,14 @@ async function pruneTab({ token, spreadsheetId, tab, findColumn, isDue, dryRun }
   const rows = await getRows(accessToken, spreadsheetId, tab);
   const column = findColumn(rows[0] || []);
   const { due, kept, undated } = dueRows(rows, column, isDue);
-  if (!dryRun && due.length) await deleteRows(accessToken, spreadsheetId, tabInfo, due);
+  if (!dryRun && due.length) {
+    // Rows are deleted by position. If someone sorted, inserted or deleted
+    // rows since the first read, those positions now hold other rows: read
+    // again and delete nothing unless the tab is unchanged.
+    const again = await getRows(accessToken, spreadsheetId, tab);
+    if (JSON.stringify(again) !== JSON.stringify(rows)) throw new RetentionError('rows_changed');
+    await deleteRows(accessToken, spreadsheetId, tabInfo, due);
+  }
   return { due: due.length, deleted: dryRun ? 0 : due.length, kept, undated };
 }
 
