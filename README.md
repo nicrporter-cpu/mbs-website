@@ -230,9 +230,11 @@ event dialog button opens Join. Rebuild it after any change to `screens/` or
    `events.json`. Otherwise it also updates `screens/events.js` (site) and
    `worker/src/events.js` (form backend). Don't edit those two by hand.
 3. Commit everything, including both generated files, and push to `main`.
-   The Worker needs the new list too: make sure it is deployed again (see
-   "Deploy" in `worker/README.md`). Until both the site and the Worker are
-   updated, a new event can be rejected as unknown.
+   The Worker needs the new list too. If the Worker is connected to this
+   repository through Cloudflare's Git integration (the Worker's Settings ->
+   Builds in the Cloudflare dashboard), the push to `main` deploys it;
+   otherwise deploy it by hand (see "Deploy" in `worker/README.md`). Until both
+   the site and the Worker are updated, a new event can be rejected as unknown.
 
 The event then appears in the calendar, and its "Register now" button opens
 `/register/?for=<id>`. That link can be shared directly, e.g. on Instagram.
