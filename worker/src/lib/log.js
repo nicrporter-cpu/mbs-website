@@ -37,6 +37,9 @@ export const LOG_EVENTS = Object.freeze({
   // A confirmation or unsubscribe could not be read from or written to the
   // Sheet. The visitor got delivery_failed. `route` says which.
   NEWSLETTER_SAVE_FAILED: 'newsletter_save_failed',
+  // An unsubscribe was recorded, but the address's row in the Newsletter tab
+  // could not be deleted. A person must delete it by hand.
+  NEWSLETTER_ROW_DELETE_FAILED: 'newsletter_row_delete_failed',
   // An error nobody expected; the visitor got server_error.
   UNHANDLED_ERROR: 'unhandled_error',
   // The daily retention job ran (src/retention.js). Counts only.
@@ -55,7 +58,7 @@ const ERROR_EVENTS = new Set([
   LOG_EVENTS.NOTIFY_EMAIL_FAILED, LOG_EVENTS.AUTO_REPLY_FAILED, LOG_EVENTS.DECISION_EMAIL_FAILED,
   LOG_EVENTS.RATE_LIMITER_MISSING, LOG_EVENTS.RATE_LIMITER_FAILED, LOG_EVENTS.UNHANDLED_ERROR,
   LOG_EVENTS.RETENTION_FAILED, LOG_EVENTS.NEWSLETTER_NOT_CONFIGURED, LOG_EVENTS.NEWSLETTER_EMAIL_FAILED,
-  LOG_EVENTS.NEWSLETTER_SAVE_FAILED
+  LOG_EVENTS.NEWSLETTER_SAVE_FAILED, LOG_EVENTS.NEWSLETTER_ROW_DELETE_FAILED
 ]);
 
 // Routine events, logged with console.log.

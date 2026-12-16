@@ -185,6 +185,26 @@ export async function getRows(token, spreadsheetId, tab) {
   return data.values || [];
 }
 
+// The 0-based row indexes (header = 0) of the rows whose cell in `column`
+// (a letter, e.g. 'F') passes `match`. The row numbers come from the range
+// Google says it returned, so leading empty rows can't shift them.
+export async function findRows(token, spreadsheetId, tab, column, match) {
+  const range = encodeURIComponent(`${tab}!${column}:${column}`);
+  const url = `${API}/${encodeURIComponent(spreadsheetId)}/values/${range}` +
+    '?majorDimension=ROWS&valueRenderOption=UNFORMATTED_VALUE';
+  const data = await sheetsCall('values.get', token, url);
+  const values = data.values || [];
+  if (!values.length) return [];
+  const start = /![A-Z]+(\d+)(?::|$)/.exec(String(data.range || ''));
+  if (!start) throw new SheetsError('values.get', 'range_unknown');
+  const first = Number(start[1]) - 1;
+  const rows = [];
+  values.forEach((row, i) => {
+    if (first + i >= 1 && Array.isArray(row) && match(row[0])) rows.push(first + i);
+  });
+  return rows;
+}
+
 // Groups 0-based row indexes into contiguous blocks, last block first, so each
 // deletion leaves the indexes of the blocks still to come unchanged.
 export function deleteRequests(sheetId, rowIndexes) {

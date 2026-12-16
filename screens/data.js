@@ -649,7 +649,7 @@ window.MBS_CONTENT = {
       sendError: "Something went wrong sending this. Please email us directly at munichbusinesssociety@gmail.com instead.",
       rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
       fileErrors: {
-        cv: 'Please upload your CV as a PDF or Word file.',
+        cv: 'Please upload your CV as a PDF file.',
         enrollment: 'Please upload the certificate as a PDF, JPG or PNG file.',
         too_large: 'This file is larger than 10 MB. Please upload a smaller one.'
       },
@@ -661,7 +661,7 @@ window.MBS_CONTENT = {
         studyprogram: 'Choose your degree programme', language: 'Choose your preferred language',
         motivation: 'A line or two is enough.',
         interests: 'Your interests' },
-      help: { cv: 'PDF or Word, a page or two.',
+      help: { cv: 'PDF, a page or two.',
         enrollment: "Your Immatrikulationsbescheinigung, so we can confirm you're currently a student. You can black out your date of birth, address and student number, as we only need your name, university and current semester." },
       levels: ['Bachelor', 'Master', 'MBA', 'Doctorate / PhD', 'Exchange semester', 'Leave of absence semester', 'Other'],
       /* Grouped so the list matches "any subject": business first, every other
@@ -1070,7 +1070,7 @@ window.MBS_CONTENT = {
       sendError: 'Beim Senden ist etwas schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
       rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
       fileErrors: {
-        cv: 'Bitte lade deinen Lebenslauf als PDF- oder Word-Datei hoch.',
+        cv: 'Bitte lade deinen Lebenslauf als PDF-Datei hoch.',
         enrollment: 'Bitte lade die Bescheinigung als PDF-, JPG- oder PNG-Datei hoch.',
         too_large: 'Diese Datei ist größer als 10 MB. Bitte lade eine kleinere hoch.'
       },
@@ -1082,7 +1082,7 @@ window.MBS_CONTENT = {
         studyprogram: 'Studiengang wählen', language: 'Sprache wählen',
         motivation: 'Ein, zwei Zeilen reichen.',
         interests: 'Deine Interessen' },
-      help: { cv: 'PDF oder Word, ein bis zwei Seiten.',
+      help: { cv: 'PDF, ein bis zwei Seiten.',
         enrollment: 'Damit wir bestätigen können, dass du aktuell eingeschrieben bist. Geburtsdatum, Adresse und Matrikelnummer kannst du schwärzen, denn wir brauchen nur deinen Namen, deine Hochschule und das aktuelle Semester.' },
       levels: ['Bachelor', 'Master', 'MBA', 'Promotion', 'Auslandssemester', 'Urlaubssemester', 'Sonstiges'],
       studyPrograms: [

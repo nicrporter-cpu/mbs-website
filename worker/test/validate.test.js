@@ -77,11 +77,19 @@ test('accepts real PDF, JPG and PNG files and reports the detected type', async 
     assert.equal(valid, true, kind);
     assert.equal(fileTypes.enrollment, type);
   }
-  const { valid, fileTypes } = await validate('join', forms.join({
+});
+
+test('a CV must be a PDF: real Word files are refused (board decision)', async () => {
+  const docx = await validate('join', forms.join({
     cv: file(bytes.docx(), 'cv.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
   }));
-  assert.equal(valid, true);
-  assert.equal(fileTypes.cv, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  assert.equal(docx.errors.cv, 'bad_type');
+  const ole = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]);
+  const doc = await validate('join', forms.join({ cv: file(ole, 'cv.doc', 'application/msword') }));
+  assert.equal(doc.errors.cv, 'bad_type');
+  // A Word file renamed to .pdf is refused too: the bytes decide.
+  const renamed = await validate('join', forms.join({ cv: file(bytes.docx(), 'cv.pdf', 'application/pdf') }));
+  assert.equal(renamed.errors.cv, 'bad_type');
 });
 
 test('rejects an HTML file labelled as a PDF', async () => {

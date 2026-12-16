@@ -10,7 +10,9 @@
 //       "Newsletter" tab.
 //   POST /newsletter/unsubscribe        body: token. Called by the button on
 //       /newsletter/unsubscribe/. Appends the date and a SHA-256 hash of the
-//       address to the "Newsletter-Abmeldungen" tab.
+//       address to the "Newsletter-Abmeldungen" tab and deletes the address's
+//       rows in the "Newsletter" tab (board decision: no consent proof is
+//       kept after an unsubscribe).
 //
 // Tabs (see worker/README.md):
 //   Newsletter               A address | B signed up | C confirmed |
@@ -31,7 +33,7 @@
 import { jsonResponse } from './lib/cors.js';
 import { readFormData, BodyTooLarge } from './lib/body.js';
 import { ipAllowed } from './lib/ratelimit.js';
-import { appendRow, readRanges, sheetsToken } from './lib/sheets.js';
+import { appendRow, readRanges, sheetsToken, getTab, findRows, deleteRows } from './lib/sheets.js';
 import { sendEmail } from './lib/email.js';
 import { munichTime, munichSerial, cellSerial, blockListSerial } from './lib/time.js';
 import {
@@ -170,22 +172,35 @@ export async function handleNewsletterUnsubscribe(request, env) {
     return reply({ ok: false, error: 'delivery_failed' }, 502);
   }
 
+  let hash, accessToken, already = false;
   try {
-    const hash = await addressHash(read.email);
-    const accessToken = await sheetsToken(env);
+    hash = await addressHash(read.email);
+    accessToken = await sheetsToken(env);
     const [subscribers, blocked] = await readRanges(env, env.SPREADSHEET_ID,
       [`${NEWSLETTER_TAB}!A:F`, `${BLOCK_TAB}!A:B`], accessToken);
     // Already unsubscribed and not confirmed again since: a second click on
     // the same link adds no second row.
     const onBlockList = latest(blocked, hash, 1, 0, blockListSerial, Infinity) > -Infinity;
-    if (onBlockList && latest(subscribers, hash, 5, 2) <= lastUnsubscribeOf(blocked, hash)) {
-      return reply({ ok: true, already: true }, 200);
-    }
+    already = onBlockList && latest(subscribers, hash, 5, 2) <= lastUnsubscribeOf(blocked, hash);
     // Only the hash: the block list must not become another copy of the address.
-    await appendRow(env, env.SPREADSHEET_ID, BLOCK_TAB, [munichTime(), hash], accessToken);
+    if (!already) await appendRow(env, env.SPREADSHEET_ID, BLOCK_TAB, [munichTime(), hash], accessToken);
   } catch (e) {
     logEvent(LOG_EVENTS.NEWSLETTER_SAVE_FAILED, { route, ...errorFields(e) });
     return reply({ ok: false, error: 'delivery_failed' }, 502);
   }
-  return reply({ ok: true }, 200);
+
+  // The unsubscribe is recorded, so it is in effect. Now delete the address's
+  // rows from the list (also leftovers from an earlier failed attempt). If
+  // that fails, the visitor is still unsubscribed; the log tells the board to
+  // delete the row by hand.
+  try {
+    const rows = await findRows(accessToken, env.SPREADSHEET_ID, NEWSLETTER_TAB, 'F', cell => hashCell(cell) === hash);
+    if (rows.length) {
+      const tabInfo = await getTab(accessToken, env.SPREADSHEET_ID, NEWSLETTER_TAB);
+      await deleteRows(accessToken, env.SPREADSHEET_ID, tabInfo, rows);
+    }
+  } catch (e) {
+    logEvent(LOG_EVENTS.NEWSLETTER_ROW_DELETE_FAILED, { route, ...errorFields(e) });
+  }
+  return reply(already ? { ok: true, already: true } : { ok: true }, 200);
 }

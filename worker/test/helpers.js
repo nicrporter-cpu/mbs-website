@@ -175,6 +175,38 @@ export function stubFetch(fail = {}) {
         const ranges = u.searchParams.getAll('ranges');
         return Response.json({ valueRanges: ranges.map(range => ({ range, values: tabs.get(tabKey(batch[1], range)) || [] })) });
       }
+      // values.get of one column, e.g. Newsletter!F:F (used to find rows).
+      const column = u.pathname.match(/^\/v4\/spreadsheets\/([^/]+)\/values\/([^/:]+)$/);
+      if (column) {
+        if (fail.sheetsFind) return new Response(leakyError('sheets'), { status: 500 });
+        const [tab, cols] = decodeURIComponent(column[2]).split('!');
+        const index = cols.split(':')[0].charCodeAt(0) - 65;
+        const rows = tabs.get(`${column[1]}/${tab}`) || [];
+        return Response.json({ range: `${tab}!${cols.split(':')[0]}1:${cols.split(':')[0]}${rows.length}`,
+          values: rows.map(r => (r[index] === undefined ? [] : [r[index]])) });
+      }
+      // spreadsheets.get: every tab of this Sheet, ids by order.
+      const meta = u.pathname.match(/^\/v4\/spreadsheets\/([^/:]+)$/);
+      if (meta) {
+        const names = [...tabs.keys()].filter(k => k.startsWith(`${meta[1]}/`)).map(k => k.slice(meta[1].length + 1));
+        return Response.json({ sheets: names.map((title, i) => ({
+          properties: { sheetId: 100 + i, title, gridProperties: { rowCount: 1000, frozenRowCount: 1 } }
+        })) });
+      }
+      // batchUpdate: deleteDimension on rows, all or nothing.
+      const update = u.pathname.match(/^\/v4\/spreadsheets\/([^/:]+):batchUpdate$/);
+      if (update) {
+        if (fail.sheetsDelete) return new Response(leakyError('sheets'), { status: 500 });
+        const names = [...tabs.keys()].filter(k => k.startsWith(`${update[1]}/`));
+        for (const r of JSON.parse(body).requests) {
+          if (!r.deleteDimension) continue;
+          const { sheetId, startIndex, endIndex } = r.deleteDimension.range;
+          const key = names[sheetId - 100];
+          const rows = tabs.get(key);
+          rows.splice(startIndex, endIndex - startIndex);
+        }
+        return Response.json({});
+      }
       return Response.json({});
     }
     if (u.host === 'api.resend.com') {

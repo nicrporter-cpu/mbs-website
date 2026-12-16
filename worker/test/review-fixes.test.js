@@ -120,3 +120,61 @@ test('the per-recipient limit counts plus-address variants of one mailbox togeth
   assert.deepEqual(statuses, [200, 200, 429]);
   assert.equal(calls.emails().length, 4);
 });
+
+// ---- Unsubscribe deletes the address from the list (board decision) ----------
+
+test('unsubscribing deletes every row of that address from the Newsletter tab, nothing else', async () => {
+  const env = await makeEnv();
+  const calls = stubFetch();
+  const hash = await addressHash(EMAIL);
+  const other = await addressHash('max@example.org');
+  calls.seed('sheet-main', 'Newsletter', [
+    SUBSCRIBERS_HEADER,
+    [EMAIL, '2026-11-01 10:00:00', '2026-11-01 10:05:00', 'en', 'v', hash],
+    ['max@example.org', '2026-11-02 10:00:00', '2026-11-02 10:05:00', 'de', 'v', other],
+    [EMAIL, '2026-12-01 10:00:00', '2026-12-01 10:05:00', 'en', 'v', hash]
+  ]);
+  calls.seed('sheet-main', 'Newsletter-Abmeldungen', [['Abgemeldet', 'Hash']]);
+  const token = await createUnsubscribeToken(env, EMAIL);
+  const res = await worker.fetch(tokenRequest('unsubscribe', token), env);
+  assert.equal(res.status, 200);
+  assert.deepEqual(calls.tab('sheet-main', 'Newsletter').map(r => r[0]), ['E-Mail', 'max@example.org']);
+  assert.equal(calls.tab('sheet-main', 'Newsletter-Abmeldungen').length, 2);
+  // A second click changes nothing.
+  assert.equal((await worker.fetch(tokenRequest('unsubscribe', token), env)).status, 200);
+  assert.deepEqual(calls.tab('sheet-main', 'Newsletter').map(r => r[0]), ['E-Mail', 'max@example.org']);
+  assert.equal(calls.tab('sheet-main', 'Newsletter-Abmeldungen').length, 2);
+});
+
+test('if deleting the row fails, the unsubscribe still counts and the board is alerted without the address', async () => {
+  const env = await makeEnv();
+  const calls = stubFetch({ sheetsDelete: true });
+  const hash = await addressHash(EMAIL);
+  calls.seed('sheet-main', 'Newsletter', [SUBSCRIBERS_HEADER, [EMAIL, '2026-11-01 10:00:00', '2026-11-01 10:05:00', 'en', 'v', hash]]);
+  calls.seed('sheet-main', 'Newsletter-Abmeldungen', [['Abgemeldet', 'Hash']]);
+  const out = captureConsole();
+  try {
+    const res = await worker.fetch(tokenRequest('unsubscribe', await createUnsubscribeToken(env, EMAIL)), env);
+    assert.equal(res.status, 200);
+    assert.equal(calls.tab('sheet-main', 'Newsletter-Abmeldungen').length, 2, 'block row written');
+    assert.deepEqual(out.events().map(e => e.event), ['newsletter_row_delete_failed']);
+    for (const line of out.lines()) assert.ok(!line.includes('@') && !line.includes(hash), line);
+  } finally { out.restore(); }
+  // A later click retries the deletion.
+  globalThis.fetch = realFetch;
+  const retry = stubFetch();
+  retry.seed('sheet-main', 'Newsletter', calls.tab('sheet-main', 'Newsletter'));
+  retry.seed('sheet-main', 'Newsletter-Abmeldungen', calls.tab('sheet-main', 'Newsletter-Abmeldungen'));
+  assert.equal((await worker.fetch(tokenRequest('unsubscribe', await createUnsubscribeToken(env, EMAIL)), env)).status, 200);
+  assert.equal(retry.tab('sheet-main', 'Newsletter').length, 1, 'only the header is left');
+});
+
+test('findRows takes row numbers from the range Google returns', async () => {
+  const { findRows } = await import('../src/lib/sheets.js');
+  globalThis.fetch = async () => Response.json({ range: 'Newsletter!F3:F5', values: [['a'], ['b'], ['a']] });
+  assert.deepEqual(await findRows('t', 'sheet', 'Newsletter', 'F', v => v === 'a'), [2, 4]);
+  globalThis.fetch = async () => Response.json({ range: 'Newsletter!F1:F2', values: [['a'], ['a']] });
+  assert.deepEqual(await findRows('t', 'sheet', 'Newsletter', 'F', v => v === 'a'), [1], 'the header row is never returned');
+  globalThis.fetch = async () => Response.json({ values: [['a']] });
+  await assert.rejects(findRows('t', 'sheet', 'Newsletter', 'F', () => true));
+});

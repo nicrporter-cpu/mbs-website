@@ -304,17 +304,15 @@ Unsubscribing:
   date and the hash (never the address) to `Newsletter-Abmeldungen`. A second
   click on the same link adds no second row, unless the address was confirmed
   again in between.
-- The Worker does not delete the row in `Newsletter`. The board takes the
-  address off the sending list by hand, promptly: in `Newsletter`, add a
-  column with
-  `=IF(MAXIFS('Newsletter-Abmeldungen'!A:A; 'Newsletter-Abmeldungen'!B:B; F2) > C2; "abgemeldet"; "")`
-  (it marks a row whose address was unsubscribed after that confirmation; or
-  search the hash with Ctrl+F). Before every send, leave out every row marked
-  this way.
-  The privacy notice says the proof of an earlier consent may be kept for up
-  to three years. Whether the row is deleted, or moved to a separate tab that
-  is never used for sending, is a board decision to make before the first
-  newsletter goes out.
+- Then the Worker deletes every row of that address in `Newsletter` (board
+  decision: no consent proof is kept after an unsubscribe). It finds the rows
+  by the hash in column F. If the deletion fails, the unsubscribe still counts
+  (the block list wins), the log shows `newsletter_row_delete_failed`, and a
+  person deletes the row by hand; a later click on the same link tries again.
+  Before every send, still leave out any row whose address was unsubscribed
+  after that row's confirmation (a leftover from a failed deletion), for
+  example with a column
+  `=IF(MAXIFS('Newsletter-Abmeldungen'!A:A; 'Newsletter-Abmeldungen'!B:B; F2) > C2; "abgemeldet"; "")`.
 - Block list rule: an unsubscribe wins over every confirmation that is not
   newer. A confirmation link signed before the unsubscribe is refused
   ("unsubscribed"). A new signup made more than an hour after the unsubscribe
@@ -326,7 +324,8 @@ Unsubscribing:
 - Unsubscribe requests by email are handled the same way: the board adds the
   date and the address's hash to `Newsletter-Abmeldungen` (any SHA-256 tool,
   address trimmed and lower-cased first) and takes the row off the list as
-  above. The date may be typed as `2026-12-16 10:00`, `16.12.2026 10:00`,
+  above (the Worker only deletes rows itself when the unsubscribe link is
+  used). The date may be typed as `2026-12-16 10:00`, `16.12.2026 10:00`,
   `16.12.2026` or `2026-12-16`; a date without a time counts as the end of that
   day. A row for the address whose date the Worker can't read blocks every
   confirmation until the date is fixed.

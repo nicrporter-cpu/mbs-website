@@ -60,11 +60,11 @@ const TEXT_FIELDS = {
 };
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB, see plan's open question 6
-// Word files are still accepted for the CV until the board decides otherwise
-// (checklist item B5). The type is taken from the file's bytes, see filetype.js.
+// The CV is PDF only (board decision, December 2026: Word files can carry
+// macros and hidden content). The type is taken from the file's bytes, see
+// filetype.js, which still recognises Word so such files are refused by name.
 const ALLOWED_TYPES = {
-  cv: ['application/pdf', 'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+  cv: ['application/pdf'],
   enrollment: ['application/pdf', 'image/jpeg', 'image/png']
 };
 

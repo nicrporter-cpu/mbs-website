@@ -164,7 +164,7 @@ function JoinScreen({ C }) {
 
               <div className="mbs-form-row">
                 <Field label={J.f.cv} help={J.help.cv} required error={errors.cv}>
-                  <Input type="file" name="cv" accept=".pdf,.doc,.docx" onChange={clear('cv')} />
+                  <Input type="file" name="cv" accept=".pdf,application/pdf" onChange={clear('cv')} />
                 </Field>
                 <Field label={J.f.enrollment} help={J.help.enrollment} required error={errors.enrollment}>
                   <Input type="file" name="enrollment" accept=".pdf,.jpg,.jpeg,.png" onChange={clear('enrollment')} />
