@@ -413,8 +413,21 @@ Unsubscribing:
 
 - `unsubscribeUrl(env, email, lang)` in `src/lib/newsletter.js` builds a
   signed link to `/newsletter/unsubscribe/?lang=..#u=<token>`, one per address,
-  which never expires. Whatever tool sends the newsletter must put that link
-  in every newsletter email. The tool does not exist yet.
+  which never expires. Every newsletter email must contain the recipient's
+  own link. `scripts/newsletter-links.mjs` makes them:
+
+  ```bash
+  cd worker
+  read -rs NEWSLETTER_SECRET && export NEWSLETTER_SECRET   # paste the secret, Enter
+  pbpaste | node scripts/newsletter-links.mjs > links.csv   # rows copied from the Newsletter tab
+  # or one address: node scripts/newsletter-links.mjs erika@example.org
+  unset NEWSLETTER_SECRET
+  ```
+
+  Copy columns A to D of the `Newsletter` tab first. The output is a CSV with
+  `E-Mail` and `Abmeldelink` for a mail merge; the language comes from column
+  D. The script makes no network calls and reads the secret only from the
+  environment. Delete `links.csv` after the send: the links are personal.
 - The page's button posts to `POST /newsletter/unsubscribe`, which appends the
   date and the hash (never the address) to `Newsletter-Abmeldungen`. A second
   click on the same link adds no second row, unless the address was confirmed
