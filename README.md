@@ -1,4 +1,4 @@
-# Munich Business Society — local website
+# Isar Case Club — local website
 
 Eleven pages wired into a browsable website, **bilingual (English EN-GB + German)**,
 with the cross-university positioning from the copy deck (v1.0). Every nav item,
@@ -13,8 +13,8 @@ section and `build/build.py`'s `PAGE` template for the script tag itself.
 **Language switch.** The header carries a DE/EN tab. Both languages ship inside every
 page (`screens/data.js` holds `MBS_CONTENT.en` and `MBS_CONTENT.de`), so the switch
 re-renders in place — no navigation, no reload — and the choice is remembered in
-`localStorage`, carrying across page loads. The home hero shows the "Munich Business
-Society" wordmark in both languages.
+`localStorage`, carrying across page loads. The home hero shows the "Isar Case Club"
+wordmark in both languages.
 
 Everything a bracket marks — `[X]`, `[date]`, member quotes, the fee, board roles —
 is a board placeholder the deck says must not be invented. It renders with a dashed
@@ -47,7 +47,7 @@ It is deliberately not linked from the site itself.
 | `for-companies.html` | For Companies |
 | `team.html` | Team |
 | `faq.html` | FAQ |
-| `join.html` | Join MBS — the application form, with validation + success state |
+| `join.html` | Join ICC — the application form, with validation + success state |
 | `contact.html` | Contact — three routes and a working contact form |
 | `impressum.html` | Impressum — board draft, German only, `[...]` fields still to fill in |
 | `datenschutz.html` | Datenschutzerklärung — board draft, German only, `[...]` fields still to fill in |
@@ -169,7 +169,7 @@ The event then appears in the calendar, and its "Register now" button opens
   Society Event-Anmeldungen", tab `Events`) with the status `offen`.
   The automatic email (Resend templates `event-received-de` and `-en`, which
   must be published) shows the event details but only confirms receipt. The board sets the status to
-  `zugesagt` or `abgesagt` and sends the emails from the Sheet's **MBS Events**
+  `zugesagt` or `abgesagt` and sends the emails from the Sheet's **ICC Events**
   menu (setup: `worker/README.md`).
 - **Custom text per event (optional):** add `"confirmNote"` and/or
   `"declineNote"` to both `"en"` and `"de"`. Each is one paragraph of up to 600
@@ -189,6 +189,13 @@ To pull a fresh design system — **tokens and the component bundle only**. The
 `screens/` and `screens/data.js` in this repo are project-owned now (bilingual copy,
 the new page structure), so the old snippet that copied `ui_kits/website/*.jsx` over
 them would wipe the whole site — don't. Refresh just the system:
+
+> **Careful since the Isar Case Club rebrand:** the folder below still holds the
+> old navy and gold tokens and the old logos. Copying it over this repo
+> would bring back `--mbs-navy`/`--mbs-gold` (which nothing here defines any
+> more) and the deleted logo files. Only run this once the design system itself
+> has been rebranded, and keep `tokens/colors.css`, `tokens/elevation.css` and
+> the `assets/icc-*` files from this repo.
 
 ```bash
 cd "/Users/np/Downloads/MBS Design System" && cp styles.css base.css _ds_bundle.js /Users/np/projects/mbs-website/design-system/ && cp tokens/*.css /Users/np/projects/mbs-website/design-system/tokens/ && cp assets/* /Users/np/projects/mbs-website/assets/

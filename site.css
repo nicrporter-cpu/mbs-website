@@ -1,4 +1,4 @@
-/* MBS site layer — loaded after design-system/styles.css.
+/* ICC site layer — loaded after design-system/styles.css.
    Everything here is site-owned. It does three jobs the vendored design system
    does not do on its own:
 
@@ -885,7 +885,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
    prefers-reduced-motion, so the reduced path is simply the static default.
 
    The one authored moment is the home hero: the navy wordmark rises, then the
-   gold "Business Society" wipes in left-to-right — the brand's gold accent being
+   gold "Case Club" wipes in left-to-right — the brand's gold accent being
    laid down — with the lead, buttons and media panel following in one sequence.
    Everything else is quiet support: real lists fade in as lists.
    ═══════════════════════════════════════════════════════════════════════════ */

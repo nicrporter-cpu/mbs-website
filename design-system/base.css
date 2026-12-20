@@ -1,4 +1,4 @@
-/* MBS base + utilities. Unscoped: link styles.css and the page inherits brand type.
+/* ICC base + utilities. Unscoped: link styles.css and the page inherits brand type.
    Every rule here is also available scoped under .mbs for embedding inside foreign pages. */
 body,.mbs{font-family:var(--mbs-font-sans);color:var(--mbs-ink);background:var(--mbs-white);-webkit-font-smoothing:antialiased;line-height:var(--mbs-lh-ui)}
 .mbs *,.mbs *::before,.mbs *::after{box-sizing:border-box}

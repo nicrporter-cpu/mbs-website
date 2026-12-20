@@ -10,7 +10,7 @@ function HomeScreen({ C }) {
   return (
     <div>
       {/* Hero banner — Munich skyline photo, full-bleed, with a navy box
-          carrying the "Munich Business Society" wordmark, lead copy and CTAs. */}
+          carrying the "Isar Case Club" wordmark, lead copy and CTAs. */}
       <section className="mbs-hero-banner" style={{ backgroundImage: 'url(assets/munich-skyline.jpg)' }}>
         <div className="mbs-hero-banner-inner">
           <div className="mbs-hero-banner-box">
@@ -19,7 +19,7 @@ function HomeScreen({ C }) {
               fontWeight: 'var(--mbs-fw-bold)', lineHeight: 'var(--mbs-lh-display)',
               letterSpacing: 'var(--mbs-tr-display)', color: 'var(--mbs-white)',
               margin: '0 0 14px'
-            }}><span className="mbs-hero-l1">Munich</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent)' }}>Business Society</em></h1>
+            }}><span className="mbs-hero-l1">Isar</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent)' }}>Case Club</em></h1>
             <p className="mbs-hero-lead" style={{ fontSize: 'var(--mbs-fs-lead)', color: 'var(--mbs-on-dark-70)', lineHeight: 'var(--mbs-lh-body)', margin: '0 0 24px' }}>{H.heroLead}</p>
             <div className="mbs-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>

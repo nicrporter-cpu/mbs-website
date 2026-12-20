@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the MBS website pages.
+"""Generate the Isar Case Club website pages.
 
 Each page is one HTML file that inlines the shared patch layer, exactly one screen
 from ../screens, and a small shell (header, footer, event dialog). The sources are
@@ -48,7 +48,7 @@ PAGES = [
      '<CompaniesScreen C={C} />'),
     ('team/index.html',         'team',       'TeamScreen',       'Team',
      '<TeamScreen C={C} />'),
-    ('join/index.html',         'join',       'JoinScreen',       'Join Munich Business Society',
+    ('join/index.html',         'join',       'JoinScreen',       'Apply for membership',
      '<JoinScreen C={C} />'),
     ('register/index.html',     'register',   'RegisterScreen',   'Event registration',
      '<RegisterScreen C={C} />'),
@@ -89,7 +89,7 @@ function Page() {
 
   React.useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = 'Munich Business Society, ' + C.title[ACTIVE];
+    document.title = 'Isar Case Club, ' + C.title[ACTIVE];
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', C.brand.metaDescription);
   }, [lang]);
@@ -151,11 +151,16 @@ PAGE = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Munich Business Society, __TITLE__</title>
+<title>Isar Case Club, __TITLE__</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0F2B1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Isar Case Club">
+<meta property="og:title" content="Isar Case Club, __TITLE__">
+<meta property="og:description" content="__DESCRIPTION__">
+<meta property="og:url" content="https://munich-business-society.com/__PATH__">
 <meta property="og:image" content="https://munich-business-society.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -324,6 +329,7 @@ def build():
         html = (PAGE.replace('__STAMP__', version)
                     .replace('__TITLE__', title)
                     .replace('__DESCRIPTION__', DESCRIPTION)
+                    .replace('__PATH__', filename[:-len('index.html')])
                     .replace('__SCREEN_FILE__', component + '.jsx')
                     .replace('__PATCHES__', patches)
                     .replace('__SOURCE__', source)

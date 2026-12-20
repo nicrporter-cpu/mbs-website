@@ -1,5 +1,5 @@
 /**
- * Munich Business Society: Zu- und Absagen aus dem Event-Sheet verschicken.
+ * Isar Case Club: Zu- und Absagen aus dem Event-Sheet verschicken.
  *
  * Gehört in das Sheet "Munich Business Society Event-Anmeldungen"
  * (Erweiterungen > Apps Script). Einrichtung: siehe worker/README.md.
@@ -25,7 +25,7 @@ const ERRORS = {
 };
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('MBS Events')
+  SpreadsheetApp.getUi().createMenu('ICC Events')
     .addItem('Zu- und Absagen senden …', 'sendDecisions')
     .addSeparator()
     .addItem('Spalten einrichten', 'setUpColumns')
@@ -77,7 +77,7 @@ function sendDecisions() {
     const sheet = getSheet_();
     const header = sheet.getRange(1, 1, 1, HEADERS.length).getDisplayValues()[0];
     if (HEADERS.some((name, i) => header[i] !== name)) {
-      ui.alert('Die Spalten stimmen nicht. Bitte "MBS Events > Spalten einrichten" ausführen.');
+      ui.alert('Die Spalten stimmen nicht. Bitte "ICC Events > Spalten einrichten" ausführen.');
       return;
     }
     addMissingIds_(sheet);

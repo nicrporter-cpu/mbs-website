@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Munich Business Society, Team</title>
+<title>Isar Case Club, Team</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="theme-color" content="#0F2B1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Isar Case Club">
+<meta property="og:title" content="Isar Case Club, Team">
+<meta property="og:description" content="Munich's first cross-university case club.">
+<meta property="og:url" content="https://munich-business-society.com/team/">
 <meta property="og:image" content="https://munich-business-society.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,14 +22,14 @@
 <!-- The design system's parts are linked one by one rather than through
      styles.css, whose @imports carry no version: a cached tokens file would
      otherwise outlive a rebuild that renames its variables. -->
-<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=b088b411cd">
-<link rel="stylesheet" href="/design-system/tokens/colors.css?v=b088b411cd">
-<link rel="stylesheet" href="/design-system/tokens/typography.css?v=b088b411cd">
-<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=b088b411cd">
-<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=b088b411cd">
-<link rel="stylesheet" href="/design-system/tokens/motion.css?v=b088b411cd">
-<link rel="stylesheet" href="/design-system/base.css?v=b088b411cd">
-<link rel="stylesheet" href="/site.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/design-system/tokens/colors.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/design-system/tokens/typography.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/design-system/tokens/motion.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/design-system/base.css?v=8b9743fbe0">
+<link rel="stylesheet" href="/site.css?v=8b9743fbe0">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 </head>
 <body>
@@ -33,12 +38,12 @@
 <script src="/vendor/react.development.js"></script>
 <script src="/vendor/react-dom.development.js"></script>
 <script src="/vendor/babel.min.js"></script>
-<script src="/design-system/_ds_bundle.js?v=b088b411cd"></script>
-<script src="/screens/events.js?v=b088b411cd"></script>
-<script src="/screens/data.js?v=b088b411cd"></script>
-<script src="/site.js?v=b088b411cd"></script>
+<script src="/design-system/_ds_bundle.js?v=8b9743fbe0"></script>
+<script src="/screens/events.js?v=8b9743fbe0"></script>
+<script src="/screens/data.js?v=8b9743fbe0"></script>
+<script src="/site.js?v=8b9743fbe0"></script>
 <script type="text/babel" data-presets="react">
-/* MBS site patches — loaded ahead of every screen, patches the design system in place.
+/* ICC site patches — loaded ahead of every screen, patches the design system in place.
  *
  * The vendored bundle in design-system/_ds_bundle.js is generated output and gets
  * overwritten wholesale by a design-system refresh. Rather than edit it, this file
@@ -139,7 +144,7 @@ function LangSwitch({ lang, setLang, ui }) {
   );
 }
 
-function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
+function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join ICC', lang = 'en', setLang, ui = {}, style }) {
   const [open, setOpen] = React.useState(false);
   const toggleRef = React.useRef(null);
   const href = id => (R && R[id]) || '#';
@@ -156,7 +161,7 @@ function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'J
 
   return (
     <nav className="mbs-nav" style={style} aria-label={ui.home ? undefined : 'Main navigation'}>
-      <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Munich Business Society, home'}>
+      <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Isar Case Club, home'}>
         {/* Main logo (ICC | ISAR CASE CLUB); the short ICC mark where the bar is narrow. */}
         <picture>
           {logoShortSrc && <source media="(max-width: 600px)" srcSet={logoShortSrc} width="232" height="100" />}
@@ -328,7 +333,7 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
 
 function SiteFooter({
   logoSrc, logoAlt = '', descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
-  copyright = '© 2026 Munich Business Society', tagline = 'Every campus. One network.', style
+  copyright = '© 2026 ICC', tagline = 'Every campus. One network.', style
 }) {
   return (
     <footer data-on-navy="" style={{ background: 'var(--mbs-primary-deep)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
@@ -1098,7 +1103,7 @@ function Page() {
 
   React.useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = 'Munich Business Society, ' + C.title[ACTIVE];
+    document.title = 'Isar Case Club, ' + C.title[ACTIVE];
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', C.brand.metaDescription);
   }, [lang]);

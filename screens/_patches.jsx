@@ -1,4 +1,4 @@
-/* MBS site patches — loaded ahead of every screen, patches the design system in place.
+/* ICC site patches — loaded ahead of every screen, patches the design system in place.
  *
  * The vendored bundle in design-system/_ds_bundle.js is generated output and gets
  * overwritten wholesale by a design-system refresh. Rather than edit it, this file
@@ -99,7 +99,7 @@ function LangSwitch({ lang, setLang, ui }) {
   );
 }
 
-function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
+function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join ICC', lang = 'en', setLang, ui = {}, style }) {
   const [open, setOpen] = React.useState(false);
   const toggleRef = React.useRef(null);
   const href = id => (R && R[id]) || '#';
@@ -116,7 +116,7 @@ function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'J
 
   return (
     <nav className="mbs-nav" style={style} aria-label={ui.home ? undefined : 'Main navigation'}>
-      <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Munich Business Society, home'}>
+      <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Isar Case Club, home'}>
         {/* Main logo (ICC | ISAR CASE CLUB); the short ICC mark where the bar is narrow. */}
         <picture>
           {logoShortSrc && <source media="(max-width: 600px)" srcSet={logoShortSrc} width="232" height="100" />}
@@ -288,7 +288,7 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
 
 function SiteFooter({
   logoSrc, logoAlt = '', descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
-  copyright = '© 2026 Munich Business Society', tagline = 'Every campus. One network.', style
+  copyright = '© 2026 ICC', tagline = 'Every campus. One network.', style
 }) {
   return (
     <footer data-on-navy="" style={{ background: 'var(--mbs-primary-deep)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>

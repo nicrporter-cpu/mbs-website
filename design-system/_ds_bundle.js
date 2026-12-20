@@ -298,7 +298,7 @@ Object.assign(__ds_scope, { Card });
 // components/core/Icon.jsx
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-/* 1.75px line glyphs, rounded joins — the set used across the MBS kit. */
+/* 1.75px line glyphs, rounded joins — the set used across the ICC kit. */
 const ICON_PATHS = {
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
   check: 'M20 6 9 17l-5-5',
@@ -670,7 +670,7 @@ function SiteFooter({
   tagline = 'Der erste studentische Business-Club an der Hochschule Fresenius München. Gegründet 2026.',
   legal = [],
   social = [],
-  copyright = '© 2026 Munich Business Society',
+  copyright = '© 2026 ICC',
   style
 }) {
   return /*#__PURE__*/React.createElement("footer", {
@@ -704,11 +704,11 @@ function SiteFooter({
       textTransform: 'uppercase',
       marginBottom: '8px'
     }
-  }, "Munich Business ", /*#__PURE__*/React.createElement("span", {
+  }, "Isar Case ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: 'var(--mbs-accent)'
     }
-  }, "Society")), /*#__PURE__*/React.createElement("p", {
+  }, "Club")), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '12px',
       color: 'var(--mbs-on-dark-35)',
@@ -822,7 +822,7 @@ function SiteHeader({
     }
   }, logoSrc ? /*#__PURE__*/React.createElement("img", {
     src: logoSrc,
-    alt: "Munich Business Society",
+    alt: "Isar Case Club",
     style: {
       height: '34px',
       width: 'auto',
@@ -838,7 +838,7 @@ function SiteHeader({
       textTransform: 'uppercase',
       lineHeight: 1.15
     }
-  }, "Munich Business", /*#__PURE__*/React.createElement("span", {
+  }, "Isar Case", /*#__PURE__*/React.createElement("span", {
     style: {
       display: 'block',
       fontWeight: 'var(--mbs-fw-regular)',
@@ -847,7 +847,7 @@ function SiteHeader({
       letterSpacing: 'var(--mbs-tr-brand-sub)',
       marginTop: '1px'
     }
-  }, "Society"))), /*#__PURE__*/React.createElement("div", {
+  }, "Club"))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 0,
@@ -1199,8 +1199,8 @@ Object.assign(__ds_scope, { FaqItem });
 // components/patterns/Hero.jsx
 try { (() => {
 function Hero({
-  line1 = 'Munich',
-  line2 = 'Business Society',
+  line1 = 'Isar',
+  line2 = 'Case Club',
   lead,
   primary,
   secondary,
@@ -1850,15 +1850,15 @@ function AboutScreen() {
     }
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SectionHeading, {
     label: "Wer sind wir \xFCberhaupt",
-    title: "Munich Business Society",
-    desc: "Die Munich Business Society ist eine studentische Initiative an der Hochschule Fresenius, die Studierenden eine Plattform f\xFCr angewandte Wirtschaftsbildung, professionellen Austausch und pers\xF6nliche Weiterentwicklung bietet."
+    title: "Isar Case Club",
+    desc: "Der Isar Case Club ist eine studentische Initiative an der Hochschule Fresenius, die Studierenden eine Plattform f\xFCr angewandte Wirtschaftsbildung, professionellen Austausch und pers\xF6nliche Weiterentwicklung bietet."
   }), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
       lineHeight: 1.8,
       marginTop: '20px'
     }
-  }, "Im Gegensatz zu bestehenden Initiativen fokussiert sich die MBS ausschlie\xDFlich auf angewandte Wirtschaftskompetenz \u2014 durch praxisnahe Workshops, Gastredner und eine starke Community, die Studierende beim professionellen und pers\xF6nlichen Wachstum unterst\xFCtzt.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "Im Gegensatz zu bestehenden Initiativen fokussiert sich der ICC ausschlie\xDFlich auf angewandte Wirtschaftskompetenz \u2014 durch praxisnahe Workshops, Gastredner und eine starke Community, die Studierende beim professionellen und pers\xF6nlichen Wachstum unterst\xFCtzt.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "mbs-label",
     style: {
       marginBottom: '14px'
@@ -1963,7 +1963,7 @@ function AboutScreen() {
     items: [{
       date: 'April 2026',
       title: 'Gründung',
-      description: 'Die MBS wird von drei IBM-Studierenden als GbR gegründet.'
+      description: 'Der ICC wird von drei IBM-Studierenden als GbR gegründet.'
     }, {
       date: 'Mai 2026',
       title: 'Launch-Event & Kick-Off',
@@ -2040,7 +2040,7 @@ function ApplyScreen() {
   const [sent, setSent] = React.useState(false);
   return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(PageHeader, {
     height: 220,
-    title: "Bei der MBS bewerben",
+    title: "Beim ICC bewerben",
     subtitle: "F\xFClle das Formular aus und wir vereinbaren dein Kennenlerngespr\xE4ch."
   }), /*#__PURE__*/React.createElement(Section, {
     tone: "alt"
@@ -2117,12 +2117,12 @@ function ApplyScreen() {
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
   }, "Semester w\xE4hlen"), /*#__PURE__*/React.createElement("option", null, "1. Semester"), /*#__PURE__*/React.createElement("option", null, "2. Semester"), /*#__PURE__*/React.createElement("option", null, "3. Semester"), /*#__PURE__*/React.createElement("option", null, "4. Semester"), /*#__PURE__*/React.createElement("option", null, "5. Semester"), /*#__PURE__*/React.createElement("option", null, "6. Semester"), /*#__PURE__*/React.createElement("option", null, "7.+ Semester")))), /*#__PURE__*/React.createElement(Field, {
-    label: "Warum m\xF6chtest du der MBS beitreten?"
+    label: "Warum m\xF6chtest du dem ICC beitreten?"
   }, /*#__PURE__*/React.createElement(Textarea, {
-    placeholder: "Erz\xE4hl uns kurz von deiner Motivation und was du dir von der MBS erhoffst\u2026"
+    placeholder: "Erz\xE4hl uns kurz von deiner Motivation und was du dir vom ICC erhoffst\u2026"
   })), /*#__PURE__*/React.createElement(FormNote, {
     tone: "alt"
-  }, "Mit dem Absenden dieser Bewerbung best\xE4tigst du dein ernsthaftes Interesse an der Munich Business Society. Bewerbungen werden viertelj\xE4hrlich vom Gr\xFCndervorstand gepr\xFCft. Du erh\xE4ltst eine E-Mail zur Terminvereinbarung f\xFCr dein Kennenlerngespr\xE4ch."), /*#__PURE__*/React.createElement("div", {
+  }, "Mit dem Absenden dieser Bewerbung best\xE4tigst du dein ernsthaftes Interesse am Isar Case Club. Bewerbungen werden viertelj\xE4hrlich vom Gr\xFCndervorstand gepr\xFCft. Du erh\xE4ltst eine E-Mail zur Terminvereinbarung f\xFCr dein Kennenlerngespr\xE4ch."), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: '20px',
       display: 'flex',
@@ -2259,7 +2259,7 @@ function ContactScreen({
       lineHeight: 1.8,
       marginBottom: '20px'
     }
-  }, "Du studierst an der Hochschule Fresenius M\xFCnchen und m\xF6chtest Teil der Munich Business Society werden? Wir freuen uns \xFCber dein Interesse!"), /*#__PURE__*/React.createElement("p", {
+  }, "Du studierst an der Hochschule Fresenius M\xFCnchen und m\xF6chtest Teil des Isar Case Clubs werden? Wir freuen uns \xFCber dein Interesse!"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
       lineHeight: 1.8,
@@ -2276,7 +2276,7 @@ function ContactScreen({
       fontSize: '14px',
       margin: '0 0 16px'
     }
-  }, "H\xE4ufige Fragen"), [['Wer kann sich bewerben?', 'In erster Linie Studierende wirtschaftlicher Studiengänge. Ausnahmen für andere Fachrichtungen sind nach Abstimmung möglich.'], ['Wann kann ich mich bewerben?', 'Bewerbungen sind in vierteljährlichen Aufnahmephasen möglich. Aktuelle Termine findest du auf unserer Events-Seite.'], ['Kostet die Mitgliedschaft etwas?', 'Die MBS ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an.']].map(([q, a]) => /*#__PURE__*/React.createElement("div", {
+  }, "H\xE4ufige Fragen"), [['Wer kann sich bewerben?', 'In erster Linie Studierende wirtschaftlicher Studiengänge. Ausnahmen für andere Fachrichtungen sind nach Abstimmung möglich.'], ['Wann kann ich mich bewerben?', 'Bewerbungen sind in vierteljährlichen Aufnahmephasen möglich. Aktuelle Termine findest du auf unserer Events-Seite.'], ['Kostet die Mitgliedschaft etwas?', 'Der ICC ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an.']].map(([q, a]) => /*#__PURE__*/React.createElement("div", {
     key: q,
     style: {
       marginBottom: '16px'
@@ -2310,7 +2310,7 @@ function ContactScreen({
       lineHeight: 1.8,
       marginBottom: '20px'
     }
-  }, "Sie m\xF6chten als Unternehmen mit der MBS zusammenarbeiten? Ob Sponsoring, Gastredner, Workshop-Kooperation oder Employer Branding am Campus \u2014 wir sind offen f\xFCr vielf\xE4ltige Partnerschaftsmodelle."), /*#__PURE__*/React.createElement(Button, {
+  }, "Sie m\xF6chten als Unternehmen mit dem ICC zusammenarbeiten? Ob Sponsoring, Gastredner, Workshop-Kooperation oder Employer Branding am Campus \u2014 wir sind offen f\xFCr vielf\xE4ltige Partnerschaftsmodelle."), /*#__PURE__*/React.createElement(Button, {
     variant: "navy",
     href: "mailto:info@munichbusinesssociety.com"
   }, "Kontakt aufnehmen \u2192")), /*#__PURE__*/React.createElement("div", {
@@ -2600,7 +2600,7 @@ function HomeScreen({
       lineHeight: 1.8,
       marginBottom: '20px'
     }
-  }, "Die Munich Business Society schlie\xDFt die L\xFCcke zwischen akademischer Theorie und beruflicher Praxis. Gegr\xFCndet 2026 von drei IBM-Studierenden, bietet die MBS eine Plattform f\xFCr angewandte Wirtschaftsbildung, Branchenaustausch und pers\xF6nliches Wachstum."), /*#__PURE__*/React.createElement("p", {
+  }, "Der Isar Case Club schlie\xDFt die L\xFCcke zwischen akademischer Theorie und beruflicher Praxis. Gegr\xFCndet 2026 von drei IBM-Studierenden, bietet der ICC eine Plattform f\xFCr angewandte Wirtschaftsbildung, Branchenaustausch und pers\xF6nliches Wachstum."), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
       lineHeight: 1.8,
@@ -2637,7 +2637,7 @@ function HomeScreen({
   }, /*#__PURE__*/React.createElement(SectionHeading, {
     align: "center",
     label: "Gr\xFCnderteam",
-    title: "Die Menschen hinter der MBS"
+    title: "Die Menschen hinter dem ICC"
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
@@ -2884,7 +2884,7 @@ function MembershipScreen({
   }), /*#__PURE__*/React.createElement(Section, null, /*#__PURE__*/React.createElement(SectionHeading, {
     label: "Wie es funktioniert",
     title: "Bewerbungsprozess",
-    desc: "Die MBS steht in erster Linie Studierenden wirtschaftlicher Studieng\xE4nge offen. Studierende anderer Fachrichtungen k\xF6nnen nach individueller Abstimmung ebenfalls aufgenommen werden."
+    desc: "Der ICC steht in erster Linie Studierenden wirtschaftlicher Studieng\xE4nge offen. Studierende anderer Fachrichtungen k\xF6nnen nach individueller Abstimmung ebenfalls aufgenommen werden."
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
@@ -3117,11 +3117,11 @@ window.MBS_DATA = {
   values: [{
     icon: '🚀',
     title: 'Ambition',
-    text: 'Unser Ziel ist es, die Munich Business Society zur festen Institution an der Hochschule Fresenius zu machen – eine Brücke zwischen akademischer Theorie und beruflicher Praxis.'
+    text: 'Unser Ziel ist es, den Isar Case Club zur festen Institution an der Hochschule Fresenius zu machen – eine Brücke zwischen akademischer Theorie und beruflicher Praxis.'
   }, {
     icon: '🤝',
     title: 'Gemeinschaft',
-    text: 'Bei der MBS steht der Mensch im Mittelpunkt: Wir schaffen einen Ort, an dem Ideen entstehen, Freundschaften wachsen und echte Karrierechancen eröffnet werden.'
+    text: 'Beim ICC steht der Mensch im Mittelpunkt: Wir schaffen einen Ort, an dem Ideen entstehen, Freundschaften wachsen und echte Karrierechancen eröffnet werden.'
   }, {
     icon: '⚖️',
     title: 'Verantwortung',
@@ -3154,11 +3154,11 @@ window.MBS_DATA = {
     month: 'Mai',
     tag: 'Workshop',
     title: 'Launch-Event & Kick-Off',
-    teaser: 'Unser offizielles Launch-Event. Lernt die Gründer kennen, erfahrt mehr über die MBS und vernetzt euch mit anderen Studierenden.',
+    teaser: 'Unser offizielles Launch-Event. Lernt die Gründer kennen, erfahrt mehr über den ICC und vernetzt euch mit anderen Studierenden.',
     location: 'Campus München',
     time: '18:00 Uhr',
-    about: 'Das offizielle Launch-Event der Munich Business Society markiert den Beginn einer neuen Ära studentischer Business-Kultur an der Hochschule Fresenius München. An diesem Abend stellen wir unsere Vision, unsere Werte und unser Programm für das kommende Semester vor.',
-    expect: 'Eine inspirierende Keynote der Gründer über die Entstehung und Zukunft der MBS, eine offene Q&A-Runde, interaktive Networking-Sessions mit Gleichgesinnten und ein erstes Kennenlernen der Community bei Getränken und Snacks.',
+    about: 'Das offizielle Launch-Event des Isar Case Clubs markiert den Beginn einer neuen Ära studentischer Business-Kultur an der Hochschule Fresenius München. An diesem Abend stellen wir unsere Vision, unsere Werte und unser Programm für das kommende Semester vor.',
+    expect: 'Eine inspirierende Keynote der Gründer über die Entstehung und Zukunft des ICC, eine offene Q&A-Runde, interaktive Networking-Sessions mit Gleichgesinnten und ein erstes Kennenlernen der Community bei Getränken und Snacks.',
     audience: 'Alle Studierenden der Hochschule Fresenius München, die sich für Wirtschaft, Karriereentwicklung und eine aktive Campus-Community interessieren.',
     capacity: 'Begrenzt auf 60 Plätze',
     price: 'Kostenlos',
@@ -3176,7 +3176,7 @@ window.MBS_DATA = {
     expect: 'Ein 45-minütiger Impulsvortrag über Karrierepfade im Consulting, gefolgt von einer interaktiven Fragerunde.',
     audience: 'Studierende, die eine Karriere in der Unternehmensberatung anstreben oder sich für strategisches Denken und Problemlösung interessieren.',
     capacity: 'Begrenzt auf 40 Plätze',
-    price: 'Kostenlos für MBS-Mitglieder',
+    price: 'Kostenlos für ICC-Mitglieder',
     date: '29. Mai 2026'
   }, {
     id: 'networking',
@@ -3187,11 +3187,11 @@ window.MBS_DATA = {
     teaser: 'Lockeres Networking mit Mitgliedern und Branchenprofis in entspannter Atmosphäre.',
     location: 'München',
     time: '19:00 Uhr',
-    about: 'Unser erster Networking-Abend bringt MBS-Mitglieder, Alumni und Branchenprofis in einer entspannten Atmosphäre zusammen.',
+    about: 'Unser erster Networking-Abend bringt ICC-Mitglieder, Alumni und Branchenprofis in einer entspannten Atmosphäre zusammen.',
     expect: 'Ein lockerer Abend mit strukturierten Networking-Runden, informellen Gesprächen und der Möglichkeit, Kontakte zu Profis aus verschiedenen Branchen zu knüpfen.',
-    audience: 'Aktive MBS-Mitglieder und eingeladene Gäste aus der Wirtschaft.',
+    audience: 'Aktive ICC-Mitglieder und eingeladene Gäste aus der Wirtschaft.',
     capacity: 'Begrenzt auf 50 Plätze',
-    price: 'Kostenlos für MBS-Mitglieder',
+    price: 'Kostenlos für ICC-Mitglieder',
     date: '12. Juni 2026'
   }, {
     id: 'cv',
@@ -3206,7 +3206,7 @@ window.MBS_DATA = {
     expect: 'Hands-on-Sessions zu CV-Optimierung und Anschreiben, eine Mock-Interview-Runde mit individuellem Feedback, Best Practices für LinkedIn-Profile.',
     audience: 'Alle Studierenden, die sich auf Praktika, Werkstudentenstellen oder den Berufseinstieg vorbereiten möchten.',
     capacity: 'Begrenzt auf 30 Plätze',
-    price: 'Kostenlos für MBS-Mitglieder',
+    price: 'Kostenlos für ICC-Mitglieder',
     date: '26. Juni 2026'
   }],
   profiles: [{
@@ -3240,14 +3240,14 @@ window.MBS_DATA = {
     text: 'Werde Teil der Community, besuche Events und wachse mit uns.'
   }],
   faq: [{
-    q: 'Wer kann sich bei der MBS bewerben?',
-    a: 'Die MBS steht in erster Linie Studierenden wirtschaftlicher Studiengänge an der Hochschule Fresenius München offen, darunter IBM, BWL, Wirtschaftspsychologie, Wirtschaftsrecht, Immobilienwirtschaft und Sportmanagement. Studierende anderer Fachrichtungen können nach individueller Abstimmung ebenfalls aufgenommen werden.'
+    q: 'Wer kann sich beim ICC bewerben?',
+    a: 'Der ICC steht in erster Linie Studierenden wirtschaftlicher Studiengänge an der Hochschule Fresenius München offen, darunter IBM, BWL, Wirtschaftspsychologie, Wirtschaftsrecht, Immobilienwirtschaft und Sportmanagement. Studierende anderer Fachrichtungen können nach individueller Abstimmung ebenfalls aufgenommen werden.'
   }, {
     q: 'Wann finden die Bewerbungsphasen statt?',
     a: 'Wir nehmen neue Mitglieder in vierteljährlichen Aufnahmephasen auf (Q1, Q2, Q3, Q4). Die genauen Termine werden rechtzeitig auf unserer Website und über unsere Social-Media-Kanäle bekannt gegeben.'
   }, {
     q: 'Kostet die Mitgliedschaft etwas?',
-    a: 'Die MBS ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an. Unsere Veranstaltungen und Programme werden durch universitäre Fördermittel, Unternehmenspartnerschaften und externe Förderungen finanziert.'
+    a: 'Der ICC ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an. Unsere Veranstaltungen und Programme werden durch universitäre Fördermittel, Unternehmenspartnerschaften und externe Förderungen finanziert.'
   }, {
     q: 'Muss ich an jedem Event teilnehmen?',
     a: 'Nein, wir erwarten keine Teilnahme an allen Events. Wir setzen jedoch auf eine Mindestanwesenheit von zwei Veranstaltungen pro Semester, um sicherzustellen, dass die Community aktiv und lebendig bleibt.'

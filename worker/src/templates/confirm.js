@@ -8,7 +8,7 @@ import { formatEventDate } from '../lib/events.js';
 
 function wrap(bodyHtml) {
   return `<div style="font-family:sans-serif;font-size:14px;color:#14201A;line-height:1.6">
-    <p style="font-weight:700;font-size:16px;margin:0 0 4px">Munich Business Society</p>
+    <p style="font-weight:700;font-size:16px;margin:0 0 4px">Isar Case Club</p>
     ${bodyHtml}
     <p style="margin-top:24px;color:#4F5F57;font-size:12px">munichbusinesssociety@gmail.com</p>
   </div>`;

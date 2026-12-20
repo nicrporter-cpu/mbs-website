@@ -43,7 +43,7 @@ export function calendarAttachment(event, lang) {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Munich Business Society//Events//EN',
+    'PRODID:-//Isar Case Club//Events//EN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${event.id}@munich-business-society.com`,
