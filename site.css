@@ -1006,6 +1006,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   margin: 0;
   max-width: 34em;
 }
+/* An odd item count would leave the last item alone in the left column;
+   let it run the full width so the list closes evenly. */
+.mbs-ledger > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 680px) {
   .mbs-ledger { grid-template-columns: 1fr; }
   .mbs-ledger > li { padding: 22px 0 24px; }

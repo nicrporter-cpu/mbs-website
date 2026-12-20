@@ -322,9 +322,9 @@ window.MBS_CONTENT = {
     locale: 'en-GB',
     brand: {
       name: 'Isar Case Club', short: 'ICC', domain: MBS_DOMAIN,
-      tagline: 'Every campus. One network.',
+      tagline: 'The case club for every Munich university.',
       metaDescription: "Munich's first cross-university case club.",
-      footerDescriptor: 'ICC, the cross-university case club for students in Munich. Free, every campus.'
+      footerDescriptor: 'ICC, the free cross-university case club for students in Munich.'
     },
     nav: [
       { id: 'home', label: 'Home' },
@@ -348,7 +348,7 @@ window.MBS_CONTENT = {
         { label: 'Email us', icon: 'mail', href: 'mailto:munichbusinesssociety@gmail.com' }
       ],
       footerCols: [
-        { title: 'Society', items: [
+        { title: 'Club', items: [
           { label: 'About', to: 'about' }, { label: 'Team', to: 'team' } ] },
         { title: 'Get involved', items: [
           { label: 'Membership', to: 'membership' }, { label: 'Events', to: 'calendar' },
@@ -380,7 +380,7 @@ window.MBS_CONTENT = {
       { icon: 'users', title: 'Network', tag: "Meet people you'd never sit next to.",
         text: 'Your degree gives you one lecture hall. We give you the whole city: students from every Munich university, plus alumni and professionals who are already where you want to be.' },
       { icon: 'trending', title: 'Growth', tag: "Learn what the seminar room doesn't teach.",
-        text: 'Case Nights, partner workshops, Skillnights and leadership roles inside the society, all free. You practise what will count in your first job.' },
+        text: 'Case Nights, partner workshops, Skillnights and leadership roles inside the club, all free. You practise what will count in your first job.' },
       { icon: 'target', title: 'Exposure', tag: 'Get seen where it counts.',
         text: 'Company evenings, case competitions and partner projects put you in front of recruiters and founders as a person, not a PDF in a stack of applications.' }
     ],
@@ -418,10 +418,10 @@ window.MBS_CONTENT = {
       caseText: "A case is a real or realistic question from a company. You work on it as a team, develop a solution and present it briefly at the end. You don't need any prior knowledge, just curiosity, analytical thinking and an appetite for working through problems together.",
       caseStepsLabel: 'How a case works',
       caseSteps: ['Understand the problem', 'Structure', 'Analyse', 'Pitch your recommendation'],
-      formatsLabel: 'What we do', formatsTitle: 'Six formats, one place',
-      formatsText: "Case Nights, plus Case Competitions, Events & Workshops with Partners, Guest Speakers, Skillnights and the social formats that hold the community together. Everything is free. Not a member yet but want to come along? Register directly on the event.",
+      formatsLabel: 'What we do', formatsTitle: 'Our six formats',
+      formatsText: "Case Nights, plus Case Competitions, Events & Workshops with Partners, Guest Speakers, Skillnights and the social formats that hold the community together. Everything is free.",
       formatsLink: 'See the full programme →',
-      studentH: 'Two ways in. Both free', studentText: "Apply for membership: it's free, for students from every Munich university. Members are chosen through an application and a short interview. Not a member yet but want to come to an event? Register directly on the event.",
+      studentH: 'Two ways to get involved, both free', studentText: "Apply for membership: it's free, for students from every Munich university. Members are chosen through an application and a short interview. Not a member yet but want to come to an event? Register directly for the event.",
       eventsBtn: 'To the events →',
       companyH: "Looking for direct access to Munich's talent?", companyText: "We're building a cross-university network connecting companies with business talent from across Munich. Reach out to find out more.",
       partnerBtn: 'Learn more →'
@@ -429,17 +429,16 @@ window.MBS_CONTENT = {
     about: {
       subtitle: 'One case club for all of Munich: student-run, free, every campus.',
       whoLabel: 'Who we are', whoTitle: 'One case club for all of Munich',
-      whoDesc: 'Isar Case Club is a student-run society that connects business-minded students across every university in Munich. We were founded by students who kept running into the same problem: the most interesting people in this city were always one campus away.',
+      whoDesc: 'Isar Case Club is a student-run case club that connects business-minded students across every university in Munich. We were founded by students who kept running into the same problem: the most interesting people in this city were always one campus away.',
       storyLabel: 'Our story', storyTitle: 'We started the club we were looking for',
-      storyP1: "ICC started with three students, Nicholas, Martijn and Lennart, and a simple observation. Munich has students spread across many universities, but every university has its own career fair, and almost none of them talk to each other. Good case-solving and networking formats exist, but they tend to cost money, filter early, or cover just one narrow field.",
+      storyP1: "ICC started with three students, Nicholas, Martijn and Lennart, and a simple observation. Munich has students spread across many universities, but every university has its own initiatives, each covering only a single field, and almost none of them talk to each other.",
       storyP2: 'So we started it ourselves: a free, cross-university club with no home campus. Anyone in Munich can apply on the same terms, whether they study business, economics, management, or something else entirely and are heading into business anyway.',
-      storyP3: "Our next milestone is our first Case Night, planned for this year. Until then, we're building the partner and campus network to get there.",
-      diffLabel: 'What makes us different', diffTitle: 'Cross-university by design, not by exception',
+      diffLabel: 'What makes us different', diffTitle: 'Open to every university from day one',
       different: [
         { icon: 'globe', title: 'Not an offshoot of one university', text: "Most student business clubs are an extension of one university. We're one club for all of them." },
-        { icon: 'building', title: 'Built for the city, not the campus', text: "Our partners, speakers and venues come from Munich's business world, not from one faculty's alumni list." },
+        { icon: 'building', title: 'Built for all of Munich', text: "Our partners, speakers and venues come from Munich's business world, not from one faculty's alumni list." },
         { icon: 'briefcase', title: 'Roles with real responsibility', text: 'Become a Case Coach or Campus Lead, run a format or own a partnership. Real responsibility that belongs on your CV, with a reference.' },
-        { icon: 'bulb', title: 'Practice, not theory', text: "Case Competitions and partner workshops built on real business questions, presented to the leadership of the company that set them." }
+        { icon: 'bulb', title: 'Real business questions', text: "Case Competitions and partner workshops built on real business questions, presented to the leadership of the company that set them." }
       ],
       valuesLabel: 'Our values', valuesTitle: 'What we stand for',
       orgLabel: "How we're organised", orgTitle: 'Run by students, built to last',
@@ -488,7 +487,7 @@ window.MBS_CONTENT = {
     whatwedo: {
       subtitle: 'Six formats. One semester. All of Munich.',
       formatsLabel: 'The formats', formatsTitle: 'Widen your network, grow a skill, or get noticed',
-      formatsDesc: 'Each one widens your network, grows a skill or gets you noticed, and all of them are free. Not a member yet but want to come to one? Register directly on the event.',
+      formatsDesc: 'Each one widens your network, grows a skill or gets you noticed, and all of them are free. Not a member yet but want to come to one? Register directly for the event.',
       projLabel: 'Partner projects', projTitle: 'Sometimes a company gives us a real problem',
       projText: 'Companies can get involved with us as a case workshop, a partner project, a speaker host or a Skillnight host. A case workshop brings a real business question straight to our students. A partner project is a small member team working on a defined question and presenting to the company at the end.',
       projLink: 'Companies, set up a project →',
@@ -512,7 +511,7 @@ window.MBS_CONTENT = {
       getLabel: 'What you get', getTitle: 'What membership gives you',
       get: [
         { icon: 'star', title: 'Access to every format', text: 'Every Case Night, Skillnight, partner event and the rest of the programme, from day one.' },
-        { icon: 'users', title: 'A network across every Munich university', text: 'And, as the society grows, alumni working in consulting, finance, tech and industry.' },
+        { icon: 'users', title: 'A network across every Munich university', text: 'And, as the club grows, alumni working in consulting, finance, tech and industry.' },
         { icon: 'briefcase', title: 'A role, if you want one', text: 'Become a Case Coach or Campus Lead, run a format, own a partnership. Real responsibility that belongs on your CV, with a reference.' },
         { icon: 'trophy', title: 'Hands-on experience', text: 'Real cases at every Case Night and in every Case Competition.' },
         { icon: 'globe', title: 'Inspiring community', text: 'People who challenge you, support you, and stay connected for years.' }
@@ -520,7 +519,7 @@ window.MBS_CONTENT = {
       processLabel: 'How you join', processTitle: 'From application to full member',
       process: [
         { title: 'Meet us first, if you like', text: "Want to see what we're like before you apply? Register for an event on our website and come along as a guest. Already sure? Then apply online straight away. The form only takes a few minutes if you have your CV and certificate of enrollment ready. We'll also ask for your details, your degree, the subject areas you're interested in and what you're hoping to get out of Isar Case Club." },
-        { title: 'Interview', text: "Relaxed, to get to know each other. We want to hear about you, your degree and why ICC, and you can ask us anything about the society. You don't need to prepare a case." },
+        { title: 'Interview', text: "Relaxed, to get to know each other. We want to hear about you, your degree and why ICC, and you can ask us anything about the club. You don't need to prepare a case." },
         { title: 'Admission decision', text: "After the interviews we decide together and let everyone know, whether it's a yes or a no." },
         { title: 'Full member right away', text: "Once you're in, you're a full member from day one: every format is open to you, you get to know the other members, and you can take on a role if you want one. No fee, and a vote at the next general meeting." }
       ],
@@ -540,7 +539,7 @@ window.MBS_CONTENT = {
     },
     companies: {
       subtitle: 'Reach every Munich university through one conversation.',
-      whyLabel: 'Why work with the Isar Case Club', whyTitle: 'Talent from every campus, one point of contact',
+      whyLabel: 'Why work with the Isar Case Club', whyTitle: 'Talent from every Munich university',
       whyDesc: 'ICC is built and run entirely by students, volunteering their time, free for every student at every Munich university. Your support, as a sponsor, partner or through in-kind contributions, makes that possible, and puts you in front of driven young talent.',
       packBtn: 'Get the partner pack →', callBtn: 'Book a call',
       whyGridLabel: 'The value', whyGridTitle: 'What you get out of it',
@@ -571,7 +570,7 @@ window.MBS_CONTENT = {
     team: {
       subtitle: 'Built and run entirely by students, alongside their degrees.',
       whoTitle: 'Founding team and current board',
-      whoDesc: 'The board leads the society, and six teams do the work. Every team is open to members who want to help shape it.',
+      whoDesc: 'The board leads the club, and six teams do the work. Every team is open to members who want to help shape it.',
       ctaH: 'Want to get involved?', ctaText: 'Apply for membership and tell us in your application which team you’d like to join.',
       boardTitle: 'The Board',
       board: [
@@ -579,13 +578,13 @@ window.MBS_CONTENT = {
         { name: 'Martijn Mooren', role: 'Deputy Chairman', initials: 'MM', description: 'Members & Growth, Brand & Communication', photoSrc: '/assets/team-martijn-mooren.jpg' },
         { name: 'Lennart Neumeier', role: 'Treasurer', initials: 'LN', description: 'Finance & Legal, Operations & Infrastructure', photoSrc: '/assets/team-lennart-neumeier.jpg', photoStyle: { transform: 'scale(1.2) translateX(3.5%)' } }
       ],
-      teamsLabel: 'Teams', teamsTitle: 'Six teams, one society',
+      teamsLabel: 'Teams', teamsTitle: 'Our six teams',
       teams: [
         { icon: 'star', title: 'Programme & Education', text: "Plans the semester's calendar of Case Nights, Case Competitions, Skillnights and socials, develops the business questions and learning content behind each one, and makes sure every format runs on the night." },
         { icon: 'briefcase', title: 'External Affairs', text: 'Owns every company and university relationship from first contact to a successful collaboration, keeps those partnerships running smoothly day to day, and makes sure each collaboration actually delivers for both sides.' },
         { icon: 'users', title: 'Members & Growth', text: 'Runs membership from first application to full onboarding, and grows our reach through campus representatives at every university.' },
         { icon: 'globe', title: 'Brand & Communication', text: 'Owns the website, social channels, newsletter and visual design, and makes sure the way we look and sound stays consistent everywhere someone encounters us.' },
-        { icon: 'scale', title: 'Finance & Legal', text: "Looks after the society's finances, budgets and sponsorship money, and handles the legal side, from the association register to contracts and data protection." },
+        { icon: 'scale', title: 'Finance & Legal', text: "Looks after the association's finances, budgets and sponsorship money, and handles the legal side, from the association register to contracts and data protection." },
         { icon: 'building', title: 'Operations & Infrastructure', text: 'Keeps the tools and infrastructure we all rely on running smoothly and handles everything unglamorous in the background, so the other teams can focus on their own work.' }
       ]
     },
@@ -593,14 +592,14 @@ window.MBS_CONTENT = {
       subtitle: 'The questions students ask before joining.',
       label: 'FAQ', title: 'Before you show up',
       items: [
-        { q: 'Which university is Isar Case Club part of?', a: "None, deliberately. ICC is a cross-university society. Students from every university in Munich apply on identical terms. We're not a faculty initiative and no single school owns us." },
+        { q: 'Which university is Isar Case Club part of?', a: "None, deliberately. ICC is a cross-university case club. Students from every university in Munich apply on identical terms. We're not a faculty initiative and no single school owns us." },
         { q: "I don't study a business-related subject. Can I still join?", a: "Yes. We want students from engineering, law, computer science and every other subject who are heading into business. What matters is that you're serious about it." },
         { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication about an event is in the language of that event.' },
         { q: 'How much time does it take?', a: 'As much as you give it. The minimum is showing up to a few events a semester. Members who take a role typically spend two to four hours a week on it.' },
         { q: 'What does it cost?', a: "Nothing. Membership is 100% free. We review every application and let you know our decision. We're funded by sponsors and partners, not by charging students." },
         { q: "I'm here for one exchange semester. Is it worth joining?", a: 'Yes, absolutely. It costs nothing, and the network stays with you when you leave the city.' },
         { q: 'Do I need to be in my first year?', a: 'No. Whether you’re in your first bachelor semester or finishing your master’s thesis, you’re welcome. That mix is what makes it work.' },
-        { q: 'Can I come to something before I join?', a: "Yes. Register as a guest directly on the event and we'll email you to let you know whether you have a place. If an event is for members only, it says so." },
+        { q: 'Can I come to something before I join?', a: "Yes. Register as a guest directly for the event and we'll email you to let you know whether you have a place. If an event is for members only, it says so." },
         { q: 'How do companies get involved?', a: 'Through the For Companies page. We work with employers on events, case challenges and projects, and share their openings with members.' }
       ],
       stillText: 'Still weighing it up? Register for an event and come along before you decide.',
@@ -648,7 +647,7 @@ window.MBS_CONTENT = {
       another: 'Submit another application',
       faqLabel: 'Before you apply', faqTitle: 'Questions people ask before applying',
       faqItems: [
-        { q: 'Can I come to something before I join?', a: "Yes. Register as a guest directly on the event and we'll email you to let you know whether you have a place. If an event is for members only, it says so." },
+        { q: 'Can I come to something before I join?', a: "Yes. Register as a guest directly for the event and we'll email you to let you know whether you have a place. If an event is for members only, it says so." },
         { q: 'Do I need to be in my first year?', a: 'No. Whether you’re in your first bachelor semester or finishing your master’s thesis, you’re welcome. That mix is what makes it work.' },
         { q: 'Is everything in German or English?', a: 'Both. Events run in whichever language suits the room and the speaker; written communication about an event is in the language of that event.' },
         { q: 'Do I need experience with cases?', a: "No. You don't need any prior knowledge, just curiosity, analytical thinking and an appetite for working on solutions together." }
@@ -718,13 +717,13 @@ window.MBS_CONTENT = {
     locale: 'de-DE',
     brand: {
       name: 'Isar Case Club', short: 'ICC', domain: MBS_DOMAIN,
-      tagline: 'Jeder Campus. Ein Netzwerk.',
+      tagline: 'Der Case Club für alle Münchner Hochschulen.',
       metaDescription: 'Münchens erster hochschulübergreifender Case Club.',
-      footerDescriptor: 'ICC, der hochschulübergreifende Case Club für Studierende in München. Kostenlos, jeder Campus.'
+      footerDescriptor: 'ICC, der kostenlose hochschulübergreifende Case Club für Studierende in München.'
     },
     nav: [
       { id: 'home', label: 'Start' },
-      { id: 'about', label: 'Über Uns' },
+      { id: 'about', label: 'Über uns' },
       { id: 'calendar', label: 'Termine' },
       { id: 'team', label: 'Team' },
       { id: 'membership', label: 'Mitgliedschaft' },
@@ -744,10 +743,10 @@ window.MBS_CONTENT = {
         { label: 'Schreib uns', icon: 'mail', href: 'mailto:munichbusinesssociety@gmail.com' }
       ],
       footerCols: [
-        { title: 'Society', items: [
-          { label: 'Über Uns', to: 'about' }, { label: 'Team', to: 'team' } ] },
+        { title: 'Club', items: [
+          { label: 'Über uns', to: 'about' }, { label: 'Team', to: 'team' } ] },
         { title: 'Mitmachen', items: [
-          { label: 'Mitgliedschaft', to: 'membership' }, { label: 'Events', to: 'calendar' },
+          { label: 'Mitgliedschaft', to: 'membership' }, { label: 'Termine', to: 'calendar' },
           { label: 'Kontakt', to: 'contact' } ] },
         { title: 'Unternehmen', items: [
           { label: 'Für Unternehmen', to: 'companies' } ] },
@@ -766,7 +765,7 @@ window.MBS_CONTENT = {
       },
       copyright: '© 2026 ICC · Der Isar Case Club ist ein Format der Munich Business Society e.V.'
     },
-    title: { home: 'Münchens erster hochschulübergreifender Case Club', about: 'Über Uns', network: 'Das Netzwerk',
+    title: { home: 'Münchens erster hochschulübergreifender Case Club', about: 'Über uns', network: 'Das Netzwerk',
       whatwedo: 'Was wir tun', calendar: 'Termine', membership: 'Mitgliedschaft', companies: 'Für Unternehmen', team: 'Team',
       join: 'Bewerbung zur Mitgliedschaft', register: 'Event-Anmeldung', contact: 'Kontakt', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
 
@@ -776,7 +775,7 @@ window.MBS_CONTENT = {
       { icon: 'users', title: 'Netzwerk', tag: 'Triff Menschen, neben denen du sonst nie sitzt.',
         text: 'Dein Studium gibt dir einen Hörsaal. Wir geben dir die ganze Stadt: Studierende von jeder Münchner Hochschule, dazu Alumni und Profis, die schon dort sind, wo du hinwillst.' },
       { icon: 'trending', title: 'Wachstum', tag: 'Lern, was der Seminarraum nicht lehrt.',
-        text: 'Case Nights, Partner-Workshops, Skillnights und Führungsrollen im Verein, alles kostenlos. Du übst, was später im Job zählt.' },
+        text: 'Case Nights, Partner-Workshops, Skillnights und Führungsrollen im Club, alles kostenlos. Du übst, was später im Job zählt.' },
       { icon: 'target', title: 'Sichtbarkeit', tag: 'Werde gesehen, wo es zählt.',
         text: 'Unternehmensabende, Case-Competitions und Partnerprojekte bringen dich als Mensch vor Recruiter und Gründer, nicht als PDF im Bewerbungsstapel.' }
     ],
@@ -792,7 +791,7 @@ window.MBS_CONTENT = {
         text: 'Unser eigener hochschulübergreifender Wettbewerb: Vorrunde in Teams, Finale vor einer Jury aus der Praxis. Wer bei den Case Nights dranbleibt, kann sich außerdem für unser Competition Team bewerben und uns bei externen Wettbewerben vertreten.' },
       { icon: 'building', title: 'Events & Workshops mit Partnern',
         text: 'Ein Partnerunternehmen bringt einen echten Case mit oder leitet einen Workshop aus dem eigenen Geschäft und zeigt dir, wie dort wirklich gearbeitet wird.' },
-      { icon: 'mic', title: 'Guest-Speaker',
+      { icon: 'mic', title: 'Guest Speaker',
         text: 'Ein Impulsvortrag zu einem Wirtschaftsthema, einem konkreten Skill oder zu Karrierewegen und Einblicken in verschiedene Branchen, mit Zeit für echte Fragen danach.' },
       { icon: 'bolt', title: 'Skillnight',
         text: 'Zwei Stunden zu einer Fähigkeit, die du zum Lösen von Cases brauchst: Probleme strukturieren, Market Sizing, Excel, Storytelling, Dinge, die dir kein Seminar beibringt.' },
@@ -814,27 +813,27 @@ window.MBS_CONTENT = {
       caseText: 'Ein Case ist eine echte oder realitätsnahe Fragestellung aus einem Unternehmen. Du arbeitest im Team daran, entwickelst eine Lösung und stellst sie am Ende kurz vor. Vorwissen brauchst du dafür nicht, nur Neugier, analytisches Verständnis und Lust, gemeinsam nachzudenken.',
       caseStepsLabel: 'Ablauf eines Case',
       caseSteps: ['Problem verstehen', 'Strukturieren', 'Analysieren', 'Empfehlung pitchen'],
-      formatsLabel: 'Was wir tun', formatsTitle: 'Sechs Formate – ein Ort',
-      formatsText: 'Case Nights, dazu Case Competitions, Events & Workshops mit Partnern, Guest-Speaker, Skillnights und die Social-Formate, die die Community zusammenhalten. Alles kostenlos. Noch kein Mitglied, willst aber dabei sein? Melde dich direkt beim Event an.',
+      formatsLabel: 'Was wir tun', formatsTitle: 'Unsere sechs Formate',
+      formatsText: 'Case Nights, dazu Case Competitions, Events & Workshops mit Partnern, Guest Speaker, Skillnights und die Social-Formate, die die Community zusammenhalten. Alles kostenlos.',
       formatsLink: 'Zum ganzen Programm →',
-      studentH: 'Zwei Wege rein. Beide kostenlos', studentText: 'Bewirb dich für die Mitgliedschaft: kostenlos, für Studierende jeder Münchner Hochschule. Ausgewählt wird über eine Bewerbung und ein kurzes Interview. Noch kein Mitglied, willst aber zu einem Event kommen? Melde dich direkt beim Event an.',
-      eventsBtn: 'Zu den Events →',
+      studentH: 'Zwei Wege, dabei zu sein, beide kostenlos', studentText: 'Bewirb dich für die Mitgliedschaft: kostenlos, für Studierende jeder Münchner Hochschule. Ausgewählt wird über eine Bewerbung und ein kurzes Interview. Noch kein Mitglied, willst aber zu einem Event kommen? Melde dich direkt beim Event an.',
+      eventsBtn: 'Zu den Terminen →',
       companyH: 'Sie suchen den direkten Draht zu Münchens Talenten?', companyText: 'Wir bauen ein hochschulübergreifendes Netzwerk auf, das Unternehmen mit Wirtschaftstalenten aus ganz München verbindet. Sprechen Sie uns an, um mehr zu erfahren.',
       partnerBtn: 'Mehr erfahren →'
     },
     about: {
       subtitle: 'Ein Case Club für ganz München: studentisch geführt, kostenlos, jeder Campus.',
       whoLabel: 'Wer wir sind', whoTitle: 'Ein Case Club für ganz München',
-      whoDesc: 'Der Isar Case Club ist ein studentisch geführter Case Club, der wirtschaftlich interessierte Studierende über jede Münchner Hochschule hinweg verbindet. Gegründet von Studierenden, die immer wieder auf dasselbe Problem stießen: Es gab keinen Case Club, der alle Münchner Studierenden erreichte statt nur die einer einzelnen Hochschule.',
+      whoDesc: 'Der Isar Case Club ist ein studentisch geführter Club, der wirtschaftlich interessierte Studierende über jede Münchner Hochschule hinweg verbindet. Gegründet von Studierenden, die immer wieder auf dasselbe Problem stießen: Es gab keinen Case Club, der alle Münchner Studierenden erreichte statt nur die einer einzelnen Hochschule.',
       storyLabel: 'Unsere Geschichte', storyTitle: 'Wir haben den Club gegründet, den wir selbst gesucht haben',
-      storyP1: 'Der ICC begann mit drei Studierenden, Nicholas, Martijn und Lennart, und einer einfachen Beobachtung. München hat Studierende, verteilt auf viele Hochschulen, doch jede Hochschule hat ihre eigenen Initiativen, die nur einzelne Themenfelder abdecken, und fast keine spricht mit der anderen. Gute Case- und Networking-Formate gibt es, aber sie kosten meist Geld oder filtern früh aus.',
+      storyP1: 'Der ICC begann mit drei Studierenden, Nicholas, Martijn und Lennart, und einer einfachen Beobachtung. München hat Studierende, verteilt auf viele Hochschulen, doch jede Hochschule hat ihre eigenen Initiativen, die nur einzelne Themenfelder abdecken, und fast keine spricht mit der anderen.',
       storyP2: 'Also haben wir ihn selbst gegründet: einen kostenlosen, hochschulübergreifenden Club ohne Heim-Campus. Bewerben kann sich jede:r in München zu denselben Bedingungen, ob Wirtschaft, Ökonomie, Management oder ein ganz anderes Fach mit dem Ziel Wirtschaft.',
-      diffLabel: 'Was uns unterscheidet', diffTitle: 'Hochschulübergreifend by design, nicht als Ausnahme',
+      diffLabel: 'Was uns unterscheidet', diffTitle: 'Offen für alle Hochschulen, von Anfang an',
       different: [
         { icon: 'globe', title: 'Kein Ableger einer Uni', text: 'Die meisten studentischen Business-Clubs sind der Ableger einer Hochschule. Wir sind ein Club für alle Hochschulen.' },
-        { icon: 'building', title: 'Für die Stadt gebaut, nicht für den Campus', text: 'Unsere Partner, Speaker und Locations kommen aus der Münchner Wirtschaft, nicht aus der Alumni-Liste einer Fakultät.' },
+        { icon: 'building', title: 'Für ganz München gebaut', text: 'Unsere Partner, Speaker und Locations kommen aus der Münchner Wirtschaft, nicht aus der Alumni-Liste einer Fakultät.' },
         { icon: 'briefcase', title: 'Rollen mit echter Verantwortung', text: 'Werde Case Coach oder Campus Lead, leite ein Format, verantworte eine Partnerschaft. Echte Verantwortung, die in deinen Lebenslauf gehört, mit Referenz.' },
-        { icon: 'bulb', title: 'Praxis statt Theorie', text: 'Case Competitions und Partner-Workshops mit echten Geschäftsfragen, präsentiert vor der Führung des Unternehmens, das sie gestellt hat.' }
+        { icon: 'bulb', title: 'Echte Geschäftsfragen', text: 'Case Competitions und Partner-Workshops mit echten Geschäftsfragen, präsentiert vor der Führung des Unternehmens, das sie gestellt hat.' }
       ],
       valuesLabel: 'Unsere Werte', valuesTitle: 'Wofür wir stehen',
       orgLabel: 'Wie wir organisiert sind', orgTitle: 'Von Studierenden geführt, auf Dauer gebaut',
@@ -882,7 +881,7 @@ window.MBS_CONTENT = {
     },
     whatwedo: {
       subtitle: 'Sechs Formate. Ein Semester. Ganz München.',
-      formatsLabel: 'Die Formate', formatsTitle: 'Netzwerk erweitern, Fähigkeit aufbauen oder auffallen',
+      formatsLabel: 'Die Formate', formatsTitle: 'Netzwerk erweitern, Neues lernen, sichtbar werden',
       formatsDesc: 'Jedes erweitert dein Netzwerk, baut eine Fähigkeit auf oder macht dich sichtbar, und alle sind kostenlos. Noch kein Mitglied, willst aber zu einem kommen? Melde dich direkt beim Event an.',
       projLabel: 'Partnerprojekte', projTitle: 'Manchmal gibt uns ein Unternehmen ein echtes Problem',
       projText: 'Unternehmen können sich bei uns einbringen: mit einem Case Workshop, einem Partnerprojekt, als Speaker-Host oder als Skillnight-Host. Ein Case Workshop bringt eine echte Geschäftsfrage direkt zu unseren Studierenden. Ein Partnerprojekt ist ein kleines Team aus Mitgliedern, das an einer definierten Fragestellung arbeitet und am Ende beim Unternehmen präsentiert.',
@@ -907,7 +906,7 @@ window.MBS_CONTENT = {
       getLabel: 'Was du bekommst', getTitle: 'Was dir die Mitgliedschaft bringt',
       get: [
         { icon: 'star', title: 'Zugang zu jedem Format', text: 'Jede Case Night, Skillnight, jedes Partner-Event und der Rest des Programms, ab Tag eins.' },
-        { icon: 'users', title: 'Ein Netzwerk über jede Münchner Hochschule', text: 'Und, wenn der Verein wächst, Alumni in Consulting, Finance, Tech und Industrie.' },
+        { icon: 'users', title: 'Ein Netzwerk über jede Münchner Hochschule', text: 'Und, wenn der Club wächst, Alumni in Consulting, Finance, Tech und Industrie.' },
         { icon: 'briefcase', title: 'Eine Rolle, wenn du willst', text: 'Werde Case Coach oder Campus Lead, leite ein Format, verantworte eine Partnerschaft. Echte Verantwortung, die in deinen Lebenslauf gehört, mit Referenz.' },
         { icon: 'trophy', title: 'Praxiserfahrung', text: 'Echte Cases in jeder Case Night und jeder Case Competition.' },
         { icon: 'globe', title: 'Inspirierende Community', text: 'Menschen, die dich fordern, unterstützen und langfristig verbinden.' }
@@ -915,7 +914,7 @@ window.MBS_CONTENT = {
       processLabel: 'So wirst du Mitglied', processTitle: 'Von der Bewerbung bis zum Vollmitglied',
       process: [
         { title: 'Erst kennenlernen, wenn du magst', text: 'Du willst uns erst erleben, bevor du dich bewirbst? Melde dich auf unserer Website für ein Event an und komm als Gast vorbei. Du bist dir schon sicher? Dann bewirb dich direkt online. Das Formular dauert nur ein paar Minuten, wenn du deinen Lebenslauf und deine Immatrikulationsbescheinigung bereithältst. Außerdem fragen wir nach deinen Daten, deinem Studium, deinen fachlichen Interessen und danach, was du dir vom Isar Case Club erhoffst.' },
-        { title: 'Interview', text: 'Locker und zum gegenseitigen Kennenlernen. Wir wollen mehr über dich, dein Studium und deine Motivation erfahren, und du kannst uns alles über den Verein fragen. Einen Case musst du nicht vorbereiten.' },
+        { title: 'Interview', text: 'Locker und zum gegenseitigen Kennenlernen. Wir wollen mehr über dich, dein Studium und deine Motivation erfahren, und du kannst uns alles über den Club fragen. Einen Case musst du nicht vorbereiten.' },
         { title: 'Aufnahmeentscheidung', text: 'Nach den Interviews entscheiden wir gemeinsam und melden uns bei allen, egal ob Zu- oder Absage.' },
         { title: 'Vollmitglied ab sofort', text: 'Mit der Zusage bist du ab dem ersten Tag Vollmitglied: Alle Formate stehen dir offen, du lernst die anderen Mitglieder kennen und kannst eine Rolle übernehmen, wenn du willst. Kostenlos, mit Stimmrecht ab der nächsten Mitgliederversammlung.' }
       ],
@@ -935,7 +934,7 @@ window.MBS_CONTENT = {
     },
     companies: {
       subtitle: 'Erreichen Sie jede Münchner Hochschule in einem Gespräch.',
-      whyLabel: 'Warum eine Zusammenarbeit mit dem Isar Case Club', whyTitle: 'Talente von jedem Campus, ein Ansprechpartner',
+      whyLabel: 'Warum eine Zusammenarbeit mit dem Isar Case Club', whyTitle: 'Talente aller Münchner Hochschulen',
       whyDesc: 'Der ICC wird komplett von Studierenden ehrenamtlich aufgebaut, kostenlos für jede:n Studierende:n an jeder Münchner Hochschule. Ihre Unterstützung, als Sponsor, Partner oder mit Sachleistungen, macht das erst möglich und bringt Sie gleichzeitig mit engagierten Nachwuchstalenten zusammen.',
       packBtn: 'Partner-Paket anfordern →', callBtn: 'Termin buchen',
       whyGridLabel: 'Der Mehrwert', whyGridTitle: 'Was Sie davon haben',
@@ -974,7 +973,7 @@ window.MBS_CONTENT = {
         { name: 'Martijn Mooren', role: '2. Vorsitzender', initials: 'MM', description: 'Members & Growth, Brand & Communication', photoSrc: '/assets/team-martijn-mooren.jpg' },
         { name: 'Lennart Neumeier', role: 'Schatzmeister', initials: 'LN', description: 'Finance & Legal, Operations & Infrastruktur', photoSrc: '/assets/team-lennart-neumeier.jpg', photoStyle: { transform: 'scale(1.2) translateX(3.5%)' } }
       ],
-      teamsLabel: 'Teams', teamsTitle: 'Sechs Teams, ein Verein',
+      teamsLabel: 'Teams', teamsTitle: 'Unsere sechs Teams',
       teams: [
         { icon: 'star', title: 'Programm & Education', text: 'Plant das Semesterprogramm aus Case Nights, Case Competitions, Skillnights und Socials, entwickelt die Fragestellungen und Lerninhalte dahinter und sorgt dafür, dass jedes Format am Abend auch wirklich funktioniert.' },
         { icon: 'briefcase', title: 'External Affairs', text: 'Verantwortet Unternehmens- und Hochschulbeziehungen vom ersten Kontakt bis zur erfolgreichen Zusammenarbeit, kümmert sich um die laufende Partnerpflege und sorgt dafür, dass jede Zusammenarbeit für beide Seiten etwas bringt.' },
@@ -988,7 +987,7 @@ window.MBS_CONTENT = {
       subtitle: 'Die Fragen, die Studierende vor dem Mitmachen stellen.',
       label: 'FAQ', title: 'Bevor du auftauchst',
       items: [
-        { q: 'Zu welcher Hochschule gehört der Isar Case Club?', a: 'Zu keiner, bewusst. Der ICC ist ein hochschulübergreifender Verein. Studierende jeder Münchner Hochschule bewerben sich zu identischen Bedingungen. Wir sind keine Fakultätsinitiative, und keine einzelne Schule besitzt uns.' },
+        { q: 'Zu welcher Hochschule gehört der Isar Case Club?', a: 'Zu keiner, bewusst. Der ICC ist ein hochschulübergreifender Case Club. Studierende jeder Münchner Hochschule bewerben sich zu identischen Bedingungen. Wir sind keine Fakultätsinitiative, und keine einzelne Schule besitzt uns.' },
         { q: 'Ich studiere kein wirtschaftsbezogenes Fach. Kann ich trotzdem beitreten?', a: 'Ja. Wir wollen Studierende aus Ingenieurwesen, Jura, Informatik und jedem anderen Fach, die in die Wirtschaft wollen. Wichtig ist, dass du es ernst meinst.' },
         { q: 'Ist alles auf Deutsch oder Englisch?', a: 'Beides. Events laufen in der Sprache, die zum Raum und zur:zum Speaker:in passt; schriftlich kommunizieren wir in der Sprache des jeweiligen Events.' },
         { q: 'Wie viel Zeit kostet es?', a: 'So viel, wie du gibst. Das Minimum ist, zu ein paar Events im Semester zu kommen. Mitglieder mit einer Rolle wenden meist zwei bis vier Stunden pro Woche auf.' },

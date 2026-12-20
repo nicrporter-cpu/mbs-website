@@ -233,7 +233,7 @@ function Newsletter({ nl = {} }) {
       ) : (
         <form onSubmit={onSubmit} noValidate className="mbs-news-form">
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
-          <input id={id} name="news_email" type="email" inputMode="email" placeholder={nl.placeholder}
+          <input id={id} name="news_email" type="email" inputMode="email" autoComplete="email" placeholder={nl.placeholder}
             aria-invalid={error ? 'true' : undefined} aria-describedby={error ? id + '-err' : undefined}
             className="mbs-news-input" />
           {/* Honeypot — see worker/src/lib/spam.js. */}
@@ -288,7 +288,7 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
 
 function SiteFooter({
   logoSrc, logoAlt = '', descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
-  copyright = '© 2026 ICC', tagline = 'Every campus. One network.', style
+  copyright = '© 2026 ICC', tagline = 'The case club for every Munich university.', style
 }) {
   return (
     <footer data-on-navy="" style={{ background: 'var(--mbs-primary)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
