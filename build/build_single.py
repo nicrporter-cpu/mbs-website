@@ -37,7 +37,6 @@ SCREENS = [
     ('/membership',    'membership', 'MembershipScreen', '<MembershipScreen C={C} />'),
     ('/for-companies', 'companies',  'CompaniesScreen',  '<CompaniesScreen C={C} />'),
     ('/team',          'team',       'TeamScreen',       '<TeamScreen C={C} />'),
-    ('/faq',           'faq',        'FaqScreen',        '<FaqScreen C={C} />'),
     ('/join',          'join',       'JoinScreen',       '<JoinScreen C={C} />'),
     ('/contact',       'contact',    'ContactScreen',    '<ContactScreen C={C} />'),
 ]
