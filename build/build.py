@@ -232,7 +232,40 @@ def stamp():
 EVENT_TEXT = ('tag', 'title', 'teaser', 'about', 'expect', 'audience')
 # Optional custom texts for the confirmed/declined emails. Only the Worker needs them.
 EVENT_NOTES = ('confirmNote', 'declineNote')
-EVENT_KEYS = {'id', 'iso', 'time', 'location', 'capacity', 'access', 'registration', 'en', 'de'}
+EVENT_KEYS = {'id', 'iso', 'time', 'location', 'address', 'capacity', 'access', 'registration', 'en', 'de'}
+# Optional extras for the event page (/register/?for=<id>). Each is either in
+# both languages or in neither. [Brackets] show as a fill-in placeholder.
+EVENT_EXTRAS = ('subtitle', 'topics', 'plus', 'schedule', 'speaker', 'details', 'venueNote', 'faq')
+
+
+def extra_problem(field, value):
+    """What's wrong with one optional event-page field, or None."""
+    def text(v):
+        return isinstance(v, str) and v.strip()
+
+    def pairs(v):
+        return isinstance(v, list) and v and all(
+            isinstance(p, list) and len(p) == 2 and all(text(x) for x in p) for p in v)
+
+    if field in ('subtitle', 'plus', 'venueNote'):
+        return None if text(value) else 'must be a text'
+    if field == 'topics':
+        return None if isinstance(value, list) and value and all(text(t) for t in value) \
+            else 'must be a list of texts: ["…", "…"]'
+    if field == 'schedule':
+        return None if pairs(value) and all(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', p[0]) for p in value) \
+            else 'must be a list like [["18:45", "Doors open"], ["19:00", "…"]]'
+    if field == 'details':
+        return None if pairs(value) else 'must be a list like [["Language", "German"], ["Cost", "Free"]]'
+    if field == 'speaker':
+        return None if isinstance(value, dict) and text(value.get('name')) \
+            and set(value) <= {'name', 'role', 'bio'} and all(text(v) for v in value.values()) \
+            else 'must look like {"name": "…", "role": "…", "bio": "…"} (role and bio optional)'
+    if field == 'faq':
+        return None if isinstance(value, list) and value and all(
+            isinstance(f, dict) and set(f) == {'q', 'a'} and text(f['q']) and text(f['a']) for f in value) \
+            else 'must be a list like [{"q": "…", "a": "…"}]'
+    return 'unknown field'
 
 
 def load_events():
@@ -285,12 +318,14 @@ def load_events():
         check(times and times.group(1) < times.group(2),
               'time must look like 18:30–21:00 (with the long dash –), and end after it starts')
         check_mail_text(ev.get('location'), 'location')
+        if 'address' in ev:
+            check_mail_text(ev.get('address'), 'address')
         for lang in ('en', 'de'):
             text = ev.get(lang)
             if not isinstance(text, dict):
                 check(False, f'{lang} is missing')
                 continue
-            extra = sorted(set(text) - set(EVENT_TEXT) - set(EVENT_NOTES))
+            extra = sorted(set(text) - set(EVENT_TEXT) - set(EVENT_NOTES) - set(EVENT_EXTRAS))
             check(not extra, f'unknown field(s) in {lang}: {", ".join(extra)}')
             check_mail_text(text.get('title'), f'{lang}.title')
             for field in EVENT_TEXT:
@@ -300,8 +335,12 @@ def load_events():
             for field in EVENT_NOTES:
                 if field in text:
                     check_mail_text(text[field], f'{lang}.{field}', limit=600)
+            for field in EVENT_EXTRAS:
+                if field in text:
+                    problem = extra_problem(field, text[field])
+                    check(not problem, f'{lang}.{field} {problem}')
         if isinstance(ev.get('en'), dict) and isinstance(ev.get('de'), dict):
-            for field in EVENT_NOTES:
+            for field in EVENT_NOTES + EVENT_EXTRAS:
                 check((field in ev['en']) == (field in ev['de']),
                       f'{field} must be in both languages, or in neither')
 

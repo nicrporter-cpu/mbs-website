@@ -146,6 +146,14 @@ not update itself when `build.py` runs.
    ]
    ```
 
+   Optional, for a fuller event page: a top-level `"address"`, and in both
+   `"en"` and `"de"` any of `subtitle`, `topics` (list of texts), `plus`,
+   `schedule` (`[["18:45", "Doors open"], …]`), `speaker`
+   (`{"name", "role", "bio"}`), `details` (`[["Language", "German"], …]`),
+   `venueNote` and `faq` (`[{"q": "…", "a": "…"}]`). Each one must be in both
+   languages or in neither. Text in `[brackets]` shows as a placeholder.
+   `kaminabend-2027-01` in `events.json` uses all of them.
+
    Never change an `id` once it's published: links and the Sheet refer to it.
    `capacity` is only shown, places are not counted. `time` must be start and
    end with a long dash, like `18:30–21:00`: the calendar file is made from it.
@@ -157,8 +165,9 @@ not update itself when `build.py` runs.
    site and the Worker are updated (usually a minute or two), a new event can
    be rejected as unknown.
 
-The event then appears in the calendar, and its "Register now" button opens
-`/register/?for=<id>`. That link can be shared directly, e.g. on Instagram.
+The event then appears in the calendar (the next one also beside it), and its
+"Register now" button opens its event page, `/register/?for=<id>`: details,
+schedule, venue, FAQ and the form. That link can be shared directly, e.g. on Instagram.
 
 - **Fully booked:** set `"registration": "full"`. **Stop registration:** `"closed"`.
   It also closes by itself the day after the event. Rebuild and publish after

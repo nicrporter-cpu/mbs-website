@@ -43,11 +43,13 @@ function mbsEvents(lang) {
   return MBS_EVENTS.slice().sort((a, b) => a.iso.localeCompare(b.iso)).map(e => {
     const d = new Date(e.iso + 'T00:00:00');
     return {
-      id: e.id, iso: e.iso, time: e.time, location: e.location,
+      id: e.id, iso: e.iso, time: e.time, location: e.location, address: e.address || '',
       access: e.access, registration: e.registration,
       ...e[lang],
       day: String(d.getDate()),
       month: d.toLocaleDateString(locale, { month: 'short' }),
+      monthLong: d.toLocaleDateString(locale, { month: 'long' }),
+      weekday: d.toLocaleDateString(locale, { weekday: 'long' }),
       date: d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
       capacity: e.capacity ? e.capacity + places : '',
       price: free
@@ -453,7 +455,10 @@ window.MBS_CONTENT = {
       empty: 'Nothing on the calendar yet. The first events are being scheduled now, check back soon or join the list to hear first.',
       emptyTitle: 'The first events are being planned',
       emptyText: 'Dates appear here as soon as they’re confirmed. Subscribe to the newsletter to hear first, or get in touch if you have a question.',
-      notifyBtn: 'Notify me →', contactBtn: 'Get in touch →'
+      notifyBtn: 'Notify me →', contactBtn: 'Get in touch →',
+      nextLabel: 'Next event', details: 'Details & registration →', detailsOnly: 'Event details →', quick: 'Quick view',
+      today: 'Today', inDays: n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'In ' + n + ' days',
+      moreLabel: 'Also coming up', moreTitle: 'More dates', pastLabel: 'Past events'
     },
     network: {
       subtitle: "Isar Case Club isn't attached to a university. It's attached to a city.",
@@ -677,6 +682,12 @@ window.MBS_CONTENT = {
         event_closed: 'Registration for this event is now closed.',
         event_members_only: 'This event is for members only.'
       },
+      page: { back: '← All events', cta: 'Register now →', about: 'What it’s about', topics: 'What we’ll talk about',
+        plus: 'Plus', schedule: 'Schedule', scheduleNote: 'Times may still shift slightly.', speaker: 'Speaker',
+        who: 'Who it’s for', venue: 'Venue', route: 'Plan your route →', faq: 'Questions & answers',
+        glance: 'At a glance', date: 'Date', time: 'Time', place: 'Venue',
+        formLabel: 'Registration', formTitle: 'Save your place', formDesc: 'Takes two minutes. We check every registration and email you to let you know whether you have a place.',
+        closedNote: 'Registration for this event is closed.' },
       successTitle: 'Your registration is in',
       successText: "This isn't a confirmed place yet. We'll email you to let you know whether you have a place."
     },
@@ -839,7 +850,10 @@ window.MBS_CONTENT = {
       empty: 'Noch nichts im Kalender. Die ersten Termine werden gerade geplant, schau bald wieder vorbei oder trag dich in die Liste ein, um es zuerst zu erfahren.',
       emptyTitle: 'Die ersten Events werden gerade geplant',
       emptyText: 'Termine erscheinen hier, sobald sie feststehen. Abonniere den Newsletter, um es zuerst zu erfahren, oder melde dich bei uns, wenn du Fragen hast.',
-      notifyBtn: 'Benachrichtige mich →', contactBtn: 'Kontakt aufnehmen →'
+      notifyBtn: 'Benachrichtige mich →', contactBtn: 'Kontakt aufnehmen →',
+      nextLabel: 'Nächstes Event', details: 'Details & Anmeldung →', detailsOnly: 'Zum Event →', quick: 'Kurzinfo',
+      today: 'Heute', inDays: n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : 'In ' + n + ' Tagen',
+      moreLabel: 'Außerdem geplant', moreTitle: 'Weitere Termine', pastLabel: 'Vergangene Events'
     },
     network: {
       subtitle: 'Der Isar Case Club hängt nicht an einer Hochschule. Er hängt an einer Stadt.',
@@ -1061,6 +1075,12 @@ window.MBS_CONTENT = {
         event_closed: 'Die Anmeldung für dieses Event ist inzwischen geschlossen.',
         event_members_only: 'Dieses Event ist nur für Mitglieder.'
       },
+      page: { back: '← Alle Events', cta: 'Jetzt anmelden →', about: 'Worum es geht', topics: 'Worüber wir sprechen',
+        plus: 'Plus', schedule: 'Ablauf', scheduleNote: 'Die Zeiten können sich noch leicht verschieben.', speaker: 'Speaker',
+        who: 'Für wen', venue: 'Ort', route: 'Route planen →', faq: 'Fragen & Antworten',
+        glance: 'Auf einen Blick', date: 'Datum', time: 'Uhrzeit', place: 'Ort',
+        formLabel: 'Anmeldung', formTitle: 'Sichere dir deinen Platz', formDesc: 'Dauert zwei Minuten. Wir prüfen jede Anmeldung und schreiben dir per E-Mail, ob du einen Platz hast.',
+        closedNote: 'Die Anmeldung für dieses Event ist geschlossen.' },
       successTitle: 'Deine Anmeldung ist eingegangen',
       successText: 'Das ist noch keine feste Zusage. Wir schreiben dir per E-Mail, ob du einen Platz hast.'
     },

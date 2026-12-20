@@ -1463,6 +1463,344 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   font-size: var(--mbs-fs-body-sm);
   line-height: 1.6;
 }
+
+/* ── Events page: calendar beside the next event ────────────────────────────
+   Calendar left, the next event right; stacked below the tablet breakpoint,
+   calendar first. */
+.mbs-cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 48px);
+  align-items: start;
+  margin-top: var(--mbs-sp-5);
+}
+.mbs-cal-layout .mbs-calendar { max-width: none; }
+.mbs-cal-empty--side { text-align: left; margin: 0; padding: 0; }
+.mbs-cal-empty--side .mbs-cal-empty-actions { justify-content: flex-start; }
+@media (max-width: 900px) {
+  .mbs-cal-layout { grid-template-columns: 1fr; }
+  .mbs-cal-layout .mbs-calendar { max-width: 480px; }
+}
+.mbs-calendar-cell.is-today { box-shadow: inset 0 0 0 1.5px var(--mbs-primary); }
+button.mbs-calendar-cell.is-past { color: var(--mbs-muted); background: var(--mbs-cream); }
+
+.mbs-next {
+  background: var(--mbs-primary);
+  color: var(--mbs-white);
+  border-radius: var(--mbs-r);
+  padding: clamp(24px, 3.5vw, 36px);
+  box-shadow: var(--mbs-sh-md, 0 12px 32px rgba(var(--mbs-primary-deep-rgb), .18));
+}
+.mbs-next-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--mbs-on-dark-border);
+}
+.mbs-next-label,
+.mbs-next-count {
+  font-size: var(--mbs-fs-label);
+  font-weight: var(--mbs-fw-bold);
+  letter-spacing: var(--mbs-tr-badge);
+  text-transform: uppercase;
+}
+.mbs-next-label { color: var(--mbs-accent-on-dark); }
+.mbs-next-count { color: var(--mbs-on-dark-70); }
+.mbs-next-head {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+.mbs-next-date {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  padding: 12px 0 10px;
+  border: 1px solid var(--mbs-accent-tile-border);
+  border-radius: var(--mbs-r-sm);
+  background: var(--mbs-accent-tile);
+}
+.mbs-next-day {
+  font-family: var(--mbs-font-serif);
+  font-size: 34px;
+  font-weight: var(--mbs-fw-bold);
+  line-height: 1;
+  color: var(--mbs-accent-on-dark);
+}
+.mbs-next-month {
+  margin-top: 6px;
+  font-size: var(--mbs-fs-label);
+  font-weight: var(--mbs-fw-bold);
+  letter-spacing: var(--mbs-tr-badge);
+  text-transform: uppercase;
+  color: var(--mbs-white);
+}
+.mbs-next-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.mbs-next h3 {
+  font-family: var(--mbs-font-serif);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: var(--mbs-fw-bold);
+  line-height: 1.15;
+  letter-spacing: var(--mbs-tr-title);
+  margin: 0;
+  text-wrap: balance;
+}
+.mbs-next h3 a { color: var(--mbs-white); text-decoration: none; }
+.mbs-next h3 a:hover { text-decoration: underline; text-decoration-color: var(--mbs-accent); text-underline-offset: 4px; }
+.mbs-next-sub {
+  margin: 8px 0 0;
+  font-size: var(--mbs-fs-ui);
+  font-weight: var(--mbs-fw-semibold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mbs-accent-on-dark);
+}
+.mbs-next-teaser {
+  margin: 22px 0 18px;
+  font-size: var(--mbs-fs-body);
+  line-height: 1.7;
+  color: var(--mbs-on-dark-70);
+}
+.mbs-next-meta {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: var(--mbs-fs-ui);
+  color: var(--mbs-white);
+}
+.mbs-next-meta li { display: inline-flex; align-items: center; gap: 8px; }
+.mbs-next-meta svg { color: var(--mbs-accent-on-dark); }
+.mbs-next-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 520px) {
+  .mbs-next-head { gap: 16px; }
+  .mbs-next-date { width: 64px; }
+  .mbs-next-day { font-size: 28px; }
+  .mbs-next-actions > * { flex: 1 1 100%; }
+}
+
+/* ── Event page (/register/?for=<id>) ───────────────────────────────────────
+   Pine hero with the date card, then content beside a sticky "at a glance"
+   box, then the form on cream. */
+.mbs-evt-hero {
+  background: var(--mbs-primary);
+  color: var(--mbs-white);
+}
+.mbs-evt-hero-inner {
+  max-width: calc(var(--mbs-content-max) + 2 * var(--mbs-gutter));
+  margin: 0 auto;
+  padding: var(--mbs-sp-6) var(--mbs-gutter) var(--mbs-sp-8);
+}
+.mbs-evt-back {
+  display: inline-block;
+  margin-bottom: var(--mbs-sp-6);
+  font-size: var(--mbs-fs-ui);
+  color: var(--mbs-on-dark-70);
+  text-decoration: none;
+}
+.mbs-evt-back:hover { color: var(--mbs-white); text-decoration: underline; }
+.mbs-evt-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: end;
+}
+.mbs-evt-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.mbs-evt-hero h1 {
+  font-family: var(--mbs-font-serif);
+  font-size: var(--mbs-fs-display);
+  font-weight: var(--mbs-fw-bold);
+  line-height: 1.05;
+  letter-spacing: var(--mbs-tr-title);
+  color: var(--mbs-white);
+  margin: 0;
+  text-wrap: balance;
+}
+.mbs-evt-sub {
+  margin: 16px 0 0;
+  font-size: var(--mbs-fs-body-sm);
+  font-weight: var(--mbs-fw-semibold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mbs-accent-on-dark);
+}
+.mbs-evt-teaser {
+  max-width: 36em;
+  margin: 20px 0 0;
+  font-size: var(--mbs-fs-lead);
+  line-height: 1.7;
+  color: var(--mbs-on-dark-70);
+}
+.mbs-evt-hero-cta { margin-top: var(--mbs-sp-6); }
+.mbs-evt-datecard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 26px 24px;
+  border-radius: var(--mbs-r);
+  background: var(--mbs-primary-deep);
+  border: 1px solid var(--mbs-on-dark-border);
+}
+.mbs-evt-date-day {
+  font-family: var(--mbs-font-serif);
+  font-size: 64px;
+  font-weight: var(--mbs-fw-bold);
+  line-height: .9;
+  color: var(--mbs-accent);
+}
+.mbs-evt-date-month {
+  font-family: var(--mbs-font-serif);
+  font-size: 22px;
+  font-weight: var(--mbs-fw-semibold);
+  color: var(--mbs-white);
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--mbs-on-dark-border);
+}
+.mbs-evt-date-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--mbs-fs-body-sm);
+  line-height: 1.45;
+  color: var(--mbs-on-dark-70);
+}
+.mbs-evt-date-line svg { color: var(--mbs-accent-on-dark); margin-top: 2px; }
+
+.mbs-evt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+.mbs-evt-main { min-width: 0; }
+.mbs-evt-block + .mbs-evt-block {
+  margin-top: var(--mbs-sp-7);
+  padding-top: var(--mbs-sp-7);
+  border-top: 1px solid var(--mbs-border);
+}
+.mbs-evt-block h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: 26px;
+  font-weight: var(--mbs-fw-bold);
+  line-height: var(--mbs-lh-title);
+  color: var(--mbs-primary);
+  margin: 0 0 18px;
+}
+.mbs-evt-block h3 {
+  font-family: var(--mbs-font-sans);
+  font-size: var(--mbs-fs-h4);
+  font-weight: var(--mbs-fw-semibold);
+  color: var(--mbs-primary);
+  margin: 0 0 4px;
+}
+.mbs-evt-block p {
+  font-size: var(--mbs-fs-body);
+  line-height: var(--mbs-lh-prose);
+  color: var(--mbs-secondary);
+  margin: 0 0 14px;
+  max-width: 40em;
+}
+.mbs-evt-block p:last-child { margin-bottom: 0; }
+.mbs-evt-fine { font-size: var(--mbs-fs-ui) !important; color: var(--mbs-muted) !important; }
+
+/* Every box on the event page is the shared Card (white, hairline, r 12px,
+   shadow xs); these only lay out what sits inside it, in the site's card type:
+   Fraunces 18px titles, gold icons on top or in a soft gold tile. */
+.mbs-evt-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.mbs-evt-card-row { display: flex; gap: 18px; align-items: center; }
+.mbs-evt-card-row:has(> div) { align-items: flex-start; }
+.mbs-evt-block .mbs-evt-card-row h3,
+.mbs-evt-block .mbs-evt-venue h3,
+.mbs-evt-glance h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mbs-primary);
+  margin: 0;
+}
+.mbs-evt-block .mbs-evt-card-row p { font-size: 14px; line-height: 1.7; margin: 0; }
+.mbs-evt-block .mbs-evt-card-row > div h3 { margin-bottom: 4px; }
+.mbs-evt-tile {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--mbs-r-sm);
+  background: var(--mbs-accent-dim);
+  border: 1px solid var(--mbs-accent-border);
+  color: var(--mbs-accent-text);
+  font-family: var(--mbs-font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+.mbs-evt-tile--round { width: 56px; height: 56px; border-radius: 50%; }
+.mbs-evt-card-icon { color: var(--mbs-accent-text); margin-bottom: 14px; line-height: 1; }
+
+.mbs-evt-schedule { list-style: none; margin: 0 0 14px; padding: 0; }
+.mbs-evt-schedule li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: var(--mbs-fs-body);
+  color: var(--mbs-primary);
+  border-bottom: 1px dashed var(--mbs-border);
+}
+.mbs-evt-schedule li:last-child { border-bottom: 0; }
+.mbs-evt-schedule-time { font-weight: var(--mbs-fw-bold); color: var(--mbs-accent-text); }
+
+.mbs-evt-block .mbs-evt-speaker-role { font-size: var(--mbs-fs-ui); color: var(--mbs-muted); margin-bottom: 10px !important; }
+.mbs-evt-block .mbs-evt-venue h3 { margin-bottom: 8px; }
+.mbs-evt-block .mbs-evt-venue p { font-size: 14px; line-height: 1.7; margin-bottom: 6px; }
+.mbs-evt-venue a {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: var(--mbs-fs-ui);
+  font-weight: var(--mbs-fw-semibold);
+  color: var(--mbs-link);
+}
+.mbs-evt-venue a:hover { color: var(--mbs-link-hover); }
+
+.mbs-evt-aside { position: sticky; top: 96px; }
+.mbs-evt-glance h2 { margin-bottom: 10px; }
+.mbs-evt-glance dl { margin: 0 0 22px; }
+.mbs-evt-glance dl > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mbs-border);
+  font-size: var(--mbs-fs-ui);
+  line-height: 1.5;
+}
+.mbs-evt-glance dt { color: var(--mbs-muted); }
+.mbs-evt-glance dd { margin: 0; color: var(--mbs-primary); font-weight: var(--mbs-fw-semibold); }
+#anmeldung { scroll-margin-top: 72px; }
+
+@media (max-width: 900px) {
+  .mbs-evt-hero-grid,
+  .mbs-evt-layout { grid-template-columns: 1fr; }
+  .mbs-evt-hero-grid { align-items: start; }
+  .mbs-evt-datecard { max-width: 420px; }
+  /* After the content: the hero's date card already sits right above it. */
+  .mbs-evt-aside { position: static; }
+}
+@media (max-width: 520px) {
+  .mbs-evt-hero-cta > * { width: 100%; }
+  .mbs-evt-card-row { gap: 14px; }
+}
 </style>
 </head>
 <body>
@@ -38089,7 +38427,191 @@ __ds_ns.Timeline = __ds_scope.Timeline;
 </script>
 <script>
 // Generated by build/build.py from events.json, edit that file, not this one.
-window.MBS_EVENT_LIST = [];
+window.MBS_EVENT_LIST = [
+  {
+    "id": "kaminabend-2027-01",
+    "iso": "2027-01-14",
+    "time": "19:00–21:30",
+    "location": "Hochschule Fresenius, Campus München",
+    "address": "Infanteriestraße 11a, 80797 München",
+    "access": "all",
+    "registration": "open",
+    "en": {
+      "tag": "Fireside Chat",
+      "title": "Special Situations Investing",
+      "subtitle": "Expert insights from private equity",
+      "teaser": "An experienced private equity investor shows how to invest in companies in special situations, from crisis to fresh start. With a case to work through together.",
+      "about": "For our first fireside chat we bring practice onto campus. An experienced private equity investor takes us into the world of special situations: companies in crisis, in upheaval or in an exceptional position, where the usual valuation logic stops working. Using a real case, we work out together how an investor assesses a situation like this, puts a value on it and sets the company up again after the deal.",
+      "expect": "A short talk with a case to think through, an open career Q&A, and time afterwards to talk in a small group.",
+      "audience": "Students from every Munich university who are interested in private equity, investment banking, restructuring or consulting. Some finance basics help, but you don't need any prior knowledge. Members and guests are both welcome.",
+      "topics": [
+        "What are special situations?",
+        "How do you value a company in crisis?",
+        "How do you set it up again after the deal?"
+      ],
+      "plus": "Career Q&A: what you need in PE, what university doesn't teach you, and how to get in.",
+      "schedule": [
+        [
+          "18:45",
+          "Doors open"
+        ],
+        [
+          "19:00",
+          "Welcome from Isar Case Club"
+        ],
+        [
+          "19:10",
+          "Talk: Special Situations Investing"
+        ],
+        [
+          "19:45",
+          "Case to work through together"
+        ],
+        [
+          "20:30",
+          "Career Q&A"
+        ],
+        [
+          "21:00",
+          "Networking over drinks"
+        ]
+      ],
+      "speaker": {
+        "name": "[Speaker name]",
+        "role": "[Role, fund]",
+        "bio": "[Short bio: two or three sentences on career path and focus. Added once the speaker has approved it.]"
+      },
+      "details": [
+        [
+          "Language",
+          "German"
+        ],
+        [
+          "Cost",
+          "Free"
+        ],
+        [
+          "Dress code",
+          "[Business casual]"
+        ],
+        [
+          "Places",
+          "Limited, confirmed by email"
+        ]
+      ],
+      "venueNote": "We'll send you the exact room with your confirmation email.",
+      "faq": [
+        {
+          "q": "Does it cost anything?",
+          "a": "No. Like every Isar Case Club event, the fireside chat is free."
+        },
+        {
+          "q": "Do I need to be a member?",
+          "a": "No. Members and guests register through the same form."
+        },
+        {
+          "q": "Do I need a finance background?",
+          "a": "No. We explain the basics along the way. If terms like EBITDA or enterprise value already mean something to you, you'll get even more out of the case."
+        },
+        {
+          "q": "Is my registration a confirmed place?",
+          "a": "Not yet. Places are limited. We check every registration and email you to let you know whether you have a place."
+        },
+        {
+          "q": "What if I can't make it after all?",
+          "a": "Please send us a short email so we can give your place to someone else."
+        }
+      ]
+    },
+    "de": {
+      "tag": "Kaminabend",
+      "title": "Special Situations Investing",
+      "subtitle": "Expert Insights aus dem Private Equity",
+      "teaser": "Ein erfahrener Investor aus dem Private Equity zeigt, wie man in Unternehmen in Sondersituationen investiert, von der Krise bis zum Neustart. Mit einem Case zum Mitdenken.",
+      "about": "Bei unserem ersten Kaminabend holen wir die Praxis an den Campus. Ein erfahrener Investor aus dem Private Equity nimmt uns mit in die Welt der Special Situations: Unternehmen in der Krise, im Umbruch oder in einer Sondersituation, bei denen die übliche Bewertungslogik nicht mehr greift. Anhand eines echten Cases erarbeiten wir gemeinsam, wie ein Investor so eine Situation einschätzt, bewertet und das Unternehmen nach dem Kauf neu aufstellt.",
+      "expect": "Ein Impulsvortrag mit Case zum Mitdenken, ein offenes Karriere-Q&A und danach Zeit für Gespräche in kleiner Runde.",
+      "audience": "Studierende aller Münchner Hochschulen, die sich für Private Equity, Investment Banking, Restructuring oder Consulting interessieren. Finance-Grundlagen helfen, Vorwissen brauchst du aber keins. Mitglieder und Gäste sind gleichermaßen willkommen.",
+      "topics": [
+        "Was sind Special Situations?",
+        "Wie bewertet man ein Unternehmen in der Krise?",
+        "Wie stellt man es nach dem Kauf neu auf?"
+      ],
+      "plus": "Karriere-Q&A: was ihr im PE braucht, was die Uni nicht lehrt, und wie ihr reinkommt.",
+      "schedule": [
+        [
+          "18:45",
+          "Einlass"
+        ],
+        [
+          "19:00",
+          "Begrüßung durch den Isar Case Club"
+        ],
+        [
+          "19:10",
+          "Impulsvortrag: Special Situations Investing"
+        ],
+        [
+          "19:45",
+          "Case zum Mitdenken"
+        ],
+        [
+          "20:30",
+          "Karriere-Q&A"
+        ],
+        [
+          "21:00",
+          "Networking bei Getränken"
+        ]
+      ],
+      "speaker": {
+        "name": "[Name des Speakers]",
+        "role": "[Position, Fonds]",
+        "bio": "[Kurzbio: zwei bis drei Sätze zu Werdegang und Schwerpunkten. Wird ergänzt, sobald der Speaker sie freigegeben hat.]"
+      },
+      "details": [
+        [
+          "Sprache",
+          "Deutsch"
+        ],
+        [
+          "Kosten",
+          "Kostenlos"
+        ],
+        [
+          "Dresscode",
+          "[Business Casual]"
+        ],
+        [
+          "Plätze",
+          "Begrenzt, Zusage per E-Mail"
+        ]
+      ],
+      "venueNote": "Den genauen Raum schicken wir dir mit der Zusage per E-Mail.",
+      "faq": [
+        {
+          "q": "Kostet die Teilnahme etwas?",
+          "a": "Nein. Wie jedes Event des Isar Case Club ist der Kaminabend kostenlos."
+        },
+        {
+          "q": "Muss ich Mitglied sein?",
+          "a": "Nein. Mitglieder und Gäste melden sich über dasselbe Formular an."
+        },
+        {
+          "q": "Brauche ich Vorwissen in Finance?",
+          "a": "Nein. Die Grundlagen erklären wir unterwegs. Wenn dir Begriffe wie EBITDA oder Enterprise Value schon etwas sagen, holst du aus dem Case noch mehr heraus."
+        },
+        {
+          "q": "Ist meine Anmeldung schon ein fester Platz?",
+          "a": "Noch nicht. Die Plätze sind begrenzt. Wir prüfen jede Anmeldung und schreiben dir per E-Mail, ob du einen Platz hast."
+        },
+        {
+          "q": "Was, wenn ich doch nicht kann?",
+          "a": "Schreib uns bitte kurz eine E-Mail, damit wir deinen Platz weitergeben können."
+        }
+      ]
+    }
+  }
+];
 
 </script>
 <script>
@@ -38138,11 +38660,13 @@ function mbsEvents(lang) {
   return MBS_EVENTS.slice().sort((a, b) => a.iso.localeCompare(b.iso)).map(e => {
     const d = new Date(e.iso + 'T00:00:00');
     return {
-      id: e.id, iso: e.iso, time: e.time, location: e.location,
+      id: e.id, iso: e.iso, time: e.time, location: e.location, address: e.address || '',
       access: e.access, registration: e.registration,
       ...e[lang],
       day: String(d.getDate()),
       month: d.toLocaleDateString(locale, { month: 'short' }),
+      monthLong: d.toLocaleDateString(locale, { month: 'long' }),
+      weekday: d.toLocaleDateString(locale, { weekday: 'long' }),
       date: d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
       capacity: e.capacity ? e.capacity + places : '',
       price: free
@@ -38173,6 +38697,8 @@ const MBS_LEGAL_IMPRESSUM = `
 Asternstraße 3
 82152 Krailling
 Deutschland
+
+Der Isar Case Club ist ein Format der Munich Business Society e.V.
 
 ### Vertreten durch den Vorstand
 
@@ -38503,6 +39029,7 @@ window.MBS_CONTENT = {
       seeEvents: "See what's coming up", howJoin: 'How joining works',
       whyLabel: 'Why we exist', whyTitle: 'The first cross-university case club for all of Munich',
       whyP1: "Every Munich university has strong people and its own bubble. Most case-solving and networking clubs are tied to a single university, showing one university's talent, not the whole city's. So students only ever meet their own seminar group. Good formats exist, but they tend to cost money, filter early, or cover just one narrow field.",
+      whyFormat: 'Isar Case Club is a format of Munich Business Society e.V.',
       whyP2: "ICC exists to close that gap: one free, cross-university case club with a broad focus on real business problems. We're deliberately not owned by one university. Whichever lecture hall you sit in, you apply on the same terms, and it never costs anything.",
       pillarsLabel: 'What you get', pillarsTitle: 'What you get out of it',
       caseTitle: 'What is a case?',
@@ -38546,7 +39073,10 @@ window.MBS_CONTENT = {
       empty: 'Nothing on the calendar yet. The first events are being scheduled now, check back soon or join the list to hear first.',
       emptyTitle: 'The first events are being planned',
       emptyText: 'Dates appear here as soon as they’re confirmed. Subscribe to the newsletter to hear first, or get in touch if you have a question.',
-      notifyBtn: 'Notify me →', contactBtn: 'Get in touch →'
+      notifyBtn: 'Notify me →', contactBtn: 'Get in touch →',
+      nextLabel: 'Next event', details: 'Details & registration →', detailsOnly: 'Event details →', quick: 'Quick view',
+      today: 'Today', inDays: n => n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'In ' + n + ' days',
+      moreLabel: 'Also coming up', moreTitle: 'More dates', pastLabel: 'Past events'
     },
     network: {
       subtitle: "Isar Case Club isn't attached to a university. It's attached to a city.",
@@ -38770,6 +39300,12 @@ window.MBS_CONTENT = {
         event_closed: 'Registration for this event is now closed.',
         event_members_only: 'This event is for members only.'
       },
+      page: { back: '← All events', cta: 'Register now →', about: 'What it’s about', topics: 'What we’ll talk about',
+        plus: 'Plus', schedule: 'Schedule', scheduleNote: 'Times may still shift slightly.', speaker: 'Speaker',
+        who: 'Who it’s for', venue: 'Venue', route: 'Plan your route →', faq: 'Questions & answers',
+        glance: 'At a glance', date: 'Date', time: 'Time', place: 'Venue',
+        formLabel: 'Registration', formTitle: 'Save your place', formDesc: 'Takes two minutes. We check every registration and email you to let you know whether you have a place.',
+        closedNote: 'Registration for this event is closed.' },
       successTitle: 'Your registration is in',
       successText: "This isn't a confirmed place yet. We'll email you to let you know whether you have a place."
     },
@@ -38890,6 +39426,7 @@ window.MBS_CONTENT = {
       seeEvents: 'Zu den Terminen', howJoin: 'So läuft die Bewerbung',
       whyLabel: 'Warum es uns gibt', whyTitle: 'Der erste hochschulübergreifende Case Club für ganz München',
       whyP1: 'Jede Münchner Hochschule hat starke Leute und ihre eigene Blase. Die meisten Case- und Networking-Clubs sind an eine einzelne Hochschule gebunden: Sie zeigen die Talente einer Uni, nicht die der ganzen Stadt. Studierende treffen so immer nur ihre eigene Seminargruppe. Gute Case- und Networking-Angebote gibt es, aber sie kosten meist Geld, filtern früh aus oder decken nur ein einzelnes Themenfeld ab.',
+      whyFormat: 'Der Isar Case Club ist ein Format der Munich Business Society e.V.',
       whyP2: 'Der ICC schließt genau diese Lücke: ein kostenloser, hochschulübergreifender Case Club mit breitem Fokus auf echte Wirtschaftsprobleme. Wir gehören bewusst keiner einzelnen Hochschule. Egal, in welchem Hörsaal du sitzt, du bewirbst dich zu denselben Bedingungen, und es kostet dich nie etwas.',
       pillarsLabel: 'Was du bekommst', pillarsTitle: 'Was du davon hast',
       caseTitle: 'Was ist ein Case?',
@@ -38932,7 +39469,10 @@ window.MBS_CONTENT = {
       empty: 'Noch nichts im Kalender. Die ersten Termine werden gerade geplant, schau bald wieder vorbei oder trag dich in die Liste ein, um es zuerst zu erfahren.',
       emptyTitle: 'Die ersten Events werden gerade geplant',
       emptyText: 'Termine erscheinen hier, sobald sie feststehen. Abonniere den Newsletter, um es zuerst zu erfahren, oder melde dich bei uns, wenn du Fragen hast.',
-      notifyBtn: 'Benachrichtige mich →', contactBtn: 'Kontakt aufnehmen →'
+      notifyBtn: 'Benachrichtige mich →', contactBtn: 'Kontakt aufnehmen →',
+      nextLabel: 'Nächstes Event', details: 'Details & Anmeldung →', detailsOnly: 'Zum Event →', quick: 'Kurzinfo',
+      today: 'Heute', inDays: n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : 'In ' + n + ' Tagen',
+      moreLabel: 'Außerdem geplant', moreTitle: 'Weitere Termine', pastLabel: 'Vergangene Events'
     },
     network: {
       subtitle: 'Der Isar Case Club hängt nicht an einer Hochschule. Er hängt an einer Stadt.',
@@ -39154,6 +39694,12 @@ window.MBS_CONTENT = {
         event_closed: 'Die Anmeldung für dieses Event ist inzwischen geschlossen.',
         event_members_only: 'Dieses Event ist nur für Mitglieder.'
       },
+      page: { back: '← Alle Events', cta: 'Jetzt anmelden →', about: 'Worum es geht', topics: 'Worüber wir sprechen',
+        plus: 'Plus', schedule: 'Ablauf', scheduleNote: 'Die Zeiten können sich noch leicht verschieben.', speaker: 'Speaker',
+        who: 'Für wen', venue: 'Ort', route: 'Route planen →', faq: 'Fragen & Antworten',
+        glance: 'Auf einen Blick', date: 'Datum', time: 'Uhrzeit', place: 'Ort',
+        formLabel: 'Anmeldung', formTitle: 'Sichere dir deinen Platz', formDesc: 'Dauert zwei Minuten. Wir prüfen jede Anmeldung und schreiben dir per E-Mail, ob du einen Platz hast.',
+        closedNote: 'Die Anmeldung für dieses Event ist geschlossen.' },
       successTitle: 'Deine Anmeldung ist eingegangen',
       successText: 'Das ist noch keine feste Zusage. Wir schreiben dir per E-Mail, ob du einen Platz hast.'
     },
@@ -40293,6 +40839,7 @@ function HomeScreen({ C }) {
       <Section>
         <div data-reveal style={{ maxWidth: 'var(--mbs-prose-max)' }}>
           <SectionHeading label={H.whyLabel} title={H.whyTitle} />
+          <p style={{ fontSize: '15px', lineHeight: 1.8, marginBottom: '20px', fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-primary)' }}>{H.whyFormat}</p>
           <p style={{ fontSize: '15px', lineHeight: 1.8, marginBottom: '20px' }}>{H.whyIntro}</p>
           <p style={{ fontSize: '15px', lineHeight: 1.8, marginBottom: '20px' }}>{H.whyP1}</p>
           <p style={{ fontSize: '15px', lineHeight: 1.8, margin: 0 }}>{H.whyP2}</p>
@@ -40514,15 +41061,24 @@ const { Button, Badge, Card, SectionHeading, StatTile, Avatar, Icon,
   EventListItem, MemberCard, ProfileCard, FaqItem, Timeline, DataTable, Modal,
   Section } = window.MBSDesignSystem_f206f7;
 
-function MonthCalendar({ events, weekdays, prevLabel, nextLabel, emptyLabel, locale, onSelect }) {
+/* Munich's date as YYYY-MM-DD, whatever the visitor's time zone (same rule as
+   window.MBS_EVENT_STATE). */
+const munichToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' });
+const daysUntil = iso => Math.round((new Date(iso + 'T00:00:00Z') - new Date(munichToday() + 'T00:00:00Z')) / 86400000);
+const eventUrl = id => ROUTES.register + '?for=' + encodeURIComponent(id);
+
+function MonthCalendar({ events, weekdays, prevLabel, nextLabel, emptyLabel, todayLabel, locale, onSelect }) {
   const dated = React.useMemo(() => events
     .filter(e => e.iso)
     .map(e => ({ ...e, date: new Date(e.iso + 'T00:00:00') }))
     .sort((a, b) => a.date - b.date), [events]);
 
+  const today = munichToday();
+
+  /* Open on the month of the next event; with none ahead, on this month. */
   const [viewDate, setViewDate] = React.useState(() => {
-    const first = dated[0];
-    const base = first ? first.date : new Date();
+    const next = dated.find(e => e.iso >= today);
+    const base = next ? next.date : new Date(today + 'T00:00:00');
     return new Date(base.getFullYear(), base.getMonth(), 1);
   });
 
@@ -40564,9 +41120,13 @@ function MonthCalendar({ events, weekdays, prevLabel, nextLabel, emptyLabel, loc
         {cells.map((d, i) => {
           if (d === null) return <span key={'b' + i} className="mbs-calendar-cell is-blank" aria-hidden="true" />;
           const ev = byDay[d];
-          if (!ev) return <span key={d} className="mbs-calendar-cell">{d}</span>;
+          const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const isToday = iso === today;
+          const cls = 'mbs-calendar-cell' + (isToday ? ' is-today' : '') + (ev && iso < today ? ' is-past' : '');
+          if (!ev) return <span key={d} className={cls} aria-current={isToday ? 'date' : undefined}
+            title={isToday ? todayLabel : undefined}>{d}</span>;
           return (
-            <button key={d} type="button" className="mbs-calendar-cell has-event"
+            <button key={d} type="button" className={cls + ' has-event'} aria-current={isToday ? 'date' : undefined}
               onClick={() => onSelect(ev.id)} aria-label={d + ' ' + monthLabel + ', ' + ev.title}>
               <span>{d}</span>
               <span className="mbs-calendar-dot" aria-hidden="true" />
@@ -40580,8 +41140,57 @@ function MonthCalendar({ events, weekdays, prevLabel, nextLabel, emptyLabel, loc
   );
 }
 
+/* The next event beside the calendar: the one thing most visitors came for. */
+function NextEvent({ C, ev, openEvent }) {
+  const E = C.calendarPage;
+  const n = daysUntil(ev.iso);
+  return (
+    <article className="mbs-next" data-on-navy="">
+      <div className="mbs-next-top">
+        <span className="mbs-next-label">{E.nextLabel}</span>
+        <span className="mbs-next-count">{E.inDays(n)}</span>
+      </div>
+      <div className="mbs-next-head">
+        <div className="mbs-next-date" aria-hidden="true">
+          <span className="mbs-next-day mbs-tabular">{ev.day}</span>
+          <span className="mbs-next-month">{ev.month}</span>
+        </div>
+        <div>
+          <div className="mbs-next-badges">
+            {ev.tag && <Badge variant="gold">{ev.tag}</Badge>}
+            {ev.access === 'members' && <Badge variant="gold">{C.ui.dialog.members}</Badge>}
+          </div>
+          <h3><a href={eventUrl(ev.id)}>{ev.title}</a></h3>
+          {ev.subtitle && <p className="mbs-next-sub">{ev.subtitle}</p>}
+        </div>
+      </div>
+      <p className="mbs-next-teaser">{ev.teaser}</p>
+      <ul className="mbs-next-meta">
+        <li><Icon name="calendar" size="15px" />{ev.weekday}, {ev.date}</li>
+        <li><Icon name="clock" size="15px" />{ev.time}</li>
+        <li><Icon name="pin" size="15px" />{ev.location}</li>
+      </ul>
+      <div className="mbs-next-actions">
+        <Button variant="gold" href={eventUrl(ev.id)}>{window.MBS_EVENT_STATE(ev) === 'open' ? E.details : E.detailsOnly}</Button>
+        <Button variant="onNavy" onClick={() => openEvent(ev.id)}>{E.quick}</Button>
+      </div>
+    </article>
+  );
+}
+
 function CalendarScreen({ C, openEvent }) {
   const E = C.calendarPage;
+  const today = munichToday();
+  const upcoming = C.events.filter(e => e.iso >= today);
+  const past = C.events.filter(e => e.iso < today).reverse();
+  const next = upcoming[0];
+  const later = upcoming.slice(1);
+  const row = e => (
+    <EventListItem key={e.id} day={e.day} month={e.month} title={e.title} tag={e.tag}
+      location={e.location} time={e.time} status={C.ui.dialog[window.MBS_EVENT_STATE(e)]}
+      onClick={() => openEvent(e.id)}>{e.teaser}</EventListItem>
+  );
+
   return (
     <div>
       <PageHeader title={C.title.calendar} subtitle={E.subtitle} />
@@ -40589,21 +41198,37 @@ function CalendarScreen({ C, openEvent }) {
       {C.events.length ? (
         <>
           <Section>
-            <SectionHeading label={E.calLabel} title={E.calTitle} style={{ marginBottom: '32px' }} />
-            <MonthCalendar events={C.events} weekdays={E.weekdays} prevLabel={E.prevMonth}
-              nextLabel={E.nextMonth} emptyLabel={E.noEvents} locale={C.locale} onSelect={openEvent} />
-          </Section>
-
-          <Section tone="alt">
-            <SectionHeading label={E.label} title={E.title} style={{ marginBottom: '40px' }} />
-            <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {C.events.map(e => (
-                <EventListItem key={e.id} day={e.day} month={e.month} title={e.title} tag={e.tag}
-                  location={e.location} time={e.time} status={C.ui.dialog[window.MBS_EVENT_STATE(e)]}
-                  onClick={() => openEvent(e.id)}>{e.teaser}</EventListItem>
-              ))}
+            <SectionHeading title={E.title} style={{ marginBottom: '8px' }} />
+            <div className="mbs-cal-layout">
+              <MonthCalendar events={C.events} weekdays={E.weekdays} prevLabel={E.prevMonth}
+                nextLabel={E.nextMonth} emptyLabel={E.noEvents} todayLabel={E.today} locale={C.locale}
+                onSelect={openEvent} />
+              {next ? <NextEvent C={C} ev={next} openEvent={openEvent} /> : (
+                <div className="mbs-cal-empty mbs-cal-empty--side">
+                  <h2>{E.emptyTitle}</h2>
+                  <p>{E.emptyText}</p>
+                  <div className="mbs-cal-empty-actions">
+                    <Button variant="gold" href="#newsletter">{E.notifyBtn}</Button>
+                  </div>
+                </div>
+              )}
             </div>
           </Section>
+
+          {(later.length > 0 || past.length > 0) && (
+            <Section tone="alt">
+              {later.length > 0 && <>
+                <SectionHeading title={E.moreTitle} style={{ marginBottom: '8px' }} />
+                <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: past.length ? '56px' : 0 }}>
+                  {later.map(row)}
+                </div>
+              </>}
+              {past.length > 0 && <>
+                <SectionHeading title={E.pastLabel} style={{ marginBottom: '8px' }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>{past.map(row)}</div>
+              </>}
+            </Section>
+          )}
         </>
       ) : (
         /* Before the first event is announced: one honest block, not an empty

@@ -22,14 +22,14 @@
 <!-- The design system's parts are linked one by one rather than through
      styles.css, whose @imports carry no version: a cached tokens file would
      otherwise outlive a rebuild that renames its variables. -->
-<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=3fa738c089">
-<link rel="stylesheet" href="/design-system/tokens/colors.css?v=3fa738c089">
-<link rel="stylesheet" href="/design-system/tokens/typography.css?v=3fa738c089">
-<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=3fa738c089">
-<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=3fa738c089">
-<link rel="stylesheet" href="/design-system/tokens/motion.css?v=3fa738c089">
-<link rel="stylesheet" href="/design-system/base.css?v=3fa738c089">
-<link rel="stylesheet" href="/site.css?v=3fa738c089">
+<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/design-system/tokens/colors.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/design-system/tokens/typography.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/design-system/tokens/motion.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/design-system/base.css?v=8cdcaa8510">
+<link rel="stylesheet" href="/site.css?v=8cdcaa8510">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 </head>
 <body>
@@ -38,10 +38,10 @@
 <script src="/vendor/react.development.js"></script>
 <script src="/vendor/react-dom.development.js"></script>
 <script src="/vendor/babel.min.js"></script>
-<script src="/design-system/_ds_bundle.js?v=3fa738c089"></script>
-<script src="/screens/events.js?v=3fa738c089"></script>
-<script src="/screens/data.js?v=3fa738c089"></script>
-<script src="/site.js?v=3fa738c089"></script>
+<script src="/design-system/_ds_bundle.js?v=8cdcaa8510"></script>
+<script src="/screens/events.js?v=8cdcaa8510"></script>
+<script src="/screens/data.js?v=8cdcaa8510"></script>
+<script src="/site.js?v=8cdcaa8510"></script>
 <script type="text/babel" data-presets="react">
 /* ICC site patches — loaded ahead of every screen, patches the design system in place.
  *
@@ -1061,22 +1061,175 @@ function validateRegister(data, ev, J, R) {
   return errors;
 }
 
-function RegisterEventSummary({ C, ev, showChange }) {
-  const R = C.register;
-  const meta = { display: 'inline-flex', alignItems: 'center', gap: '8px' };
+/* [Bracketed] text in events.json is a board fill-in: it renders with the
+   dashed placeholder underline (.mbs-ph), same convention as everywhere else. */
+function withPh(text) {
+  if (typeof text !== 'string' || text.indexOf('[') < 0) return text;
+  return text.split(/(\[[^\]]*\])/).map((part, i) => part.startsWith('[')
+    ? <span key={i} className="mbs-ph" style={{ whiteSpace: 'normal' }}>{part}</span>
+    : <React.Fragment key={i}>{part}</React.Fragment>);
+}
+
+/* The event page: /register/?for=<id>. Everything an attendee needs before
+   deciding, then the form. The optional parts (topics, schedule, speaker, …)
+   only show when events.json has them. */
+function EventPage({ C, ev, state }) {
+  const P = C.register.page;
+  const dlg = C.ui.dialog;
+  const mapsUrl = 'https://www.google.com/maps/search/?api=1&query='
+    + encodeURIComponent([ev.location, ev.address].filter(Boolean).join(', '));
+  const facts = [
+    [P.date, ev.weekday + ', ' + ev.date],
+    [P.time, ev.time],
+    [P.place, ev.location],
+    ...(ev.details || [])
+  ];
+  const cta = state === 'open'
+    ? <Button variant="gold" block href="#anmeldung">{P.cta}</Button>
+    : <Button variant="gold" block disabled>{dlg[state]}</Button>;
+
   return (
-    <div data-on-navy="" className="mbs-reg-summary">
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-        {ev.tag && <Badge variant="gold">{ev.tag}</Badge>}
-        {ev.access === 'members' && <Badge variant="gold">{C.ui.dialog.members}</Badge>}
-      </div>
-      <h2>{ev.title}</h2>
-      <div className="mbs-reg-meta">
-        <span style={meta}><Icon name="calendar" size="15px" />{ev.date}</span>
-        <span style={meta}><Icon name="clock" size="15px" />{ev.time}</span>
-        <span style={meta}><Icon name="pin" size="15px" />{ev.location}</span>
-      </div>
-      {showChange && <a href={ROUTES.register}>{R.change}</a>}
+    <div>
+      <header className="mbs-evt-hero" data-on-navy="">
+        <div className="mbs-evt-hero-inner">
+          <a className="mbs-evt-back" href={ROUTES.calendar}>{P.back}</a>
+          <div className="mbs-evt-hero-grid">
+            <div>
+              <div className="mbs-evt-badges">
+                {ev.tag && <Badge variant="gold">{ev.tag}</Badge>}
+                {ev.access === 'members' && <Badge variant="gold">{dlg.members}</Badge>}
+              </div>
+              <h1>{ev.title}</h1>
+              {ev.subtitle && <p className="mbs-evt-sub">{ev.subtitle}</p>}
+              <p className="mbs-evt-teaser">{ev.teaser}</p>
+              <div className="mbs-evt-hero-cta">
+                {state === 'open'
+                  ? <Button variant="gold" size="lg" href="#anmeldung">{P.cta}</Button>
+                  : <Badge variant="tag">{dlg[state]}</Badge>}
+              </div>
+            </div>
+            <div className="mbs-evt-datecard">
+              <span className="mbs-evt-date-day mbs-tabular">{ev.day}</span>
+              <span className="mbs-evt-date-month">{ev.monthLong} {ev.iso.slice(0, 4)}</span>
+              <span className="mbs-evt-date-line"><Icon name="calendar" size="15px" />{ev.weekday}</span>
+              <span className="mbs-evt-date-line"><Icon name="clock" size="15px" />{ev.time}</span>
+              <span className="mbs-evt-date-line"><Icon name="pin" size="15px" />{ev.location}</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <Section>
+        <div className="mbs-evt-layout">
+          <div className="mbs-evt-main">
+            <section className="mbs-evt-block">
+              <h2>{P.about}</h2>
+              <p>{ev.about}</p>
+              <p>{ev.expect}</p>
+            </section>
+
+            {ev.topics && (
+              <section className="mbs-evt-block">
+                <h2>{P.topics}</h2>
+                <ol className="mbs-evt-topics">
+                  {ev.topics.map((t, i) => (
+                    <li key={i}>
+                      <Card padding="20px 24px" hover={false} className="mbs-evt-card-row">
+                        <span className="mbs-evt-tile mbs-tabular" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                        <h3>{withPh(t)}</h3>
+                      </Card>
+                    </li>
+                  ))}
+                </ol>
+                {ev.plus && (
+                  <Card padding="20px 24px" hover={false} className="mbs-evt-card-row" style={{ marginTop: '12px' }}>
+                    <span className="mbs-evt-tile" aria-hidden="true"><Icon name="mic" size="18px" /></span>
+                    <p><Badge variant="gold" style={{ marginRight: '8px' }}>{P.plus}</Badge>{withPh(ev.plus)}</p>
+                  </Card>
+                )}
+              </section>
+            )}
+
+            {ev.schedule && (
+              <section className="mbs-evt-block">
+                <h2>{P.schedule}</h2>
+                <ol className="mbs-evt-schedule">
+                  {ev.schedule.map(([time, label], i) => (
+                    <li key={i}><span className="mbs-evt-schedule-time mbs-tabular">{time}</span><span>{withPh(label)}</span></li>
+                  ))}
+                </ol>
+                <p className="mbs-evt-fine">{P.scheduleNote}</p>
+              </section>
+            )}
+
+            {ev.speaker && (
+              <section className="mbs-evt-block">
+                <h2>{P.speaker}</h2>
+                <Card padding="28px" hover={false} className="mbs-evt-card-row">
+                  <span className="mbs-evt-tile mbs-evt-tile--round" aria-hidden="true"><Icon name="users" size="22px" /></span>
+                  <div>
+                    <h3>{withPh(ev.speaker.name)}</h3>
+                    {ev.speaker.role && <p className="mbs-evt-speaker-role">{withPh(ev.speaker.role)}</p>}
+                    {ev.speaker.bio && <p>{withPh(ev.speaker.bio)}</p>}
+                  </div>
+                </Card>
+              </section>
+            )}
+
+            <section className="mbs-evt-block">
+              <h2>{P.who}</h2>
+              <p>{ev.audience}</p>
+            </section>
+
+            <section className="mbs-evt-block">
+              <h2>{P.venue}</h2>
+              <Card padding="28px" hover={false} className="mbs-evt-venue">
+                <div className="mbs-evt-card-icon" aria-hidden="true"><Icon name="pin" size="24px" /></div>
+                <h3>{ev.location}</h3>
+                {ev.address && <p>{ev.address}</p>}
+                {ev.venueNote && <p className="mbs-evt-fine">{withPh(ev.venueNote)}</p>}
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer">{P.route}</a>
+              </Card>
+            </section>
+
+            {ev.faq && (
+              <section className="mbs-evt-block">
+                <h2>{P.faq}</h2>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {ev.faq.map((f, i) => <FaqItem key={i} question={f.q}>{withPh(f.a)}</FaqItem>)}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <aside className="mbs-evt-aside">
+            <Card padding="28px" hover={false} className="mbs-evt-glance">
+              <div className="mbs-evt-card-icon" aria-hidden="true"><Icon name="calendar" size="24px" /></div>
+              <h2>{P.glance}</h2>
+              <dl>
+                {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{withPh(v)}</dd></div>)}
+              </dl>
+              {cta}
+            </Card>
+          </aside>
+        </div>
+      </Section>
+
+      <Section tone="alt" id="anmeldung" className="mbs-evt-form-sec">
+        <div style={{ maxWidth: 'var(--mbs-form-max)', margin: '0 auto' }}>
+          <SectionHeading title={P.formTitle} desc={state === 'open' ? P.formDesc : undefined}
+            align="center" style={{ marginBottom: '36px' }} />
+          {state === 'open' ? <RegisterForm C={C} ev={ev} /> : (
+            <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
+              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '22px', margin: '0 0 8px' }}>
+                {state === 'full' ? C.register.fullTitle : C.register.closedTitle}
+              </h3>
+              <p style={{ fontSize: '14px', lineHeight: 1.8, margin: '0 0 24px' }}>{C.register.stateText}</p>
+              <Button variant="outline" href={ROUTES.calendar}>{C.register.allEvents}</Button>
+            </Card>
+          )}
+        </div>
+      </Section>
     </div>
   );
 }
@@ -1230,26 +1383,21 @@ function RegisterScreen({ C }) {
   const R = C.register;
   const open = C.events.filter(e => window.MBS_EVENT_STATE(e) === 'open');
   const ev = C.events.find(e => e.id === REGISTER_EVENT_ID);
-  const state = ev && window.MBS_EVENT_STATE(ev);
+
+  /* After the shell's own title effect, which runs later in the same commit. */
+  React.useEffect(() => {
+    if (!ev) return;
+    const t = setTimeout(() => { document.title = 'Isar Case Club, ' + ev.title; }, 0);
+    return () => clearTimeout(t);
+  }, [ev]);
+
+  if (ev) return <EventPage C={C} ev={ev} state={window.MBS_EVENT_STATE(ev)} />;
 
   return (
     <div>
       <PageHeader height={220} title={C.title.register} subtitle={R.subtitle} />
       <Section tone="alt">
-        {ev ? (
-          <div style={{ maxWidth: 'var(--mbs-form-max)', margin: '0 auto' }}>
-            <RegisterEventSummary C={C} ev={ev} showChange={open.some(e => e.id !== ev.id)} />
-            {state === 'open' ? <RegisterForm C={C} ev={ev} /> : (
-              <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
-                <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '22px', margin: '0 0 8px' }}>
-                  {state === 'full' ? R.fullTitle : R.closedTitle}
-                </h2>
-                <p style={{ fontSize: '14px', lineHeight: 1.8, margin: '0 0 24px' }}>{R.stateText}</p>
-                <Button variant="outline" href={ROUTES.calendar}>{R.allEvents}</Button>
-              </Card>
-            )}
-          </div>
-        ) : open.length ? (
+        {open.length ? (
           <div>
             <SectionHeading label={R.pickLabel} title={R.pickTitle} desc={REGISTER_EVENT_ID ? R.unknown : undefined}
               style={{ marginBottom: '32px' }} />
