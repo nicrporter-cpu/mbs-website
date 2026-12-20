@@ -108,12 +108,12 @@ function Page() {
   return (
     <div style={{ position: 'relative' }}>
       <a className="mbs-skip" href="#main">{C.ui.skip}</a>
-      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/mbs-logo-horizontal-white.png"
+      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/icc-logo.svg" logoShortSrc="/assets/icc-logo-short.svg"
         applyLabel={C.ui.join} lang={lang} setLang={setLang} ui={C.ui} />
       <main id="main">
         __SCREEN__
       </main>
-      <SiteFooter descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
+      <SiteFooter logoSrc="/assets/icc-logo.svg" logoAlt="Isar Case Club" descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
         newsletter={C.ui.newsletter} inPrep={C.ui.inPrep}
         copyright={C.ui.copyright} tagline={C.brand.tagline} />
       {ev && (
@@ -152,8 +152,15 @@ PAGE = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, __TITLE__</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0F2B1F">
+<meta property="og:image" content="https://munich-business-society.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Isar Case Club logo">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="__DESCRIPTION__">
 <!-- The design system's parts are linked one by one rather than through
      styles.css, whose @imports carry no version: a cached tokens file would

@@ -304,10 +304,17 @@ select { caret-color: var(--mbs-accent-text); }
   flex-shrink: 0;
   text-decoration: none;
 }
+.mbs-nav-brand picture { display: block; }
 .mbs-nav-brand img {
-  height: 46px;
+  /* Main logo: the stacked name needs every pixel the 72px bar allows while
+     keeping clear space above and below. */
+  height: 50px;
   width: auto;
   display: block;
+}
+@media (max-width: 600px) {
+  /* Short ICC mark: same cap height as the main logo's ICC. */
+  .mbs-nav-brand img { height: 30px; }
 }
 .mbs-nav-links {
   display: flex;

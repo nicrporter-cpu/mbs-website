@@ -66,12 +66,13 @@ site.js                      nav id → filename routing, ?event= deep link
 screens/_patches.jsx         site fixes to design-system components (see below)
 screens/                     the design system's screen sources (JSX) + data.js
 design-system/               styles.css, base.css, tokens/, _ds_bundle.js
-assets/                      MBS logos
+assets/                      ICC logos (SVG + PNG), favicon, social preview, photos
 fonts/fonts.css              Fraunces + DM Sans, embedded as data URIs
 vendor/                      react, react-dom, babel
 build/build.py               regenerates the pages from screens/
 build/build_single.py        bundles the whole site into one portable file
 build/extract_assets.py      re-extracts vendor/ and fonts/ from the design system
+build/make_logo.py           rebuilds the ICC logo SVGs from Fraunces (see its docstring)
 ```
 
 Each page inlines the patch layer, one screen, and a small shell (header, footer,

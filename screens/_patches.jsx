@@ -99,7 +99,7 @@ function LangSwitch({ lang, setLang, ui }) {
   );
 }
 
-function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
+function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
   const [open, setOpen] = React.useState(false);
   const toggleRef = React.useRef(null);
   const href = id => (R && R[id]) || '#';
@@ -117,7 +117,11 @@ function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Bus
   return (
     <nav className="mbs-nav" style={style} aria-label={ui.home ? undefined : 'Main navigation'}>
       <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Munich Business Society, home'}>
-        <img src={logoSrc} alt="" width="204" height="92" />
+        {/* Main logo (ICC | ISAR CASE CLUB); the short ICC mark where the bar is narrow. */}
+        <picture>
+          {logoShortSrc && <source media="(max-width: 600px)" srcSet={logoShortSrc} width="232" height="100" />}
+          <img src={logoSrc} alt="" width="270" height="100" />
+        </picture>
       </a>
 
       <div className="mbs-nav-right">
@@ -283,7 +287,7 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
 }
 
 function SiteFooter({
-  descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
+  logoSrc, logoAlt = '', descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
   copyright = '© 2026 Munich Business Society', tagline = 'Every campus. One network.', style
 }) {
   return (
@@ -291,10 +295,8 @@ function SiteFooter({
       <div className="mbs-footer-inner">
         <div className="mbs-footer-top">
           <div>
-            <div style={{
-              fontFamily: 'var(--mbs-font-serif)', fontSize: '14px', fontWeight: 'var(--mbs-fw-bold)',
-              color: 'var(--mbs-white)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '8px'
-            }}>Munich Business <span style={{ color: 'var(--mbs-accent-on-dark)' }}>Society</span></div>
+            {logoSrc && <img src={logoSrc} alt={logoAlt} width="151" height="56"
+              style={{ display: 'block', height: '56px', width: 'auto', marginBottom: '16px' }} />}
             <p style={{ fontSize: '12px', color: 'var(--mbs-on-dark-35)', lineHeight: 1.6, maxWidth: '320px', margin: 0 }}>{descriptor}</p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>

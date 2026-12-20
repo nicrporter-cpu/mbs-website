@@ -4,20 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, Events</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0F2B1F">
+<meta property="og:image" content="https://munich-business-society.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Isar Case Club logo">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Munich's first cross-university case club.">
 <!-- The design system's parts are linked one by one rather than through
      styles.css, whose @imports carry no version: a cached tokens file would
      otherwise outlive a rebuild that renames its variables. -->
-<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/design-system/tokens/colors.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/design-system/tokens/typography.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/design-system/tokens/motion.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/design-system/base.css?v=aeca0aa16f">
-<link rel="stylesheet" href="/site.css?v=aeca0aa16f">
+<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/tokens/colors.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/tokens/typography.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/tokens/motion.css?v=b088b411cd">
+<link rel="stylesheet" href="/design-system/base.css?v=b088b411cd">
+<link rel="stylesheet" href="/site.css?v=b088b411cd">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 </head>
 <body>
@@ -26,10 +33,10 @@
 <script src="/vendor/react.development.js"></script>
 <script src="/vendor/react-dom.development.js"></script>
 <script src="/vendor/babel.min.js"></script>
-<script src="/design-system/_ds_bundle.js?v=aeca0aa16f"></script>
-<script src="/screens/events.js?v=aeca0aa16f"></script>
-<script src="/screens/data.js?v=aeca0aa16f"></script>
-<script src="/site.js?v=aeca0aa16f"></script>
+<script src="/design-system/_ds_bundle.js?v=b088b411cd"></script>
+<script src="/screens/events.js?v=b088b411cd"></script>
+<script src="/screens/data.js?v=b088b411cd"></script>
+<script src="/site.js?v=b088b411cd"></script>
 <script type="text/babel" data-presets="react">
 /* MBS site patches — loaded ahead of every screen, patches the design system in place.
  *
@@ -132,7 +139,7 @@ function LangSwitch({ lang, setLang, ui }) {
   );
 }
 
-function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
+function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
   const [open, setOpen] = React.useState(false);
   const toggleRef = React.useRef(null);
   const href = id => (R && R[id]) || '#';
@@ -150,7 +157,11 @@ function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Bus
   return (
     <nav className="mbs-nav" style={style} aria-label={ui.home ? undefined : 'Main navigation'}>
       <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Munich Business Society, home'}>
-        <img src={logoSrc} alt="" width="204" height="92" />
+        {/* Main logo (ICC | ISAR CASE CLUB); the short ICC mark where the bar is narrow. */}
+        <picture>
+          {logoShortSrc && <source media="(max-width: 600px)" srcSet={logoShortSrc} width="232" height="100" />}
+          <img src={logoSrc} alt="" width="270" height="100" />
+        </picture>
       </a>
 
       <div className="mbs-nav-right">
@@ -316,7 +327,7 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
 }
 
 function SiteFooter({
-  descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
+  logoSrc, logoAlt = '', descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
   copyright = '© 2026 Munich Business Society', tagline = 'Every campus. One network.', style
 }) {
   return (
@@ -324,10 +335,8 @@ function SiteFooter({
       <div className="mbs-footer-inner">
         <div className="mbs-footer-top">
           <div>
-            <div style={{
-              fontFamily: 'var(--mbs-font-serif)', fontSize: '14px', fontWeight: 'var(--mbs-fw-bold)',
-              color: 'var(--mbs-white)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '8px'
-            }}>Munich Business <span style={{ color: 'var(--mbs-accent-on-dark)' }}>Society</span></div>
+            {logoSrc && <img src={logoSrc} alt={logoAlt} width="151" height="56"
+              style={{ display: 'block', height: '56px', width: 'auto', marginBottom: '16px' }} />}
             <p style={{ fontSize: '12px', color: 'var(--mbs-on-dark-35)', lineHeight: 1.6, maxWidth: '320px', margin: 0 }}>{descriptor}</p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
@@ -1178,12 +1187,12 @@ function Page() {
   return (
     <div style={{ position: 'relative' }}>
       <a className="mbs-skip" href="#main">{C.ui.skip}</a>
-      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/mbs-logo-horizontal-white.png"
+      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/icc-logo.svg" logoShortSrc="/assets/icc-logo-short.svg"
         applyLabel={C.ui.join} lang={lang} setLang={setLang} ui={C.ui} />
       <main id="main">
         <CalendarScreen C={C} openEvent={openEvent} />
       </main>
-      <SiteFooter descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
+      <SiteFooter logoSrc="/assets/icc-logo.svg" logoAlt="Isar Case Club" descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
         newsletter={C.ui.newsletter} inPrep={C.ui.inPrep}
         copyright={C.ui.copyright} tagline={C.brand.tagline} />
       {ev && (

@@ -183,10 +183,10 @@ function Page() {
   return (
     <div style={{ position: 'relative' }}>
       <a className="mbs-skip" href="#main">{C.ui.skip}</a>
-      <SiteHeader links={C.nav} active={current.nav} logoSrc={window.MBS_LOGO}
+      <SiteHeader links={C.nav} active={current.nav} logoSrc={window.MBS_LOGO} logoShortSrc={window.MBS_LOGO_SHORT}
         applyLabel={C.ui.join} lang={lang} setLang={setLang} ui={C.ui} />
       <main id="main">{current.render(openEvent, C)}</main>
-      <SiteFooter descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
+      <SiteFooter logoSrc={window.MBS_LOGO} logoAlt="Isar Case Club" descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
         newsletter={C.ui.newsletter} inPrep={C.ui.inPrep}
         copyright={C.ui.copyright} tagline={C.brand.tagline} />
       {ev && (
@@ -248,7 +248,8 @@ __BABEL__
 
 
 def build():
-    logo = data_uri('assets/mbs-logo-horizontal.png', 'image/png')
+    logo = data_uri('assets/icc-logo.svg', 'image/svg+xml')
+    logo_short = data_uri('assets/icc-logo-short.svg', 'image/svg+xml')
     favicon = data_uri('assets/favicon.png', 'image/png')
     apple_icon = data_uri('assets/apple-touch-icon.png', 'image/png')
 
@@ -266,7 +267,8 @@ def build():
         '<script>\n'
         'window.MBS_ROUTES = {\n  %s\n};\n'
         'window.MBS_LOGO = "%s";\n'
-        '</script>' % (routes, logo)
+        'window.MBS_LOGO_SHORT = "%s";\n'
+        '</script>' % (routes, logo, logo_short)
     )
 
     # Patch layer first, then each screen sealed in its own scope.
