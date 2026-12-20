@@ -123,6 +123,19 @@ export class EmailBudget extends DurableObject {
   }
 }
 
+// Deletes the counts of earlier days. Run by the daily cron (retention.js
+// handleScheduled), whether or not retention is switched on, so the mailbox
+// hashes are gone by the following day even if no email is sent that day.
+export async function pruneEmailBudget(env) {
+  const ns = env.EMAIL_BUDGET;
+  if (!ns || typeof ns.idFromName !== 'function' || typeof ns.get !== 'function') return;
+  try {
+    await ns.get(ns.idFromName('daily')).prune();
+  } catch (e) {
+    logEvent(LOG_EVENTS.EMAIL_BUDGET_FAILED, { code: 'error', name: errorFields(e).name, route: 'cron' });
+  }
+}
+
 // Seconds until the next UTC midnight, for a Retry-After header.
 export function secondsUntilNextUtcDay(ms = Date.now()) {
   const next = new Date(ms);

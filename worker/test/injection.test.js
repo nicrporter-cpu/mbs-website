@@ -357,7 +357,11 @@ test('newsletter.news_consent: payloads are never shown or stored', async () => 
     const row = await assertNewsletterAcceptedAndSafe('news_consent', value);
     assert.equal(row.length, 6, value);
     assert.equal(row[0], 'erika@example.org', value);
-    assert.ok(!row.some(cell => cell.includes(received(value).trim())), value);
+    // Columns B and C are the Worker's own timestamps (e.g. 2026-12-20 ...),
+    // which can contain a short payload such as "-2" by chance.
+    assert.ok(!row.some((cell, i) => i !== 1 && i !== 2 && cell.includes(received(value).trim())), value);
+    assert.match(row[1], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/, value);
+    assert.match(row[2], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/, value);
   }
 });
 

@@ -36,6 +36,7 @@ import { sheetsToken, getTab, getRows, deleteRows, SheetsError } from './lib/she
 import { blockListSerial } from './lib/time.js';
 import { NEWSLETTER_TAB, BLOCK_TAB } from './lib/newsletter.js';
 import { LOG_EVENTS, logEvent } from './lib/log.js';
+import { pruneEmailBudget } from './lib/budget.js';
 
 export const DEFAULT_DAYS = {
   EVENT_RETENTION_DAYS: 181,
@@ -384,4 +385,6 @@ export async function runRetention(env, { now = new Date() } = {}) {
 export function handleScheduled(controller, env, ctx) {
   const now = controller && controller.scheduledTime ? new Date(controller.scheduledTime) : new Date();
   ctx.waitUntil(runRetention(env, { now }).catch(e => logEvent(LOG_EVENTS.RETENTION_FAILED, { code: errorInfo(e).error })));
+  // Independent of the retention switch: clears the email counter's earlier days.
+  ctx.waitUntil(pruneEmailBudget(env));
 }

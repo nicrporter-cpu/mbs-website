@@ -182,7 +182,9 @@ The submission itself is always saved as before; only emails are skipped.
 "Mailbox" means the address in lower case without a `+tag`, so
 `Erika+1@Example.org` and `erika@example.org` count together. The Durable
 Object stores only a SHA-256 hash of it, never the address, and deletes each
-day's counts on the next day. A slot counts once reserved, even if Resend then
+day's counts on the next day: at the next reservation, and in any case at the
+daily cron (03:17 UTC), which runs this even while retention is switched off.
+The privacy notice promises this ("spätestens am folgenden Tag"). A slot counts once reserved, even if Resend then
 fails.
 
 Changing the numbers: edit the three values in `wrangler.toml` `[vars]`

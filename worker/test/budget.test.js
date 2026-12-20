@@ -333,3 +333,32 @@ test('budget log lines keep only known values', () => {
   assert.deepEqual(JSON.parse(logLine(LOG_EVENTS.EMAIL_BUDGET_EXHAUSTED, { mail: 'auto_reply' })),
     { event: 'email_budget_exhausted', mail: 'auto_reply' });
 });
+
+// The counter's hashes of earlier days must go even on a day without emails,
+// so the privacy notice can say "deleted by the following day at the latest".
+test('the daily cron clears earlier days of the email counter, even with retention switched off', async () => {
+  const env = await makeEnv({ RETENTION_ENABLED: 'false' });
+  const budget = env.EMAIL_BUDGET;
+  budget.clock = () => Date.parse('2026-12-14T20:00:00Z');
+  budget.seed({ total: 5, ['to:' + 'a'.repeat(64)]: 2 });
+  budget.clock = () => Date.parse('2026-12-15T03:17:00Z');
+  const pending = [];
+  worker.scheduled({ scheduledTime: Date.parse('2026-12-15T03:17:00Z'), cron: '17 3 * * *' }, env, { waitUntil: p => pending.push(p) });
+  await Promise.all(pending);
+  assert.equal(budget.pruned, 1);
+  assert.equal(budget.counts.size, 0);
+});
+
+test('a failing email counter in the cron logs an error without the address', async () => {
+  const env = await makeEnv({ RETENTION_ENABLED: 'false' });
+  env.EMAIL_BUDGET = memoryBudget(env, { fail: true });
+  const con = captureConsole();
+  const pending = [];
+  worker.scheduled({ scheduledTime: Date.now(), cron: '17 3 * * *' }, env, { waitUntil: p => pending.push(p) });
+  await Promise.all(pending);
+  con.restore();
+  const out = con.lines().join('\n');
+  assert.match(out, /"event":"email_budget_failed"/);
+  assert.match(out, /"code":"error"/);
+  assert.doesNotMatch(out, /leak\.person/);
+});

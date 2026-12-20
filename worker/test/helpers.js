@@ -100,6 +100,14 @@ export function memoryBudget(env, { fail = false, answer } = {}) {
         for (const key of ['total', recipientKey].filter(Boolean)) counts.set(`${day}|${key}`, budget.count(key) + 1);
       }
       return verdict;
+    },
+    async prune() {
+      budget.pruned = (budget.pruned || 0) + 1;
+      if (fail) throw new Error(`budget object down for ${LEAK_EMAIL}`);
+      const day = budget.today();
+      let n = 0;
+      for (const key of [...counts.keys()]) if (key.split('|')[0] < day) { counts.delete(key); n++; }
+      return n;
     }
   };
   return budget;
