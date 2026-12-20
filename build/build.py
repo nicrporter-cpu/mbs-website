@@ -108,7 +108,7 @@ function Page() {
   return (
     <div style={{ position: 'relative' }}>
       <a className="mbs-skip" href="#main">{C.ui.skip}</a>
-      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/mbs-logo-horizontal.png"
+      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/mbs-logo-horizontal-white.png"
         applyLabel={C.ui.join} lang={lang} setLang={setLang} ui={C.ui} />
       <main id="main">
         __SCREEN__
@@ -129,7 +129,7 @@ function Page() {
             <p style={{ fontSize: '14px', lineHeight: 1.8 }}>{ev.expect}</p>
             <h3 style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', margin: '24px 0 8px' }}>{dlg.who}</h3>
             <p style={{ fontSize: '14px', lineHeight: 1.8 }}>{ev.audience}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--mbs-border)', fontSize: '13px', color: 'var(--mbs-gray)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--mbs-border)', fontSize: '13px', color: 'var(--mbs-secondary)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="pin" size="15px" />{ev.location}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="clock" size="15px" />{ev.time}</span>
               {ev.capacity && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{ev.capacity}</span>}
@@ -155,7 +155,16 @@ PAGE = '''<!DOCTYPE html>
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta name="description" content="__DESCRIPTION__">
-<link rel="stylesheet" href="/design-system/styles.css?v=__STAMP__">
+<!-- The design system's parts are linked one by one rather than through
+     styles.css, whose @imports carry no version: a cached tokens file would
+     otherwise outlive a rebuild that renames its variables. -->
+<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/colors.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/typography.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/motion.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/base.css?v=__STAMP__">
 <link rel="stylesheet" href="/site.css?v=__STAMP__">
 <style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
 </head>

@@ -1,9 +1,12 @@
 :root{
---mbs-sh-xs:0 2px 8px rgba(39,63,99,.04);   /* resting cards */
---mbs-sh-sm:0 2px 8px rgba(39,63,99,.08);   /* navy tiles */
---mbs-sh-md:0 8px 24px rgba(39,63,99,.08);  /* card hover */
---mbs-sh-lg:0 12px 36px rgba(39,63,99,.12); /* lifted card hover */
---mbs-sh-xl:0 24px 64px rgba(39,63,99,.2);  /* modal */
---mbs-focus-ring:0 0 0 3px var(--mbs-gold-dim);
+--mbs-sh-xs:0 2px 8px rgba(var(--mbs-primary-deep-rgb),.04);   /* resting cards */
+--mbs-sh-sm:0 2px 8px rgba(var(--mbs-primary-deep-rgb),.08);   /* pine tiles */
+--mbs-sh-md:0 8px 24px rgba(var(--mbs-primary-deep-rgb),.08);  /* card hover */
+--mbs-sh-lg:0 12px 36px rgba(var(--mbs-primary-deep-rgb),.12); /* lifted card hover */
+--mbs-sh-xl:0 24px 64px rgba(var(--mbs-primary-deep-rgb),.2);  /* modal */
+--mbs-sh-hero:0 16px 40px rgba(var(--mbs-primary-deep-rgb),.3); /* hero box over the photo */
+--mbs-sh-tile:0 4px 20px rgba(var(--mbs-primary-deep-rgb),.1); /* raised tile */
+--mbs-focus-ring:0 0 0 3px rgba(122,98,41,.45);                /* accent-text at 45% */
+--mbs-focus-ring-on-dark:0 0 0 3px rgba(205,184,120,.65);      /* accent-light at 65% */
 --mbs-blur-scrim:blur(6px); /* @kind other */
 }

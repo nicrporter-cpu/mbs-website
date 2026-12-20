@@ -27,60 +27,22 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    1. Contrast — AA-safe text values
 
-   The brand gold #B59D54 is a 2.65:1 foreground on white and 2.45:1 on the
-   off-white band: fine as a fill, a rule or a divider, unreadable as text.
-   Gold stays exactly as it is for graphics; text gets its own two values.
+   Every colour value lives in design-system/tokens/colors.css, already at its
+   AA-safe value: antique gold is a fill, rule and icon colour on light grounds
+   (2.5:1 on white), and gold *text* there uses --mbs-accent-text. Small gold
+   text on green uses --mbs-accent-on-dark. Nothing here redefines a colour.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  /* Gold as text on a light ground — 5.10:1 on white, 4.71:1 on --mbs-off.
-     Same hue and saturation as the brand gold, dropped in lightness only. */
-  --mbs-gold-text: #7E6D37;
-
-  /* Gold as text on navy, and as a fill carrying navy text — 4.93:1 both ways.
-     This is the design system's own --mbs-gold-light, promoted to a role. */
-  --mbs-gold-on-navy: var(--mbs-gold-light);
-  --mbs-gold-surface: var(--mbs-gold-light);
-
-  /* Muted grey as text — #8C97A5 was 2.96:1 on white. The scale value itself
-     moves too: every place it is used is text (timeline dates, event meta),
-     and the one graphic use is the scrollbar thumb, which is unaffected. */
-  --mbs-gray-muted-text: #667282;
-  --mbs-gray-light: #667282;
-
-  /* Status text on its own tinted chip. ok was 4.24:1, warn 3.14:1. */
-  --mbs-ok: #3B7755;
-  --mbs-warn: #7B6A36;
-
-  /* The on-navy scale was built for decoration and then used for body copy.
-     Every step is lifted past 4.5:1 while the scale stays ordered, so the
-     hierarchy still reads — it is carried by weight and size, not by fading
-     text below legibility. */
-  --mbs-on-navy-70: rgba(255, 255, 255, .78); /* 6.5:1 */
-  --mbs-on-navy-50: rgba(255, 255, 255, .68); /* 5.8:1 — body text on navy   */
-  --mbs-on-navy-35: rgba(255, 255, 255, .62); /* 5.2:1 — was 3.0:1           */
-  --mbs-on-navy-25: rgba(255, 255, 255, .56); /* 4.5:1 — was 2.1:1           */
-
-  /* Semantic aliases that resolve to gold text now point at the safe value. */
-  --mbs-text-accent: var(--mbs-gold-text);
-  --mbs-link: var(--mbs-gold-text);
-  --mbs-link-hover: var(--mbs-navy);
-  --mbs-action-primary: var(--mbs-gold-surface);
-  --mbs-text-muted: var(--mbs-gray-muted-text);
-
-  /* Focus ring with enough contrast to be seen against both grounds. */
-  --mbs-focus-ring: 0 0 0 3px rgba(130, 112, 56, .45);
-  --mbs-focus-ring-on-navy: 0 0 0 3px rgba(199, 175, 102, .65);
-
   /* Responsive layout values, overridden per breakpoint below. */
   --mbs-gutter: 48px;
   --mbs-section-y: 80px;
 }
 
 /* .mbs-label is the gold uppercase eyebrow used on every section. */
-.mbs-label { color: var(--mbs-gold-text); }
+.mbs-label { color: var(--mbs-accent-text); }
 .mbs-band .mbs-label,
-.mbs-label-light { color: var(--mbs-gold-on-navy); }
-.mbs-muted { color: var(--mbs-gray-muted-text); }
+.mbs-label-light { color: var(--mbs-accent-on-dark); }
+.mbs-muted { color: var(--mbs-muted); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    2. Layout — the grids the screens compose with
@@ -92,11 +54,11 @@
 /* Section band + its centred inner column. */
 .mbs-sec { background: var(--mbs-white); }
 .mbs-sec--alt {
-  background: var(--mbs-off);
+  background: var(--mbs-cream);
   border-top: 1px solid var(--mbs-border);
   border-bottom: 1px solid var(--mbs-border);
 }
-.mbs-sec--navy { background: var(--mbs-navy); }
+.mbs-sec--navy { background: var(--mbs-primary-deep); }
 .mbs-sec-inner {
   /* --mbs-content-max measures the content column. Under border-box the gutters
      sit inside max-width, so they are added back to keep the column at 1060px. */
@@ -219,15 +181,16 @@
    so a browser without :focus-visible keeps its own ring rather than none. */
 :focus:not(:focus-visible) { outline: none; }
 :focus-visible {
-  outline: 2px solid var(--mbs-gold-text);
+  outline: 2px solid var(--mbs-accent-text);
   outline-offset: 2px;
   border-radius: var(--mbs-r-sm);
 }
 .mbs-sec--navy :focus-visible,
 .mbs-band :focus-visible,
+.mbs-nav :focus-visible,
 footer :focus-visible,
 [data-on-navy] :focus-visible {
-  outline-color: var(--mbs-gold-on-navy);
+  outline-color: var(--mbs-accent-on-dark);
 }
 
 /* Skip link — first stop for a keyboard user on every page. */
@@ -239,7 +202,7 @@ footer :focus-visible,
   transform: translateY(-200%);
   padding: 12px 20px;
   border-radius: var(--mbs-r-sm);
-  background: var(--mbs-navy);
+  background: var(--mbs-primary);
   color: var(--mbs-white);
   font-size: var(--mbs-fs-body-sm);
   font-weight: var(--mbs-fw-semibold);
@@ -253,37 +216,38 @@ footer :focus-visible,
 }
 
 ::selection {
-  background: var(--mbs-gold-soft);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-soft);
+  color: var(--mbs-primary);
 }
 .mbs-sec--navy ::selection,
+.mbs-nav ::selection,
 footer ::selection {
-  background: var(--mbs-gold-on-navy);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-on-dark);
+  color: var(--mbs-primary-deep);
 }
 
 input,
 textarea,
-select { caret-color: var(--mbs-gold-text); }
+select { caret-color: var(--mbs-accent-text); }
 
 ::placeholder {
-  color: var(--mbs-gray-muted-text);
+  color: var(--mbs-muted);
   opacity: 1; /* Firefox dims placeholders on top of the colour */
 }
 
 /* Scrollbar, themed from the palette rather than the platform. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--mbs-gray-light) transparent;
+  scrollbar-color: var(--mbs-muted) transparent;
 }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--mbs-gray-light);
+  background: var(--mbs-muted);
   border: 3px solid var(--mbs-white);
   border-radius: var(--mbs-r-pill);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--mbs-gray); }
+::-webkit-scrollbar-thumb:hover { background: var(--mbs-secondary); }
 
 /* Tabular figures wherever numbers are meant to line up. */
 .mbs-tabular { font-variant-numeric: tabular-nums; }
@@ -330,8 +294,9 @@ select { caret-color: var(--mbs-gold-text); }
   gap: var(--mbs-sp-4);
   height: var(--mbs-nav-h);
   padding: 0 var(--mbs-gutter);
-  background: var(--mbs-white);
-  border-bottom: 1px solid var(--mbs-border);
+  /* Deep pine: the gold logo and the small nav labels only ever sit on green. */
+  background: var(--mbs-primary-deep);
+  border-bottom: 1px solid var(--mbs-on-dark-border);
 }
 .mbs-nav-brand {
   display: flex;
@@ -355,7 +320,7 @@ select { caret-color: var(--mbs-gold-text); }
   align-items: center;
   height: 100%;
   padding: 0 15px;
-  color: var(--mbs-gray);
+  color: var(--mbs-on-dark-70);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
@@ -368,8 +333,8 @@ select { caret-color: var(--mbs-gold-text); }
 }
 .mbs-navlink:hover,
 .mbs-navlink.is-active {
-  color: var(--mbs-navy);
-  border-bottom-color: var(--mbs-gold);
+  color: var(--mbs-white);
+  border-bottom-color: var(--mbs-accent);
 }
 .mbs-nav-cta {
   display: flex;
@@ -377,8 +342,8 @@ select { caret-color: var(--mbs-gold-text); }
   height: 40px;
   margin-left: 8px;
   padding: 0 22px;
-  background: var(--mbs-gold-surface);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-surface);
+  color: var(--mbs-primary-deep);
   border-radius: var(--mbs-r-sm);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -389,8 +354,8 @@ select { caret-color: var(--mbs-gold-text); }
   transition: background var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-nav-cta:hover {
-  background: var(--mbs-gold);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-light);
+  color: var(--mbs-primary-deep);
 }
 .mbs-nav-toggle {
   display: none;
@@ -400,12 +365,12 @@ select { caret-color: var(--mbs-gold-text); }
   height: 44px;
   padding: 0;
   background: transparent;
-  border: 1px solid var(--mbs-border);
+  border: 1px solid var(--mbs-on-dark-border);
   border-radius: var(--mbs-r-sm);
-  color: var(--mbs-navy);
+  color: var(--mbs-white);
   cursor: pointer;
 }
-.mbs-nav-toggle:hover { border-color: var(--mbs-gold); }
+.mbs-nav-toggle:hover { border-color: var(--mbs-accent); }
 
 .mbs-drawer {
   display: none;
@@ -416,26 +381,26 @@ select { caret-color: var(--mbs-gold-text); }
   z-index: 250;
   flex-direction: column;
   padding: var(--mbs-sp-3) var(--mbs-gutter) var(--mbs-sp-5);
-  background: var(--mbs-white);
-  border-bottom: 1px solid var(--mbs-border);
+  background: var(--mbs-primary-deep);
+  border-bottom: 1px solid var(--mbs-on-dark-border);
   box-shadow: var(--mbs-sh-md);
 }
 .mbs-drawer.is-open { display: flex; }
 .mbs-drawer-link {
   padding: 14px 0;
-  color: var(--mbs-navy);
+  color: var(--mbs-on-dark-70);
   font-size: var(--mbs-fs-body);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
   text-transform: uppercase;
   text-decoration: none;
-  border-bottom: 1px solid var(--mbs-border);
+  border-bottom: 1px solid var(--mbs-on-dark-border);
   transition: color var(--mbs-dur) var(--mbs-ease), border-color var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-drawer-link:hover,
 .mbs-drawer-link.is-active {
-  color: var(--mbs-gold-text);
-  border-bottom-color: var(--mbs-gold);
+  color: var(--mbs-accent-on-dark);
+  border-bottom-color: var(--mbs-accent);
 }
 .mbs-drawer-cta {
   margin: var(--mbs-sp-4) 0 0;
@@ -473,8 +438,8 @@ select { caret-color: var(--mbs-gold-text); }
   max-width: 560px;
   padding: var(--mbs-sp-6);
   border-radius: var(--mbs-r-lg);
-  background: var(--mbs-navy);
-  box-shadow: 0 16px 40px rgba(30, 49, 80, .3);
+  background: var(--mbs-primary);
+  box-shadow: var(--mbs-sh-hero);
 }
 
 @media (max-width: 900px) {
@@ -501,7 +466,7 @@ select { caret-color: var(--mbs-gold-text); }
   text-align: center;
   min-height: var(--mbs-ph-h, var(--mbs-page-header-h));
   padding: var(--mbs-sp-7) 0;
-  background: var(--mbs-navy);
+  background: var(--mbs-primary);
 }
 @media (max-width: 680px) {
   .mbs-page-header {
@@ -543,7 +508,7 @@ select { caret-color: var(--mbs-gold-text); }
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--mbs-gold);
+  background: var(--mbs-accent);
   box-shadow: 0 0 0 4px var(--mbs-white);
 }
 .mbs-process-card {
@@ -617,7 +582,7 @@ select { caret-color: var(--mbs-gold-text); }
   inset: 0;
 }
 .mbs-rowcard:has(.mbs-rowcard-target:focus-visible) {
-  outline: 2px solid var(--mbs-gold-text);
+  outline: 2px solid var(--mbs-accent-text);
   outline-offset: 2px;
 }
 .mbs-rowcard-target:focus-visible { outline: none; }
@@ -645,8 +610,8 @@ input[type="radio"] {
   text-align: center;
   min-width: 80px;
   padding: 20px 24px;
-  background: var(--mbs-gold-surface);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-surface);
+  color: var(--mbs-primary-deep);
 }
 .mbs-eventrow-day {
   font-size: 24px;
@@ -696,7 +661,7 @@ input[type="radio"] {
   font-family: var(--mbs-font-serif);
   font-size: 16px;
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   text-transform: capitalize;
 }
 .mbs-calendar-nav {
@@ -709,13 +674,13 @@ input[type="radio"] {
   border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-sm);
   background: var(--mbs-white);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   cursor: pointer;
   transition: all var(--mbs-dur-slow) var(--mbs-ease);
 }
 .mbs-calendar-nav:hover {
-  border-color: var(--mbs-gold-border);
-  color: var(--mbs-gold-text);
+  border-color: var(--mbs-accent-border);
+  color: var(--mbs-accent-text);
 }
 .mbs-calendar-weekdays {
   display: grid;
@@ -727,7 +692,7 @@ input[type="radio"] {
   text-align: center;
   font-size: 11px;
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   text-transform: uppercase;
   letter-spacing: .5px;
   padding: 4px 0;
@@ -745,32 +710,32 @@ input[type="radio"] {
   justify-content: center;
   font-family: inherit;
   font-size: 13px;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   background: none;
   border: none;
   border-radius: var(--mbs-r-sm);
 }
 .mbs-calendar-cell.is-blank { visibility: hidden; }
 button.mbs-calendar-cell { cursor: pointer; }
-button.mbs-calendar-cell:hover { background: var(--mbs-off); }
+button.mbs-calendar-cell:hover { background: var(--mbs-cream); }
 button.mbs-calendar-cell.has-event {
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-gold-dark);
-  background: var(--mbs-gold-dim);
+  color: var(--mbs-accent-text);
+  background: var(--mbs-accent-dim);
 }
-button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
+button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
 .mbs-calendar-dot {
   position: absolute;
   bottom: 5px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--mbs-gold);
+  background: var(--mbs-accent);
 }
 .mbs-calendar-empty {
   margin: 16px 0 0;
   font-size: 13px;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   text-align: center;
 }
 
@@ -783,8 +748,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 
 /* Board placeholder — a dashed gold underline says "not final". */
 .mbs-ph {
-  color: var(--mbs-gray-muted-text);
-  border-bottom: 1px dashed var(--mbs-gold-border);
+  color: var(--mbs-muted);
+  border-bottom: 1px dashed var(--mbs-accent-border);
   font-style: italic;
   white-space: nowrap;
 }
@@ -812,8 +777,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   flex-wrap: wrap;
   padding: 28px;
   border-radius: var(--mbs-r);
-  background: var(--mbs-on-navy-fill);
-  border: 1px solid var(--mbs-on-navy-border);
+  background: var(--mbs-on-dark-fill);
+  border: 1px solid var(--mbs-on-dark-border);
 }
 /* Desktop: email and button share the first row (email takes the rest, button
    is as wide as its label), consent and errors run full width below. The DOM
@@ -835,13 +800,13 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   min-width: 220px;
   padding: 0 16px;
   border-radius: var(--mbs-r-sm);
-  border: 1px solid var(--mbs-on-navy-border);
+  border: 1px solid var(--mbs-on-dark-border);
   background: var(--mbs-white);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   font-family: var(--mbs-font-sans);
   font-size: var(--mbs-fs-body-sm);
 }
-.mbs-news-input::placeholder { color: var(--mbs-gray-muted-text); }
+.mbs-news-input::placeholder { color: var(--mbs-muted); }
 .mbs-news-btn {
   height: 44px;
   border: 0;
@@ -851,7 +816,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 .mbs-news-err {
   flex-basis: 100%;
   font-size: 12px;
-  color: var(--mbs-gold-on-navy);
+  color: var(--mbs-accent-on-dark);
 }
 @media (max-width: 680px) {
   .mbs-footer-news { flex-direction: column; align-items: stretch; }
@@ -877,10 +842,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 .mbs-lang {
   display: inline-flex;
   flex-shrink: 0;
-  border: 1px solid var(--mbs-border);
+  border: 1px solid var(--mbs-on-dark-border);
   border-radius: var(--mbs-r-pill);
   padding: 2px;
-  background: var(--mbs-off);
+  background: var(--mbs-on-dark-fill-hi);
 }
 .mbs-lang-btn {
   min-width: 34px;
@@ -889,7 +854,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   border: 0;
   border-radius: var(--mbs-r-pill);
   background: transparent;
-  color: var(--mbs-gray);
+  color: var(--mbs-on-dark-70);
   font-family: var(--mbs-font-sans);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -897,10 +862,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   cursor: pointer;
   transition: background var(--mbs-dur) var(--mbs-ease), color var(--mbs-dur) var(--mbs-ease);
 }
-.mbs-lang-btn:hover { color: var(--mbs-navy); }
+.mbs-lang-btn:hover { color: var(--mbs-white); }
 .mbs-lang-btn.is-active {
-  background: var(--mbs-navy);
-  color: var(--mbs-white);
+  background: var(--mbs-cream);
+  color: var(--mbs-primary-deep);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -976,8 +941,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   gap: 32px 48px;
   padding: 40px;
   border-radius: var(--mbs-r-lg);
-  background: var(--mbs-gold-dim);
-  border: 1px solid var(--mbs-gold-border);
+  background: var(--mbs-accent-dim);
+  border: 1px solid var(--mbs-accent-border);
 }
 @media (max-width: 760px) {
   .mbs-founding { grid-template-columns: 1fr; padding: 28px 24px; }
@@ -992,17 +957,17 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   margin-top: 32px;
   padding: 24px;
   border-radius: var(--mbs-r);
-  background: var(--mbs-off);
+  background: var(--mbs-cream);
   border: 1px solid var(--mbs-border);
   text-decoration: none;
   transition: border-color var(--mbs-dur, .2s) ease;
 }
-.mbs-inbox:hover { border-color: var(--mbs-gold-border); }
+.mbs-inbox:hover { border-color: var(--mbs-accent-border); }
 .mbs-inbox-addr {
   display: block;
   font-size: 16px;
   font-weight: 600;
-  color: var(--mbs-gold-text);
+  color: var(--mbs-accent-text);
   overflow-wrap: break-word;
 }
 
@@ -1027,13 +992,13 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-size: clamp(19px, 1.9vw, 22px);
   font-weight: var(--mbs-fw-bold);
   line-height: 1.25;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 8px;
 }
 .mbs-ledger p {
   font-size: 15px;
   line-height: 1.7;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   margin: 0;
   max-width: 34em;
 }
@@ -1060,14 +1025,14 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-weight: var(--mbs-fw-bold);
   line-height: 1.2;
   letter-spacing: var(--mbs-tr-title);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 14px;
   text-wrap: balance;
 }
 .mbs-value-row p {
   font-size: 15px;
   line-height: 1.75;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   margin: 0;
 }
 @media (max-width: 900px) {
@@ -1093,7 +1058,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-size: 15px;
   font-weight: var(--mbs-fw-semibold);
   line-height: 1.5;
-  color: var(--mbs-gold-text);
+  color: var(--mbs-accent-text);
   margin: -6px 0 12px;
 }
 
@@ -1112,9 +1077,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: var(--mbs-gold-dim);
-  border: 1px solid var(--mbs-gold-border);
-  color: var(--mbs-gold-text);
+  background: var(--mbs-accent-dim);
+  border: 1px solid var(--mbs-accent-border);
+  color: var(--mbs-accent-text);
   margin-bottom: 24px;
 }
 .mbs-cal-empty h2 {
@@ -1123,14 +1088,14 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-weight: var(--mbs-fw-bold);
   line-height: var(--mbs-lh-title);
   letter-spacing: var(--mbs-tr-title);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 14px;
   text-wrap: balance;
 }
 .mbs-cal-empty p {
   font-size: 16px;
   line-height: 1.75;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   margin: 0 auto 28px;
   max-width: 34em;
 }
@@ -1151,10 +1116,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   padding: 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
 }
 .mbs-case-steps li { display: flex; align-items: center; }
-.mbs-case-arrow { color: var(--mbs-gold-text); margin: 0 12px; }
+.mbs-case-arrow { color: var(--mbs-accent-text); margin: 0 12px; }
 @media (max-width: 680px) {
   .mbs-case-steps { flex-direction: column; gap: 4px; }
   .mbs-case-steps li { flex-direction: column; align-items: flex-start; }
@@ -1167,7 +1132,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 /* ── Event registration ─────────────────────────────────────────────────────
    The chosen event, shown above its form. */
 .mbs-reg-summary {
-  background: var(--mbs-navy);
+  background: var(--mbs-primary-deep);
   color: var(--mbs-white);
   border-radius: var(--mbs-r);
   padding: 28px clamp(20px, 4vw, 32px);
@@ -1186,13 +1151,13 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   flex-wrap: wrap;
   gap: 8px 20px;
   font-size: 14px;
-  color: var(--mbs-on-navy-70);
+  color: var(--mbs-on-dark-70);
 }
 .mbs-reg-summary > a {
   display: inline-block;
   margin-top: 16px;
   font-size: 13px;
-  color: var(--mbs-gold-on-navy);
+  color: var(--mbs-accent-on-dark);
   text-decoration: underline;
 }
 .mbs-reg-alert {

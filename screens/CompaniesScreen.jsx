@@ -34,9 +34,9 @@ function CompaniesScreen({ C }) {
           {K.ways.map(w => (
             <Card key={w.title} tone="navy" padding="28px">
               <h3 data-on-navy="" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-white)', margin: '0 0 8px' }}>
-                <Icon name={w.icon} size="20px" style={{ color: 'var(--mbs-gold-on-navy)' }} />{w.title}
+                <Icon name={w.icon} size="20px" style={{ color: 'var(--mbs-accent-on-dark)' }} />{w.title}
               </h3>
-              <p style={{ fontSize: '14px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.7, margin: 0 }}>{w.text}</p>
+              <p style={{ fontSize: '14px', color: 'var(--mbs-on-dark-50)', lineHeight: 1.7, margin: 0 }}>{w.text}</p>
             </Card>
           ))}
         </div>
@@ -63,9 +63,9 @@ function CompaniesScreen({ C }) {
       </Section>
 
       <Section tone="alt">
-        <div data-reveal style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-navy)' }} data-on-navy="">
+        <div data-reveal style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-primary)' }} data-on-navy="">
           <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', color: 'var(--mbs-white)', margin: '0 0 10px' }}>{K.closeH}</h2>
-          <p style={{ fontSize: '14px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.8, maxWidth: '460px', margin: '0 auto 24px' }}>{K.closeText}</p>
+          <p style={{ fontSize: '14px', color: 'var(--mbs-on-dark-50)', lineHeight: 1.8, maxWidth: '460px', margin: '0 auto 24px' }}>{K.closeText}</p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Button variant="gold" href={ROUTES.contact}>{K.emailBtn}</Button>
           </div>

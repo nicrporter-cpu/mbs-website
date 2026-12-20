@@ -19,8 +19,8 @@ function HomeScreen({ C }) {
               fontWeight: 'var(--mbs-fw-bold)', lineHeight: 'var(--mbs-lh-display)',
               letterSpacing: 'var(--mbs-tr-display)', color: 'var(--mbs-white)',
               margin: '0 0 14px'
-            }}><span className="mbs-hero-l1">Munich</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-gold-on-navy)' }}>Business Society</em></h1>
-            <p className="mbs-hero-lead" style={{ fontSize: 'var(--mbs-fs-lead)', color: 'var(--mbs-on-navy-70)', lineHeight: 'var(--mbs-lh-body)', margin: '0 0 24px' }}>{H.heroLead}</p>
+            }}><span className="mbs-hero-l1">Munich</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent)' }}>Business Society</em></h1>
+            <p className="mbs-hero-lead" style={{ fontSize: 'var(--mbs-fs-lead)', color: 'var(--mbs-on-dark-70)', lineHeight: 'var(--mbs-lh-body)', margin: '0 0 24px' }}>{H.heroLead}</p>
             <div className="mbs-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>
               {/* Until the first event is announced, the calendar is empty, so the
@@ -87,8 +87,8 @@ function HomeScreen({ C }) {
           <ul className="mbs-grid-2" data-stagger style={{ listStyle: 'none', margin: 0, padding: 0, alignSelf: 'start' }}>
             {C.formats.map(f => (
               <li key={f.title} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '14px 0' }}>
-                <span style={{ color: 'var(--mbs-gold-text)', flexShrink: 0, marginTop: '1px' }}><Icon name={f.icon} size="20px" /></span>
-                <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--mbs-navy)' }}>{f.title}</span>
+                <span style={{ color: 'var(--mbs-accent-text)', flexShrink: 0, marginTop: '1px' }}><Icon name={f.icon} size="20px" /></span>
+                <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--mbs-primary)' }}>{f.title}</span>
               </li>
             ))}
           </ul>
@@ -98,17 +98,17 @@ function HomeScreen({ C }) {
       {/* Closing bands */}
       <Section tone="alt">
         <div className="mbs-grid-2 mbs-grid--lg" data-stagger>
-          <div style={{ padding: '40px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-gold-dim)', border: '1px solid var(--mbs-gold-border)' }}>
-            <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', fontWeight: 700, color: 'var(--mbs-navy)', margin: '0 0 12px' }}>{H.studentH}</h2>
+          <div style={{ padding: '40px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-accent-dim)', border: '1px solid var(--mbs-accent-border)' }}>
+            <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', fontWeight: 700, color: 'var(--mbs-primary)', margin: '0 0 12px' }}>{H.studentH}</h2>
             <p style={{ fontSize: '14px', lineHeight: 1.8, margin: '0 0 24px' }}>{H.studentText}</p>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>
               <Button variant="outline" href={ROUTES.calendar}>{H.eventsBtn}</Button>
             </div>
           </div>
-          <div data-on-navy="" style={{ padding: '40px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-navy)' }}>
+          <div data-on-navy="" style={{ padding: '40px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-primary)' }}>
             <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', fontWeight: 700, color: 'var(--mbs-white)', margin: '0 0 12px' }}>{H.companyH}</h2>
-            <p style={{ fontSize: '14px', lineHeight: 1.8, color: 'var(--mbs-on-navy-50)', margin: '0 0 24px' }}>{H.companyText}</p>
+            <p style={{ fontSize: '14px', lineHeight: 1.8, color: 'var(--mbs-on-dark-50)', margin: '0 0 24px' }}>{H.companyText}</p>
             <Button variant="gold" href={ROUTES.companies}>{H.partnerBtn}</Button>
           </div>
         </div>

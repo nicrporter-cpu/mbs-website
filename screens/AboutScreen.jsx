@@ -29,9 +29,9 @@ function AboutScreen({ C, openEvent }) {
         <div className="mbs-grid-2 mbs-grid--lg" data-stagger>
           {A.different.map(item => (
             <Card key={item.title} padding="28px">
-              <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px', lineHeight: 1 }}><Icon name={item.icon} size="24px" /></div>
-              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-navy)', margin: '0 0 8px' }}>{item.title}</h3>
-              <p style={{ fontSize: '14px', color: 'var(--mbs-gray)', lineHeight: 1.7, margin: 0 }}>{item.text}</p>
+              <div style={{ color: 'var(--mbs-accent-text)', marginBottom: '14px', lineHeight: 1 }}><Icon name={item.icon} size="24px" /></div>
+              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-primary)', margin: '0 0 8px' }}>{item.title}</h3>
+              <p style={{ fontSize: '14px', color: 'var(--mbs-secondary)', lineHeight: 1.7, margin: 0 }}>{item.text}</p>
             </Card>
           ))}
         </div>
@@ -44,9 +44,9 @@ function AboutScreen({ C, openEvent }) {
         <div className="mbs-grid-3 mbs-formats" data-stagger>
           {C.formats.map(f => (
             <Card key={f.title} padding="28px">
-              <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px', lineHeight: 1 }}><Icon name={f.icon} size="24px" /></div>
-              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-navy)', margin: '0 0 8px' }}>{f.title}</h3>
-              <p style={{ fontSize: '14px', color: 'var(--mbs-gray)', lineHeight: 1.7, margin: 0 }}>{f.text}</p>
+              <div style={{ color: 'var(--mbs-accent-text)', marginBottom: '14px', lineHeight: 1 }}><Icon name={f.icon} size="24px" /></div>
+              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-primary)', margin: '0 0 8px' }}>{f.title}</h3>
+              <p style={{ fontSize: '14px', color: 'var(--mbs-secondary)', lineHeight: 1.7, margin: 0 }}>{f.text}</p>
             </Card>
           ))}
         </div>
@@ -60,8 +60,8 @@ function AboutScreen({ C, openEvent }) {
             <Button variant="navy" href={ROUTES.companies}>{W.projLink}</Button>
           </div>
           <Card tone="navy" padding="32px">
-            <div data-on-navy="" style={{ color: 'var(--mbs-gold-on-navy)', marginBottom: '16px' }}><Icon name="briefcase" size="28px" /></div>
-            <p style={{ fontSize: '14px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.8, margin: 0 }}>{W.projCard}</p>
+            <div data-on-navy="" style={{ color: 'var(--mbs-accent-on-dark)', marginBottom: '16px' }}><Icon name="briefcase" size="28px" /></div>
+            <p style={{ fontSize: '14px', color: 'var(--mbs-on-dark-50)', lineHeight: 1.8, margin: 0 }}>{W.projCard}</p>
           </Card>
         </div>
       </Section>
@@ -78,7 +78,7 @@ function AboutScreen({ C, openEvent }) {
           </div>
         ) : (
           <div style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r)', background: 'var(--mbs-white)', border: '1px solid var(--mbs-border)' }}>
-            <p style={{ fontSize: '15px', color: 'var(--mbs-gray)', margin: 0 }}>{W.progEmpty}</p>
+            <p style={{ fontSize: '15px', color: 'var(--mbs-secondary)', margin: 0 }}>{W.progEmpty}</p>
           </div>
         )}
         {W.progNote && <p className="mbs-ph" style={{ marginTop: '20px', fontSize: '13px' }}>{W.progNote}</p>}
@@ -90,7 +90,7 @@ function AboutScreen({ C, openEvent }) {
         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
           {C.ui.social.filter(s => s.href).map(s => (
             <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 24px', background: 'var(--mbs-navy)', color: 'var(--mbs-white)', borderRadius: 'var(--mbs-r)', textDecoration: 'none', fontSize: '14px', fontWeight: 600 }}>
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '12px 24px', background: 'var(--mbs-primary)', color: 'var(--mbs-white)', borderRadius: 'var(--mbs-r)', textDecoration: 'none', fontSize: '14px', fontWeight: 600 }}>
               <Icon name={s.icon} size="18px" /> {s.label}
             </a>
           ))}
@@ -102,9 +102,9 @@ function AboutScreen({ C, openEvent }) {
         <div className="mbs-grid-3 mbs-grid--lg" data-stagger>
           {C.values.map(v => (
             <Card key={v.title} tone="navy" padding="32px">
-              <div data-on-navy="" style={{ marginBottom: '16px', lineHeight: 1, color: 'var(--mbs-gold-on-navy)' }}><Icon name={v.icon} size="28px" /></div>
-              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-gold-on-navy)', margin: '0 0 12px' }}>{v.title}</h3>
-              <p style={{ fontSize: '13.5px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.7, margin: 0 }}>{v.text}</p>
+              <div data-on-navy="" style={{ marginBottom: '16px', lineHeight: 1, color: 'var(--mbs-accent-on-dark)' }}><Icon name={v.icon} size="28px" /></div>
+              <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-accent-on-dark)', margin: '0 0 12px' }}>{v.title}</h3>
+              <p style={{ fontSize: '13.5px', color: 'var(--mbs-on-dark-50)', lineHeight: 1.7, margin: 0 }}>{v.text}</p>
             </Card>
           ))}
         </div>

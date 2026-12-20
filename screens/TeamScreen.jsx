@@ -34,9 +34,9 @@ function TeamScreen({ C }) {
       </Section>
 
       <Section>
-        <div data-reveal data-on-navy="" style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-navy)' }}>
+        <div data-reveal data-on-navy="" style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-primary)' }}>
           <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', color: 'var(--mbs-white)', margin: '0 0 10px' }}>{T.ctaH}</h2>
-          <p style={{ fontSize: '14px', color: 'var(--mbs-on-navy-70)', lineHeight: 1.8, maxWidth: '460px', margin: '0 auto 24px' }}>{T.ctaText}</p>
+          <p style={{ fontSize: '14px', color: 'var(--mbs-on-dark-70)', lineHeight: 1.8, maxWidth: '460px', margin: '0 auto 24px' }}>{T.ctaText}</p>
           <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>
         </div>
       </Section>

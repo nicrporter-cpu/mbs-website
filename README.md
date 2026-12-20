@@ -61,7 +61,7 @@ validate and switch to a success state; the footer newsletter confirms inline.
 
 ```
 index.html …                 one generated page per screen
-site.css                     site-owned layer: AA contrast, responsive grid, focus
+site.css                     site-owned layer: responsive grid, header, focus
 site.js                      nav id → filename routing, ?event= deep link
 screens/_patches.jsx         site fixes to design-system components (see below)
 screens/                     the design system's screen sources (JSX) + data.js
@@ -86,10 +86,15 @@ they need — every screen destructures the same design-system names.
 overwrites wholesale. So the fixes this site needs live in two files that a refresh
 never touches:
 
-- **`site.css`** — text colours lifted to WCAG AA (the brand gold is kept for fills,
-  rules and dividers; only its use *as text* moves to a darker value), the responsive
-  grid classes the screens compose with, and the browser surfaces: focus ring, skip
-  link, selection, caret, scrollbar.
+- **`site.css`** — the responsive grid classes the screens compose with, the dark
+  header, and the browser surfaces: focus ring, skip link, selection, caret,
+  scrollbar. It defines no colours: every colour value lives once in
+  `design-system/tokens/colors.css` under a semantic name (`--mbs-primary`,
+  `--mbs-primary-deep`, `--mbs-accent`, `--mbs-accent-text`, …), already at its
+  AA-safe value. Antique gold is a fill, rule and icon colour on light grounds;
+  gold *text* there uses `--mbs-accent-text`, small gold text on green uses
+  `--mbs-accent-on-dark`. The emails in `worker/` can't use CSS variables and
+  carry the same hex values inline.
 - **`screens/_patches.jsx`** — replaces about a dozen design-system components on the
   shared namespace before any screen reads it. Navigation and footer links became real
   `href`s, the event dialog got dialog semantics and a focus trap, form labels got
