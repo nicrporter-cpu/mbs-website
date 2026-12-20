@@ -6,7 +6,8 @@
 // and an unsubscribe token can never be used to confirm.
 //
 //   confirm      { e: address, l: 'de'|'en', s: signup time (ms), v: consent
-//                  text version, x: expiry (ms) }, valid for 48 hours
+//                  text version, x: expiry (ms), n: optional name }, valid for
+//                  48 hours
 //   unsubscribe  { e: address }, never expires, so the link in an old
 //                  newsletter email keeps working
 //
@@ -29,9 +30,10 @@ export const NEWSLETTER_TAB = 'Newsletter';
 export const BLOCK_TAB = 'Newsletter-Abmeldungen';
 
 const PURPOSE = { confirm: 'mbs-newsletter-confirm-1', unsubscribe: 'mbs-newsletter-unsubscribe-1' };
-const MAX_TOKEN_LENGTH = 1024;
+// Room for a 254-character address and a 100-character name of 4-byte characters.
+const MAX_TOKEN_LENGTH = 1500;
 // 32 signature bytes are 43 base64url characters.
-const TOKEN_RE = /^([A-Za-z0-9_-]{1,980})\.([A-Za-z0-9_-]{43})$/;
+const TOKEN_RE = /^([A-Za-z0-9_-]{1,1450})\.([A-Za-z0-9_-]{43})$/;
 
 const utf8 = text => new TextEncoder().encode(text);
 
@@ -95,32 +97,43 @@ export function validAddress(email) {
     && !/[,;<>"\u0000-\u001f\u007f]/.test(email);
 }
 
+// The optional name from the signup form: at most 100 characters, no control
+// characters. Only stored in the Sheet, never put into an email.
+export const MAX_NAME_LENGTH = 100;
+export function validName(name) {
+  return typeof name === 'string' && [...name].length <= MAX_NAME_LENGTH && !/[\u0000-\u001f\u007f]/.test(name);
+}
+
 // Lower-cased, so "Erika@Example.org" and "erika@example.org" are one entry.
 export function addressHash(email) {
   return sha256Hex(String(email).trim().toLowerCase());
 }
 
-export function createConfirmToken(env, { email, lang, now = Date.now() }) {
-  return sign(env, PURPOSE.confirm, {
+export function createConfirmToken(env, { email, lang, name = '', now = Date.now() }) {
+  const payload = {
     e: String(email).trim(),
     l: lang === 'de' ? 'de' : 'en',
     s: now,
     v: NEWSLETTER_CONSENT_VERSION,
     x: now + CONFIRM_TTL_MS
-  });
+  };
+  const n = String(name || '').trim();
+  if (n) payload.n = n;
+  return sign(env, PURPOSE.confirm, payload);
 }
 
-// { ok: true, email, lang, signedUpAt, version } or { ok: false, error } with
+// { ok: true, email, lang, signedUpAt, version, name } or { ok: false, error } with
 // error 'invalid_token', 'expired' or 'consent_version'.
 export async function readConfirmToken(env, token, now = Date.now()) {
   const p = await verified(env, PURPOSE.confirm, token);
   if (!p || !validAddress(p.e) || !['de', 'en'].includes(p.l) || typeof p.v !== 'string'
-    || !Number.isSafeInteger(p.s) || !Number.isSafeInteger(p.x) || p.x - p.s !== CONFIRM_TTL_MS) {
+    || !Number.isSafeInteger(p.s) || !Number.isSafeInteger(p.x) || p.x - p.s !== CONFIRM_TTL_MS
+    || (p.n !== undefined && !validName(p.n))) {
     return { ok: false, error: 'invalid_token' };
   }
   if (now > p.x) return { ok: false, error: 'expired' };
   if (p.v !== NEWSLETTER_CONSENT_VERSION) return { ok: false, error: 'consent_version' };
-  return { ok: true, email: p.e, lang: p.l, signedUpAt: p.s, version: p.v };
+  return { ok: true, email: p.e, lang: p.l, signedUpAt: p.s, version: p.v, name: p.n || '' };
 }
 
 export function createUnsubscribeToken(env, email) {

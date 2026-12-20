@@ -78,7 +78,8 @@ export async function handleNewsletterSignup(request, env, formData, lang) {
     return response;
   }
 
-  const token = await createConfirmToken(env, { email, lang });
+  const name = String(formData.get('news_name') || '').trim();
+  const token = await createConfirmToken(env, { email, lang, name });
   const message = newsletterConfirmEmail(lang, confirmUrl(env, token, lang));
   try {
     await sendEmail(env, { to: email, subject: message.subject, html: message.html });
@@ -163,7 +164,8 @@ export async function handleNewsletterConfirm(request, env) {
       munichTime(),
       read.lang,
       read.version,
-      hash
+      hash,
+      read.name
     ], accessToken);
   } catch (e) {
     logEvent(LOG_EVENTS.NEWSLETTER_SAVE_FAILED, { route, ...errorFields(e) });

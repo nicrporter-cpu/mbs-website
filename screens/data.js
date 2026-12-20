@@ -279,9 +279,9 @@ Bei unseren Veranstaltungen fertigen wir Fotos und Videos an, um über die Verei
 
 ## Newsletter
 
-Wenn Sie sich für unseren Newsletter anmelden, schicken wir Ihnen zuerst eine E-Mail mit einem Bestätigungslink (Double-Opt-in-Verfahren). Erst wenn Sie auf der verlinkten Seite auf „Anmeldung bestätigen" klicken, nehmen wir Ihre Adresse in die Verteilerliste auf. So stellen wir sicher, dass sich niemand mit einer fremden E-Mail-Adresse anmeldet. Der Link ist 48 Stunden gültig. Bestätigen Sie nicht, speichern wir Ihre Adresse nicht in unserer Verteilerliste; sie ist dann nur in der Bestätigungs-E-Mail und im Versandprotokoll von Resend enthalten.
+Wenn Sie sich für unseren Newsletter anmelden, schicken wir Ihnen zuerst eine E-Mail mit einem Bestätigungslink (Double-Opt-in-Verfahren). Erst wenn Sie auf der verlinkten Seite auf „Anmeldung bestätigen" klicken, nehmen wir Ihre Adresse in die Verteilerliste auf. So stellen wir sicher, dass sich niemand mit einer fremden E-Mail-Adresse anmeldet. Der Link ist 48 Stunden gültig. Bestätigen Sie nicht, speichern wir Ihre Adresse nicht in unserer Verteilerliste; sie ist dann nur in der Bestätigungs-E-Mail und im Versandprotokoll von Resend enthalten (ein angegebener Name nur im Bestätigungslink dieser E-Mail).
 
-Mit der Bestätigung speichern wir Ihre E-Mail-Adresse, den Zeitpunkt der Anmeldung, den Zeitpunkt der Bestätigung, die Sprache, in der Sie sich angemeldet haben, die Fassung des Einwilligungstexts, dem Sie zugestimmt haben, und einen Prüfwert (Hash) Ihrer E-Mail-Adresse. Diese Angaben dienen als Nachweis Ihrer Einwilligung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet. Die Bestätigungs-E-Mail und den Newsletter versenden wir über Resend (Plus Five Five, Inc., Anschrift wie oben).
+Mit der Bestätigung speichern wir Ihre E-Mail-Adresse, den Zeitpunkt der Anmeldung, den Zeitpunkt der Bestätigung, die Sprache, in der Sie sich angemeldet haben, die Fassung des Einwilligungstexts, dem Sie zugestimmt haben, einen Prüfwert (Hash) Ihrer E-Mail-Adresse und, falls Sie ihn angeben, Ihren Namen. Die Angabe des Namens ist freiwillig; wir nutzen ihn, um Sie im Newsletter persönlich anzusprechen. Diese Angaben dienen als Nachweis Ihrer Einwilligung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet. Die Bestätigungs-E-Mail und den Newsletter versenden wir über Resend (Plus Five Five, Inc., Anschrift wie oben).
 
 Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Abmeldelink in jeder Newsletter-E-Mail oder mit einer kurzen Nachricht an munichbusinesssociety@gmail.com. Nach Ihrer Abmeldung löschen wir Ihre E-Mail-Adresse und die übrigen Angaben zu Ihrer Anmeldung aus der Verteilerliste. Damit wir Ihre Abmeldung auch später beachten können, speichern wir das Datum der Abmeldung zusammen mit einem Prüfwert (SHA-256-Hash) Ihrer E-Mail-Adresse, nicht mit der Adresse selbst, in einer Sperrliste. Der Prüfwert ist pseudonym: Wer Ihre Adresse kennt, kann ihn nachrechnen; aus dem Prüfwert allein lässt sich Ihre Adresse nicht ablesen. Rechtsgrundlage ist unser berechtigtes Interesse, Ihren Widerruf zu beachten (Art. 6 Abs. 1 lit. f DSGVO). Den Eintrag in der Sperrliste löschen wir ein Jahr nach Ihrer Abmeldung. Melden Sie sich später erneut an und bestätigen die Anmeldung, gilt das als neue Einwilligung.
 
@@ -366,6 +366,7 @@ window.MBS_CONTENT = {
       newsletter: {
         h: "We'll email you when the next event is set",
         body: 'One short email as soon as the next date is confirmed, so you never miss an event. Plus news on application phases. Unsubscribe at any time.',
+        namePlaceholder: 'Your name (optional)', srName: 'Your name (optional)',
         placeholder: 'Your email', srEmail: 'Your email', btn: 'Keep me posted', sending: 'Sending…',
         done: 'Almost done. Check your inbox and click the link in the email to confirm your signup. The link works for 48 hours.',
         err: 'Please enter a valid email address.',
@@ -791,6 +792,7 @@ window.MBS_CONTENT = {
       newsletter: {
         h: 'Wir schreiben dir, sobald das nächste Event feststeht',
         body: 'Eine kurze E-Mail, sobald der nächste Termin feststeht, damit du kein Event verpasst. Dazu Infos zu Bewerbungsphasen. Abmeldung jederzeit möglich.',
+        namePlaceholder: 'Dein Name (optional)', srName: 'Dein Name (optional)',
         placeholder: 'Deine E-Mail', srEmail: 'Deine E-Mail', btn: 'Halt mich auf dem Laufenden', sending: 'Wird gesendet…',
         done: 'Fast geschafft. Schau in dein Postfach und klick auf den Link in der E-Mail, um deine Anmeldung zu bestätigen. Der Link ist 48 Stunden gültig.',
         err: 'Bitte gib eine gültige E-Mail-Adresse ein.',

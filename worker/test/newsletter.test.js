@@ -441,3 +441,75 @@ test('newsletter failures are logged as events without address, token or provide
     out.restore();
   }
 });
+
+// ---- Optional name (board request, 20 Dec 2026) ------------------------------
+
+async function signupAndConfirm(env, extra) {
+  const res = await worker.fetch(submitRequest(forms.newsletter(extra), { ip: freshIp() }), env);
+  const body = await res.json();
+  if (res.status !== 200) return { status: res.status, body };
+  const link = calls.emails().at(-1).html.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&');
+  const token = new URL(link).hash.slice('#t='.length);
+  const confirmed = await post(env, 'confirm', token);
+  return { status: confirmed.status, body: confirmed.body, row: subscribers().at(-1), token };
+}
+
+test('an optional name is stored in column G after the hash', async () => {
+  const env = await makeEnv();
+  const { status, row } = await signupAndConfirm(env, { news_email: 'name@example.org', news_name: '  Erika Mustermann ' });
+  assert.equal(status, 200);
+  assert.equal(row.length, 7);
+  assert.equal(row[0], 'name@example.org');
+  assert.equal(String(row[5]).replace(/^'/, ''), await sha256Hex('name@example.org'));
+  assert.equal(row[6], 'Erika Mustermann');
+});
+
+test('without a name, column G stays empty', async () => {
+  const env = await makeEnv();
+  const { status, row } = await signupAndConfirm(env, { news_email: 'noname@example.org' });
+  assert.equal(status, 200);
+  assert.equal(row[6] ?? '', '');
+});
+
+test('a name that looks like a formula is stored as text', async () => {
+  const env = await makeEnv();
+  const { row } = await signupAndConfirm(env, { news_email: 'f@example.org', news_name: '=HYPERLINK("https://evil.example")' });
+  assert.equal(row[6], `'=HYPERLINK("https://evil.example")`);
+});
+
+test('a name over 100 characters or with line breaks is refused before any email', async () => {
+  for (const name of ['x'.repeat(101), 'Erika\r\nBcc: x@y.z', 'Erika\u0000']) {
+    const env = await makeEnv();
+    const before = calls.length;
+    const res = await worker.fetch(submitRequest(forms.newsletter({ news_name: name }), { ip: freshIp() }), env);
+    assert.equal(res.status, 400, JSON.stringify(name));
+    assert.equal(calls.length, before, 'nothing sent');
+  }
+});
+
+test('the name is not shown in the confirmation email text', async () => {
+  const env = await makeEnv();
+  await worker.fetch(submitRequest(forms.newsletter({ news_name: 'Zebulon Quux' }), { ip: freshIp() }), env);
+  const html = calls.emails().at(-1).html;
+  const link = html.match(/href="([^"]+)"/)[1];
+  assert.ok(!html.replace(link, '').includes('Zebulon'));
+});
+
+test('a long name with a long address still fits in a valid token', async () => {
+  const env = await makeEnv();
+  const email = `${'a'.repeat(60)}@${'b'.repeat(180)}.example`;
+  const token = await createConfirmToken(env, { email, lang: 'de', name: '😀'.repeat(100) });
+  const read = await readConfirmToken(env, token);
+  assert.equal(read.ok, true);
+  assert.equal(read.name, '😀'.repeat(100));
+});
+
+test('a signed token with a bad name is refused', async () => {
+  const env = await makeEnv();
+  for (const n of [42, 'x'.repeat(101), 'a\nb']) {
+    const token = await signToken(NEWSLETTER_SECRET, CONFIRM, payloadFor({ n }));
+    assert.equal((await readConfirmToken(env, token)).ok, false, JSON.stringify(n));
+  }
+  const ok = await signToken(NEWSLETTER_SECRET, CONFIRM, payloadFor());
+  assert.equal((await readConfirmToken(env, ok)).name, '', 'old tokens without a name still work');
+});

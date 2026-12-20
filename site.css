@@ -872,8 +872,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   max-width: 520px; /* keeps the consent line from pushing the form below the copy */
 }
 .mbs-news-form > * { grid-column: 1 / -1; }
-.mbs-news-form > .mbs-news-input { grid-column: 1; grid-row: 1; }
-.mbs-news-form > .mbs-news-btn { grid-column: 2; grid-row: 1; white-space: nowrap; margin-left: 0; }
+.mbs-news-form > .mbs-news-name { grid-column: 1 / -1; grid-row: 1; }
+.mbs-news-form > .mbs-news-input:not(.mbs-news-name) { grid-column: 1; grid-row: 2; }
+.mbs-news-form > .mbs-news-btn { grid-column: 2; grid-row: 2; white-space: nowrap; margin-left: 0; }
 .mbs-news-input {
   height: 44px;
   min-width: 220px;

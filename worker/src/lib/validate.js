@@ -36,6 +36,7 @@ export const MAX_LENGTH = {
   lastname: 100,
   email: 254,
   news_email: 254,
+  news_name: 100,
   phone: 25,
   motivation: 4000,
   interests: 4000,
@@ -56,7 +57,7 @@ const TEXT_FIELDS = {
   join: [...REQUIRED_FIELDS.join],
   event: [...REQUIRED_FIELDS.event, 'phone'],
   contact: [...REQUIRED_FIELDS.contact, 'role'],
-  newsletter: ['news_email', 'news_consent', 'news_consent_version']
+  newsletter: ['news_email', 'news_name', 'news_consent', 'news_consent_version']
 };
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB, see plan's open question 6
@@ -120,6 +121,8 @@ export async function validate(formType, formData) {
   if (email && !errors[emailField] && /[,;<>"]/.test(email)) errors[emailField] = 'invalid_email';
 
   if (formType === 'newsletter' && !formData.get('news_consent')) errors.news_consent = 'required';
+  // The optional name: no line breaks or other control characters.
+  if (formType === 'newsletter' && !errors.news_name && /[\u0000-\u001f\u007f]/.test(String(formData.get('news_name') || ''))) errors.news_name = 'invalid';
 
   // Whether the event exists and is open is checked in lib/events.js.
   if (formType === 'event') {

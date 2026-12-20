@@ -355,7 +355,7 @@ test('newsletter.news_consent: payloads are never shown or stored', async () => 
   for (const value of PAYLOADS) {
     if (!value.trim()) continue;
     const row = await assertNewsletterAcceptedAndSafe('news_consent', value);
-    assert.equal(row.length, 6, value);
+    assert.equal(row.length, 7, value);
     assert.equal(row[0], 'erika@example.org', value);
     // Columns B and C are the Worker's own timestamps (e.g. 2026-12-20 ...),
     // which can contain a short payload such as "-2" by chance.
@@ -435,5 +435,18 @@ test('join: text in place of an upload is refused and nothing is stored or sent'
     for (const value of ['<img src=x onerror=alert(1)>', '=1+1', 'cv.pdf']) {
       await assertRefusedAndNothingSent('join', field, value);
     }
+  }
+});
+
+test('newsletter.news_name: payloads are stored only as plain text, control characters refused', async () => {
+  for (const value of PAYLOADS) {
+    if (!value.trim()) continue;
+    if (/[\u0000-\u001f\u007f]/.test(value) || value.length > 100) {
+      await assertRefusedAndNothingSent('newsletter', 'news_name', value);
+      continue;
+    }
+    const row = await assertNewsletterAcceptedAndSafe('news_name', value);
+    assert.equal(row.length, 7, value);
+    assertRowHolds(row, value, `newsletter.news_name=${value}`, { trim: true });
   }
 });

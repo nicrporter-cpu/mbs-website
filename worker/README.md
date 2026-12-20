@@ -58,7 +58,8 @@ npx wrangler r2 bucket create mbs-form-uploads
    `buildSheetRow()` writes (timestamp first, then the form's fields in order —
    check that function if unsure). The two newsletter tabs get these header
    rows (see "Newsletter" below):
-   `Newsletter`: `E-Mail | Angemeldet | Bestätigt | Sprache | Einwilligungstext | Hash`
+   `Newsletter`: `E-Mail | Angemeldet | Bestätigt | Sprache | Einwilligungstext | Hash | Name`
+   (Name is optional; the Worker reads A to F, so keep Hash in F)
    `Newsletter-Abmeldungen`: `Abgemeldet | Hash`
    The `Newsletter` tab used to get one row per signup, unconfirmed. Those
    rows have no proof of consent; ask the board what to do with them before

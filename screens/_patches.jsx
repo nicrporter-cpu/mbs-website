@@ -206,6 +206,7 @@ function Newsletter({ nl = {} }) {
   const id = useUid();
   const hpId = useUid();
   const consentId = useUid();
+  const nameId = useUid();
 
   React.useEffect(() => { if (done && doneRef.current) doneRef.current.focus(); }, [done]);
 
@@ -247,6 +248,10 @@ function Newsletter({ nl = {} }) {
         <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-gold-on-navy-fill)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
       ) : (
         <form ref={formRef} onSubmit={onSubmit} noValidate className="mbs-news-form">
+          {/* Optional name, stored with the confirmed signup (worker/src/newsletter.js). */}
+          <label htmlFor={nameId} className="mbs-sr">{nl.srName}</label>
+          <input id={nameId} name="news_name" type="text" maxLength={100} autoComplete="name" placeholder={nl.namePlaceholder}
+            className="mbs-news-input mbs-news-name" />
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
           <input id={id} name="news_email" type="email" maxLength={254} inputMode="email" placeholder={nl.placeholder}
             aria-invalid={error ? 'true' : undefined} aria-describedby={error ? id + '-err' : undefined}
