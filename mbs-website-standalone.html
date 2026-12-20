@@ -67,7 +67,7 @@ body{background:var(--mbs-white)}
 /* ---------- Primary — pine green: headings, large surfaces ---------- */
 --mbs-primary:#1B4332;          /* 11.1:1 on white, 10.0:1 on cream */
 --mbs-primary-hover:#214F3B;    /* derived: pine lifted ~5 L*, the step navy → navy-mid used to be */
---mbs-primary-deep:#0F2B1F;     /* header, footer, dark bands, behind the logo and small gold text */
+--mbs-primary-deep:#0F2B1F;     /* where navy deep was: tinted shadows, favicon ground */
 --mbs-primary-deep-rgb:15,43,31;/* channels for tinted shadows and the scrim */
 
 /* ---------- Accent — antique gold: logo, CTA fills, rules, icons ---------- */
@@ -84,7 +84,6 @@ body{background:var(--mbs-white)}
 /* ---------- Neutrals ---------- */
 --mbs-white:#FFFFFF;
 --mbs-cream:#F6F3EA;            /* alternate section ground */
---mbs-ink:#14201A;              /* body text on light grounds, 16.8:1 on white */
 --mbs-secondary:#4F5F57;        /* secondary text, 6.8:1 on white, 6.1:1 on cream */
 --mbs-muted:#5B7166;            /* muted text (dates, meta, placeholders): 5.3:1 on white, 4.7:1 on cream */
 --mbs-border:#E0E6E2;           /* hairlines, green-tinted */
@@ -109,22 +108,22 @@ body{background:var(--mbs-white)}
 
 /* ---------- Semantic aliases ---------- */
 --mbs-text-heading:var(--mbs-primary);
---mbs-text-body:var(--mbs-ink);
+--mbs-text-body:var(--mbs-secondary);
 --mbs-text-muted:var(--mbs-muted);
 --mbs-text-accent:var(--mbs-accent-text);
 --mbs-accent-on-dark:var(--mbs-accent-light);
---mbs-accent-surface:var(--mbs-accent);  /* CTA fill; deep pine label on it is 6.0:1 */
+--mbs-accent-surface:var(--mbs-accent-light); /* CTA fill; pine label on it */
 --mbs-link:var(--mbs-accent-text);
 --mbs-link-hover:var(--mbs-primary);
 --mbs-surface:var(--mbs-white);
 --mbs-surface-alt:var(--mbs-cream);
---mbs-surface-dark:var(--mbs-primary-deep);
+--mbs-surface-dark:var(--mbs-primary);
 --mbs-surface-card:var(--mbs-white);
 --mbs-border-default:var(--mbs-border);
 --mbs-border-hover:var(--mbs-accent-border);
 --mbs-action-primary:var(--mbs-accent-surface);
 --mbs-action-primary-hover:var(--mbs-accent-light);
---mbs-action-primary-text:var(--mbs-primary-deep);
+--mbs-action-primary-text:var(--mbs-primary);
 --mbs-action-secondary:var(--mbs-primary);
 --mbs-action-secondary-hover:var(--mbs-primary-hover);
 --mbs-action-secondary-text:var(--mbs-white);
@@ -253,7 +252,7 @@ body{background:var(--mbs-white)}
 /* ===== design-system/base.css ===== */
 /* ICC base + utilities. Unscoped: link styles.css and the page inherits brand type.
    Every rule here is also available scoped under .mbs for embedding inside foreign pages. */
-body,.mbs{font-family:var(--mbs-font-sans);color:var(--mbs-ink);background:var(--mbs-white);-webkit-font-smoothing:antialiased;line-height:var(--mbs-lh-ui)}
+body,.mbs{font-family:var(--mbs-font-sans);color:var(--mbs-primary);background:var(--mbs-white);-webkit-font-smoothing:antialiased;line-height:var(--mbs-lh-ui)}
 .mbs *,.mbs *::before,.mbs *::after{box-sizing:border-box}
 h1,h2,h3,h4,h5,.mbs h1,.mbs h2,.mbs h3,.mbs h4,.mbs h5{font-family:var(--mbs-font-serif);color:var(--mbs-primary);line-height:var(--mbs-lh-heading);margin:0 0 .4em;font-weight:var(--mbs-fw-semibold);letter-spacing:-.01em}
 h1,.mbs h1{font-size:var(--mbs-fs-h1);font-weight:var(--mbs-fw-bold)}
@@ -263,7 +262,7 @@ h4,.mbs h4{font-size:var(--mbs-fs-h4);font-family:var(--mbs-font-sans);font-weig
 p,.mbs p{margin:0 0 1em;color:var(--mbs-secondary);line-height:var(--mbs-lh-body)}
 a,.mbs a{color:var(--mbs-link);text-decoration:none;transition:color var(--mbs-dur) var(--mbs-ease)}
 a:hover,.mbs a:hover{color:var(--mbs-link-hover)}
-strong{color:var(--mbs-ink)}
+strong{color:var(--mbs-primary)}
 
 /* Display heading — first line pine, accent words gold via <em> */
 .mbs-display{font-family:var(--mbs-font-serif);font-weight:var(--mbs-fw-bold);font-size:var(--mbs-fs-display);line-height:var(--mbs-lh-display);letter-spacing:var(--mbs-tr-display);color:var(--mbs-primary);margin:0}
@@ -271,12 +270,12 @@ strong{color:var(--mbs-ink)}
 
 /* Section label + 48px gold divider */
 .mbs-label{font-family:var(--mbs-font-sans);font-size:var(--mbs-fs-label);font-weight:var(--mbs-fw-bold);letter-spacing:var(--mbs-tr-label);text-transform:uppercase;color:var(--mbs-accent)}
-.mbs-label-light{color:var(--mbs-accent-on-dark)}
+.mbs-label-light{color:rgba(var(--mbs-accent-rgb),.8)}
 .mbs-divider{width:var(--mbs-divider-w);height:var(--mbs-bw-rule);background:var(--mbs-accent);border-radius:2px;margin:10px 0 28px}
 .mbs-section-title{font-family:var(--mbs-font-serif);font-size:var(--mbs-fs-h2);font-weight:var(--mbs-fw-bold);color:var(--mbs-primary);line-height:var(--mbs-lh-title);letter-spacing:var(--mbs-tr-title);margin:0 0 18px}
 .mbs-section-desc{font-size:var(--mbs-fs-body);color:var(--mbs-secondary);max-width:560px;line-height:var(--mbs-lh-prose)}
 .mbs-section{max-width:var(--mbs-content-max);margin:0 auto;padding:var(--mbs-section-y) var(--mbs-gutter)}
-.mbs-band{background:var(--mbs-primary-deep);color:var(--mbs-white)}
+.mbs-band{background:var(--mbs-primary);color:var(--mbs-white)}
 .mbs-band .mbs-section-title,.mbs-band h2,.mbs-band h3{color:var(--mbs-white)}
 .mbs-band .mbs-section-desc,.mbs-band p{color:var(--mbs-on-dark-50)}
 .mbs-muted{color:var(--mbs-muted)}
@@ -313,12 +312,12 @@ strong{color:var(--mbs-ink)}
 *::after { box-sizing: border-box; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   1. Contrast — AA-safe text values
+   1. Colour roles
 
    Every colour value lives in design-system/tokens/colors.css, already at its
-   AA-safe value: antique gold is a fill, rule and icon colour on light grounds
-   (2.5:1 on white), and gold *text* there uses --mbs-accent-text. Small gold
-   text on green uses --mbs-accent-on-dark. Nothing here redefines a colour.
+   AA-safe value: antique gold is a fill, rule and icon colour on light grounds,
+   and gold *text* there uses --mbs-accent-text. Small gold text on green uses
+   --mbs-accent-on-dark. Nothing here redefines a colour.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   /* Responsive layout values, overridden per breakpoint below. */
@@ -346,7 +345,7 @@ strong{color:var(--mbs-ink)}
   border-top: 1px solid var(--mbs-border);
   border-bottom: 1px solid var(--mbs-border);
 }
-.mbs-sec--navy { background: var(--mbs-primary-deep); }
+.mbs-sec--navy { background: var(--mbs-primary); }
 .mbs-sec-inner {
   /* --mbs-content-max measures the content column. Under border-box the gutters
      sit inside max-width, so they are added back to keep the column at 1060px. */
@@ -475,7 +474,6 @@ strong{color:var(--mbs-ink)}
 }
 .mbs-sec--navy :focus-visible,
 .mbs-band :focus-visible,
-.mbs-nav :focus-visible,
 footer :focus-visible,
 [data-on-navy] :focus-visible {
   outline-color: var(--mbs-accent-on-dark);
@@ -508,10 +506,9 @@ footer :focus-visible,
   color: var(--mbs-primary);
 }
 .mbs-sec--navy ::selection,
-.mbs-nav ::selection,
 footer ::selection {
   background: var(--mbs-accent-on-dark);
-  color: var(--mbs-primary-deep);
+  color: var(--mbs-primary);
 }
 
 input,
@@ -582,9 +579,8 @@ select { caret-color: var(--mbs-accent-text); }
   gap: var(--mbs-sp-4);
   height: var(--mbs-nav-h);
   padding: 0 var(--mbs-gutter);
-  /* Deep pine: the gold logo and the small nav labels only ever sit on green. */
-  background: var(--mbs-primary-deep);
-  border-bottom: 1px solid var(--mbs-on-dark-border);
+  background: var(--mbs-white);
+  border-bottom: 1px solid var(--mbs-border);
 }
 .mbs-nav-brand {
   display: flex;
@@ -615,7 +611,7 @@ select { caret-color: var(--mbs-accent-text); }
   align-items: center;
   height: 100%;
   padding: 0 15px;
-  color: var(--mbs-on-dark-70);
+  color: var(--mbs-secondary);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
@@ -628,7 +624,7 @@ select { caret-color: var(--mbs-accent-text); }
 }
 .mbs-navlink:hover,
 .mbs-navlink.is-active {
-  color: var(--mbs-white);
+  color: var(--mbs-primary);
   border-bottom-color: var(--mbs-accent);
 }
 .mbs-nav-cta {
@@ -638,7 +634,7 @@ select { caret-color: var(--mbs-accent-text); }
   margin-left: 8px;
   padding: 0 22px;
   background: var(--mbs-accent-surface);
-  color: var(--mbs-primary-deep);
+  color: var(--mbs-primary);
   border-radius: var(--mbs-r-sm);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -649,8 +645,8 @@ select { caret-color: var(--mbs-accent-text); }
   transition: background var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-nav-cta:hover {
-  background: var(--mbs-accent-light);
-  color: var(--mbs-primary-deep);
+  background: var(--mbs-accent);
+  color: var(--mbs-primary);
 }
 .mbs-nav-toggle {
   display: none;
@@ -660,9 +656,9 @@ select { caret-color: var(--mbs-accent-text); }
   height: 44px;
   padding: 0;
   background: transparent;
-  border: 1px solid var(--mbs-on-dark-border);
+  border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-sm);
-  color: var(--mbs-white);
+  color: var(--mbs-primary);
   cursor: pointer;
 }
 .mbs-nav-toggle:hover { border-color: var(--mbs-accent); }
@@ -676,25 +672,25 @@ select { caret-color: var(--mbs-accent-text); }
   z-index: 250;
   flex-direction: column;
   padding: var(--mbs-sp-3) var(--mbs-gutter) var(--mbs-sp-5);
-  background: var(--mbs-primary-deep);
-  border-bottom: 1px solid var(--mbs-on-dark-border);
+  background: var(--mbs-white);
+  border-bottom: 1px solid var(--mbs-border);
   box-shadow: var(--mbs-sh-md);
 }
 .mbs-drawer.is-open { display: flex; }
 .mbs-drawer-link {
   padding: 14px 0;
-  color: var(--mbs-on-dark-70);
+  color: var(--mbs-primary);
   font-size: var(--mbs-fs-body);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
   text-transform: uppercase;
   text-decoration: none;
-  border-bottom: 1px solid var(--mbs-on-dark-border);
+  border-bottom: 1px solid var(--mbs-border);
   transition: color var(--mbs-dur) var(--mbs-ease), border-color var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-drawer-link:hover,
 .mbs-drawer-link.is-active {
-  color: var(--mbs-accent-on-dark);
+  color: var(--mbs-accent-text);
   border-bottom-color: var(--mbs-accent);
 }
 .mbs-drawer-cta {
@@ -906,7 +902,7 @@ input[type="radio"] {
   min-width: 80px;
   padding: 20px 24px;
   background: var(--mbs-accent-surface);
-  color: var(--mbs-primary-deep);
+  color: var(--mbs-primary);
 }
 .mbs-eventrow-day {
   font-size: 24px;
@@ -1137,10 +1133,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
 .mbs-lang {
   display: inline-flex;
   flex-shrink: 0;
-  border: 1px solid var(--mbs-on-dark-border);
+  border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-pill);
   padding: 2px;
-  background: var(--mbs-on-dark-fill-hi);
+  background: var(--mbs-cream);
 }
 .mbs-lang-btn {
   min-width: 34px;
@@ -1149,7 +1145,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   border: 0;
   border-radius: var(--mbs-r-pill);
   background: transparent;
-  color: var(--mbs-on-dark-70);
+  color: var(--mbs-secondary);
   font-family: var(--mbs-font-sans);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -1157,10 +1153,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   cursor: pointer;
   transition: background var(--mbs-dur) var(--mbs-ease), color var(--mbs-dur) var(--mbs-ease);
 }
-.mbs-lang-btn:hover { color: var(--mbs-white); }
+.mbs-lang-btn:hover { color: var(--mbs-primary); }
 .mbs-lang-btn.is-active {
-  background: var(--mbs-cream);
-  color: var(--mbs-primary-deep);
+  background: var(--mbs-primary);
+  color: var(--mbs-white);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1427,7 +1423,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
 /* ── Event registration ─────────────────────────────────────────────────────
    The chosen event, shown above its form. */
 .mbs-reg-summary {
-  background: var(--mbs-primary-deep);
+  background: var(--mbs-primary);
   color: var(--mbs-white);
   border-radius: var(--mbs-r);
   padding: 28px clamp(20px, 4vw, 32px);
@@ -34809,12 +34805,12 @@ Object.assign(__ds_scope, { Avatar });
 try { (() => {
 const VARIANTS = {
   tag: {
-    background: 'var(--mbs-primary-deep)',
-    color: 'var(--mbs-accent-on-dark)'
+    background: 'var(--mbs-primary)',
+    color: 'var(--mbs-accent)'
   },
   gold: {
     background: 'var(--mbs-accent)',
-    color: 'var(--mbs-primary-deep)'
+    color: 'var(--mbs-primary)'
   },
   goldSoft: {
     background: 'var(--mbs-accent-soft)',
@@ -34905,7 +34901,7 @@ const SIZES = {
 const VARIANTS = {
   gold: {
     background: 'var(--mbs-accent)',
-    color: 'var(--mbs-primary-deep)',
+    color: 'var(--mbs-primary)',
     borderColor: 'transparent'
   },
   navy: {
@@ -35153,7 +35149,7 @@ function SectionHeading({
       fontWeight: 'var(--mbs-fw-bold)',
       letterSpacing: 'var(--mbs-tr-label)',
       textTransform: 'uppercase',
-      color: light ? 'var(--mbs-accent-text)' : 'var(--mbs-accent-on-dark)',
+      color: light ? 'var(--mbs-accent)' : 'rgba(var(--mbs-accent-rgb),.8)',
       marginBottom: '10px'
     }
   }, label), title && /*#__PURE__*/React.createElement("h2", {
@@ -35626,7 +35622,7 @@ function SiteHeader({
       display: 'flex',
       alignItems: 'center',
       background: 'var(--mbs-accent)',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       borderRadius: 'var(--mbs-r-sm)',
       fontSize: 'var(--mbs-fs-nav)',
       fontWeight: 'var(--mbs-fw-semibold)',
@@ -35810,7 +35806,7 @@ function EventListItem({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       background: 'var(--mbs-accent)',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       padding: '20px 24px',
       minWidth: '80px',
       display: 'flex',
@@ -36232,7 +36228,7 @@ function Modal({
       fontWeight: 'var(--mbs-fw-semibold)',
       letterSpacing: 'var(--mbs-tr-badge)',
       textTransform: 'uppercase',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       background: 'var(--mbs-accent)',
       padding: '4px 12px',
       borderRadius: 'var(--mbs-r-pill)',
@@ -36583,7 +36579,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -36782,7 +36778,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -36938,7 +36934,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -37140,7 +37136,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -37291,7 +37287,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -37457,7 +37453,7 @@ function HomeScreen({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       background: 'var(--mbs-accent)',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       padding: '8px 12px',
       borderRadius: 'var(--mbs-r-sm)',
       textAlign: 'center',
@@ -37621,7 +37617,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -37739,7 +37735,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -39561,7 +39557,7 @@ function SiteFooter({
   copyright = '© 2026 ICC', tagline = 'Every campus. One network.', style
 }) {
   return (
-    <footer data-on-navy="" style={{ background: 'var(--mbs-primary-deep)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
+    <footer data-on-navy="" style={{ background: 'var(--mbs-primary)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
       <div className="mbs-footer-inner">
         <div className="mbs-footer-top">
           <div>
@@ -39666,7 +39662,7 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
           width: '100%', maxHeight: '90%', overflowY: 'auto', boxShadow: 'var(--mbs-sh-xl)', ...style
         }}>
         <div style={{
-          background: 'var(--mbs-primary-deep)', padding: '32px 36px',
+          background: 'var(--mbs-primary)', padding: '32px 36px',
           borderRadius: 'var(--mbs-r-lg) var(--mbs-r-lg) 0 0', position: 'relative'
         }} data-on-navy="">
           {onClose && (
@@ -39679,7 +39675,7 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
           )}
           {tag && <span style={{
             display: 'inline-block', fontSize: 'var(--mbs-fs-badge)', fontWeight: 'var(--mbs-fw-semibold)',
-            letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase', color: 'var(--mbs-primary-deep)',
+            letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase', color: 'var(--mbs-primary)',
             background: 'var(--mbs-accent-surface)', padding: '4px 12px',
             borderRadius: 'var(--mbs-r-pill)', marginBottom: '14px'
           }}>{tag}</span>}
@@ -39785,14 +39781,14 @@ const BTN_SIZES = {
   lg: { padding: '15px 34px', fontSize: '14px' }
 };
 const BTN_VARIANTS = {
-  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary-deep)', borderColor: 'transparent' },
+  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary)', borderColor: 'transparent' },
   navy: { background: 'var(--mbs-primary)', color: 'var(--mbs-white)', borderColor: 'transparent' },
   outline: { background: 'transparent', color: 'var(--mbs-primary)', borderColor: 'var(--mbs-border)' },
   ghost: { background: 'transparent', color: 'var(--mbs-secondary)', borderColor: 'transparent' },
   onNavy: { background: 'var(--mbs-on-dark-fill-hi)', color: 'var(--mbs-on-dark-70)', borderColor: 'var(--mbs-on-dark-border)' }
 };
 const BTN_HOVER = {
-  gold: { background: 'var(--mbs-accent-light)' },
+  gold: { background: 'var(--mbs-accent)' },
   navy: { background: 'var(--mbs-primary-hover)' },
   outline: { borderColor: 'var(--mbs-accent)', color: 'var(--mbs-accent-text)' },
   ghost: { color: 'var(--mbs-primary)' },
@@ -39873,8 +39869,8 @@ function Card({ children, tone = 'light', hover = true, accent, padding = '28px'
    surface gold. Status chips keep their hues via the lifted --mbs-ok / --mbs-warn. */
 
 const BADGE_VARIANTS = {
-  tag: { background: 'var(--mbs-primary-deep)', color: 'var(--mbs-accent-on-dark)' },
-  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary-deep)' },
+  tag: { background: 'var(--mbs-primary)', color: 'var(--mbs-accent-on-dark)' },
+  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary)' },
   goldSoft: { background: 'var(--mbs-accent-soft)', color: 'var(--mbs-accent-text)', border: '1px solid var(--mbs-accent-border)' },
   navy: { background: 'var(--mbs-primary)', color: 'var(--mbs-white)' },
   neutral: { background: 'var(--mbs-cream)', color: 'var(--mbs-secondary)' },
@@ -39939,7 +39935,7 @@ function StepCard({ number, title, children, style }) {
         width: '48px', height: '48px', borderRadius: 'var(--mbs-r-sm)',
         background: 'var(--mbs-accent-surface)', display: 'flex', alignItems: 'center',
         justifyContent: 'center', margin: '0 auto 14px', fontFamily: 'var(--mbs-font-serif)',
-        fontSize: '18px', fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-primary-deep)'
+        fontSize: '18px', fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-primary)'
       }}>{number}</div>
       <h3 style={{
         fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-ui)',
@@ -40279,7 +40275,7 @@ function HomeScreen({ C }) {
               fontWeight: 'var(--mbs-fw-bold)', lineHeight: 'var(--mbs-lh-display)',
               letterSpacing: 'var(--mbs-tr-display)', color: 'var(--mbs-white)',
               margin: '0 0 14px'
-            }}><span className="mbs-hero-l1">Isar</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent)' }}>Case Club</em></h1>
+            }}><span className="mbs-hero-l1">Isar</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent-on-dark)' }}>Case Club</em></h1>
             <p className="mbs-hero-lead" style={{ fontSize: 'var(--mbs-fs-lead)', color: 'var(--mbs-on-dark-70)', lineHeight: 'var(--mbs-lh-body)', margin: '0 0 24px' }}>{H.heroLead}</p>
             <div className="mbs-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>

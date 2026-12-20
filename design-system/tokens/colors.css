@@ -6,7 +6,7 @@
 /* ---------- Primary — pine green: headings, large surfaces ---------- */
 --mbs-primary:#1B4332;          /* 11.1:1 on white, 10.0:1 on cream */
 --mbs-primary-hover:#214F3B;    /* derived: pine lifted ~5 L*, the step navy → navy-mid used to be */
---mbs-primary-deep:#0F2B1F;     /* header, footer, dark bands, behind the logo and small gold text */
+--mbs-primary-deep:#0F2B1F;     /* where navy deep was: tinted shadows, favicon ground */
 --mbs-primary-deep-rgb:15,43,31;/* channels for tinted shadows and the scrim */
 
 /* ---------- Accent — antique gold: logo, CTA fills, rules, icons ---------- */
@@ -23,7 +23,6 @@
 /* ---------- Neutrals ---------- */
 --mbs-white:#FFFFFF;
 --mbs-cream:#F6F3EA;            /* alternate section ground */
---mbs-ink:#14201A;              /* body text on light grounds, 16.8:1 on white */
 --mbs-secondary:#4F5F57;        /* secondary text, 6.8:1 on white, 6.1:1 on cream */
 --mbs-muted:#5B7166;            /* muted text (dates, meta, placeholders): 5.3:1 on white, 4.7:1 on cream */
 --mbs-border:#E0E6E2;           /* hairlines, green-tinted */
@@ -48,22 +47,22 @@
 
 /* ---------- Semantic aliases ---------- */
 --mbs-text-heading:var(--mbs-primary);
---mbs-text-body:var(--mbs-ink);
+--mbs-text-body:var(--mbs-secondary);
 --mbs-text-muted:var(--mbs-muted);
 --mbs-text-accent:var(--mbs-accent-text);
 --mbs-accent-on-dark:var(--mbs-accent-light);
---mbs-accent-surface:var(--mbs-accent);  /* CTA fill; deep pine label on it is 6.0:1 */
+--mbs-accent-surface:var(--mbs-accent-light); /* CTA fill; pine label on it */
 --mbs-link:var(--mbs-accent-text);
 --mbs-link-hover:var(--mbs-primary);
 --mbs-surface:var(--mbs-white);
 --mbs-surface-alt:var(--mbs-cream);
---mbs-surface-dark:var(--mbs-primary-deep);
+--mbs-surface-dark:var(--mbs-primary);
 --mbs-surface-card:var(--mbs-white);
 --mbs-border-default:var(--mbs-border);
 --mbs-border-hover:var(--mbs-accent-border);
 --mbs-action-primary:var(--mbs-accent-surface);
 --mbs-action-primary-hover:var(--mbs-accent-light);
---mbs-action-primary-text:var(--mbs-primary-deep);
+--mbs-action-primary-text:var(--mbs-primary);
 --mbs-action-secondary:var(--mbs-primary);
 --mbs-action-secondary-hover:var(--mbs-primary-hover);
 --mbs-action-secondary-text:var(--mbs-white);

@@ -87,7 +87,7 @@ they need — every screen destructures the same design-system names.
 overwrites wholesale. So the fixes this site needs live in two files that a refresh
 never touches:
 
-- **`site.css`** — the responsive grid classes the screens compose with, the dark
+- **`site.css`** — the responsive grid classes the screens compose with, the
   header, and the browser surfaces: focus ring, skip link, selection, caret,
   scrollbar. It defines no colours: every colour value lives once in
   `design-system/tokens/colors.css` under a semantic name (`--mbs-primary`,

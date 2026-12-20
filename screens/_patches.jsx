@@ -291,7 +291,7 @@ function SiteFooter({
   copyright = '© 2026 ICC', tagline = 'Every campus. One network.', style
 }) {
   return (
-    <footer data-on-navy="" style={{ background: 'var(--mbs-primary-deep)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
+    <footer data-on-navy="" style={{ background: 'var(--mbs-primary)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
       <div className="mbs-footer-inner">
         <div className="mbs-footer-top">
           <div>
@@ -396,7 +396,7 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
           width: '100%', maxHeight: '90%', overflowY: 'auto', boxShadow: 'var(--mbs-sh-xl)', ...style
         }}>
         <div style={{
-          background: 'var(--mbs-primary-deep)', padding: '32px 36px',
+          background: 'var(--mbs-primary)', padding: '32px 36px',
           borderRadius: 'var(--mbs-r-lg) var(--mbs-r-lg) 0 0', position: 'relative'
         }} data-on-navy="">
           {onClose && (
@@ -409,7 +409,7 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
           )}
           {tag && <span style={{
             display: 'inline-block', fontSize: 'var(--mbs-fs-badge)', fontWeight: 'var(--mbs-fw-semibold)',
-            letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase', color: 'var(--mbs-primary-deep)',
+            letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase', color: 'var(--mbs-primary)',
             background: 'var(--mbs-accent-surface)', padding: '4px 12px',
             borderRadius: 'var(--mbs-r-pill)', marginBottom: '14px'
           }}>{tag}</span>}
@@ -515,14 +515,14 @@ const BTN_SIZES = {
   lg: { padding: '15px 34px', fontSize: '14px' }
 };
 const BTN_VARIANTS = {
-  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary-deep)', borderColor: 'transparent' },
+  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary)', borderColor: 'transparent' },
   navy: { background: 'var(--mbs-primary)', color: 'var(--mbs-white)', borderColor: 'transparent' },
   outline: { background: 'transparent', color: 'var(--mbs-primary)', borderColor: 'var(--mbs-border)' },
   ghost: { background: 'transparent', color: 'var(--mbs-secondary)', borderColor: 'transparent' },
   onNavy: { background: 'var(--mbs-on-dark-fill-hi)', color: 'var(--mbs-on-dark-70)', borderColor: 'var(--mbs-on-dark-border)' }
 };
 const BTN_HOVER = {
-  gold: { background: 'var(--mbs-accent-light)' },
+  gold: { background: 'var(--mbs-accent)' },
   navy: { background: 'var(--mbs-primary-hover)' },
   outline: { borderColor: 'var(--mbs-accent)', color: 'var(--mbs-accent-text)' },
   ghost: { color: 'var(--mbs-primary)' },
@@ -603,8 +603,8 @@ function Card({ children, tone = 'light', hover = true, accent, padding = '28px'
    surface gold. Status chips keep their hues via the lifted --mbs-ok / --mbs-warn. */
 
 const BADGE_VARIANTS = {
-  tag: { background: 'var(--mbs-primary-deep)', color: 'var(--mbs-accent-on-dark)' },
-  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary-deep)' },
+  tag: { background: 'var(--mbs-primary)', color: 'var(--mbs-accent-on-dark)' },
+  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary)' },
   goldSoft: { background: 'var(--mbs-accent-soft)', color: 'var(--mbs-accent-text)', border: '1px solid var(--mbs-accent-border)' },
   navy: { background: 'var(--mbs-primary)', color: 'var(--mbs-white)' },
   neutral: { background: 'var(--mbs-cream)', color: 'var(--mbs-secondary)' },
@@ -669,7 +669,7 @@ function StepCard({ number, title, children, style }) {
         width: '48px', height: '48px', borderRadius: 'var(--mbs-r-sm)',
         background: 'var(--mbs-accent-surface)', display: 'flex', alignItems: 'center',
         justifyContent: 'center', margin: '0 auto 14px', fontFamily: 'var(--mbs-font-serif)',
-        fontSize: '18px', fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-primary-deep)'
+        fontSize: '18px', fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-primary)'
       }}>{number}</div>
       <h3 style={{
         fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-ui)',

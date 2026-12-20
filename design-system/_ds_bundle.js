@@ -51,12 +51,12 @@ Object.assign(__ds_scope, { Avatar });
 try { (() => {
 const VARIANTS = {
   tag: {
-    background: 'var(--mbs-primary-deep)',
-    color: 'var(--mbs-accent-on-dark)'
+    background: 'var(--mbs-primary)',
+    color: 'var(--mbs-accent)'
   },
   gold: {
     background: 'var(--mbs-accent)',
-    color: 'var(--mbs-primary-deep)'
+    color: 'var(--mbs-primary)'
   },
   goldSoft: {
     background: 'var(--mbs-accent-soft)',
@@ -147,7 +147,7 @@ const SIZES = {
 const VARIANTS = {
   gold: {
     background: 'var(--mbs-accent)',
-    color: 'var(--mbs-primary-deep)',
+    color: 'var(--mbs-primary)',
     borderColor: 'transparent'
   },
   navy: {
@@ -395,7 +395,7 @@ function SectionHeading({
       fontWeight: 'var(--mbs-fw-bold)',
       letterSpacing: 'var(--mbs-tr-label)',
       textTransform: 'uppercase',
-      color: light ? 'var(--mbs-accent-text)' : 'var(--mbs-accent-on-dark)',
+      color: light ? 'var(--mbs-accent)' : 'rgba(var(--mbs-accent-rgb),.8)',
       marginBottom: '10px'
     }
   }, label), title && /*#__PURE__*/React.createElement("h2", {
@@ -868,7 +868,7 @@ function SiteHeader({
       display: 'flex',
       alignItems: 'center',
       background: 'var(--mbs-accent)',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       borderRadius: 'var(--mbs-r-sm)',
       fontSize: 'var(--mbs-fs-nav)',
       fontWeight: 'var(--mbs-fw-semibold)',
@@ -1052,7 +1052,7 @@ function EventListItem({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       background: 'var(--mbs-accent)',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       padding: '20px 24px',
       minWidth: '80px',
       display: 'flex',
@@ -1474,7 +1474,7 @@ function Modal({
       fontWeight: 'var(--mbs-fw-semibold)',
       letterSpacing: 'var(--mbs-tr-badge)',
       textTransform: 'uppercase',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       background: 'var(--mbs-accent)',
       padding: '4px 12px',
       borderRadius: 'var(--mbs-r-pill)',
@@ -1825,7 +1825,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2024,7 +2024,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2180,7 +2180,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2382,7 +2382,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2533,7 +2533,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2699,7 +2699,7 @@ function HomeScreen({
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       background: 'var(--mbs-accent)',
-      color: 'var(--mbs-primary-deep)',
+      color: 'var(--mbs-primary)',
       padding: '8px 12px',
       borderRadius: 'var(--mbs-r-sm)',
       textAlign: 'center',
@@ -2863,7 +2863,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2981,7 +2981,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary-deep)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style

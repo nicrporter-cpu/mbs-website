@@ -25,12 +25,12 @@
 *::after { box-sizing: border-box; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   1. Contrast — AA-safe text values
+   1. Colour roles
 
    Every colour value lives in design-system/tokens/colors.css, already at its
-   AA-safe value: antique gold is a fill, rule and icon colour on light grounds
-   (2.5:1 on white), and gold *text* there uses --mbs-accent-text. Small gold
-   text on green uses --mbs-accent-on-dark. Nothing here redefines a colour.
+   AA-safe value: antique gold is a fill, rule and icon colour on light grounds,
+   and gold *text* there uses --mbs-accent-text. Small gold text on green uses
+   --mbs-accent-on-dark. Nothing here redefines a colour.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   /* Responsive layout values, overridden per breakpoint below. */
@@ -58,7 +58,7 @@
   border-top: 1px solid var(--mbs-border);
   border-bottom: 1px solid var(--mbs-border);
 }
-.mbs-sec--navy { background: var(--mbs-primary-deep); }
+.mbs-sec--navy { background: var(--mbs-primary); }
 .mbs-sec-inner {
   /* --mbs-content-max measures the content column. Under border-box the gutters
      sit inside max-width, so they are added back to keep the column at 1060px. */
@@ -187,7 +187,6 @@
 }
 .mbs-sec--navy :focus-visible,
 .mbs-band :focus-visible,
-.mbs-nav :focus-visible,
 footer :focus-visible,
 [data-on-navy] :focus-visible {
   outline-color: var(--mbs-accent-on-dark);
@@ -220,10 +219,9 @@ footer :focus-visible,
   color: var(--mbs-primary);
 }
 .mbs-sec--navy ::selection,
-.mbs-nav ::selection,
 footer ::selection {
   background: var(--mbs-accent-on-dark);
-  color: var(--mbs-primary-deep);
+  color: var(--mbs-primary);
 }
 
 input,
@@ -294,9 +292,8 @@ select { caret-color: var(--mbs-accent-text); }
   gap: var(--mbs-sp-4);
   height: var(--mbs-nav-h);
   padding: 0 var(--mbs-gutter);
-  /* Deep pine: the gold logo and the small nav labels only ever sit on green. */
-  background: var(--mbs-primary-deep);
-  border-bottom: 1px solid var(--mbs-on-dark-border);
+  background: var(--mbs-white);
+  border-bottom: 1px solid var(--mbs-border);
 }
 .mbs-nav-brand {
   display: flex;
@@ -327,7 +324,7 @@ select { caret-color: var(--mbs-accent-text); }
   align-items: center;
   height: 100%;
   padding: 0 15px;
-  color: var(--mbs-on-dark-70);
+  color: var(--mbs-secondary);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
@@ -340,7 +337,7 @@ select { caret-color: var(--mbs-accent-text); }
 }
 .mbs-navlink:hover,
 .mbs-navlink.is-active {
-  color: var(--mbs-white);
+  color: var(--mbs-primary);
   border-bottom-color: var(--mbs-accent);
 }
 .mbs-nav-cta {
@@ -350,7 +347,7 @@ select { caret-color: var(--mbs-accent-text); }
   margin-left: 8px;
   padding: 0 22px;
   background: var(--mbs-accent-surface);
-  color: var(--mbs-primary-deep);
+  color: var(--mbs-primary);
   border-radius: var(--mbs-r-sm);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -361,8 +358,8 @@ select { caret-color: var(--mbs-accent-text); }
   transition: background var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-nav-cta:hover {
-  background: var(--mbs-accent-light);
-  color: var(--mbs-primary-deep);
+  background: var(--mbs-accent);
+  color: var(--mbs-primary);
 }
 .mbs-nav-toggle {
   display: none;
@@ -372,9 +369,9 @@ select { caret-color: var(--mbs-accent-text); }
   height: 44px;
   padding: 0;
   background: transparent;
-  border: 1px solid var(--mbs-on-dark-border);
+  border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-sm);
-  color: var(--mbs-white);
+  color: var(--mbs-primary);
   cursor: pointer;
 }
 .mbs-nav-toggle:hover { border-color: var(--mbs-accent); }
@@ -388,25 +385,25 @@ select { caret-color: var(--mbs-accent-text); }
   z-index: 250;
   flex-direction: column;
   padding: var(--mbs-sp-3) var(--mbs-gutter) var(--mbs-sp-5);
-  background: var(--mbs-primary-deep);
-  border-bottom: 1px solid var(--mbs-on-dark-border);
+  background: var(--mbs-white);
+  border-bottom: 1px solid var(--mbs-border);
   box-shadow: var(--mbs-sh-md);
 }
 .mbs-drawer.is-open { display: flex; }
 .mbs-drawer-link {
   padding: 14px 0;
-  color: var(--mbs-on-dark-70);
+  color: var(--mbs-primary);
   font-size: var(--mbs-fs-body);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
   text-transform: uppercase;
   text-decoration: none;
-  border-bottom: 1px solid var(--mbs-on-dark-border);
+  border-bottom: 1px solid var(--mbs-border);
   transition: color var(--mbs-dur) var(--mbs-ease), border-color var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-drawer-link:hover,
 .mbs-drawer-link.is-active {
-  color: var(--mbs-accent-on-dark);
+  color: var(--mbs-accent-text);
   border-bottom-color: var(--mbs-accent);
 }
 .mbs-drawer-cta {
@@ -618,7 +615,7 @@ input[type="radio"] {
   min-width: 80px;
   padding: 20px 24px;
   background: var(--mbs-accent-surface);
-  color: var(--mbs-primary-deep);
+  color: var(--mbs-primary);
 }
 .mbs-eventrow-day {
   font-size: 24px;
@@ -849,10 +846,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
 .mbs-lang {
   display: inline-flex;
   flex-shrink: 0;
-  border: 1px solid var(--mbs-on-dark-border);
+  border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-pill);
   padding: 2px;
-  background: var(--mbs-on-dark-fill-hi);
+  background: var(--mbs-cream);
 }
 .mbs-lang-btn {
   min-width: 34px;
@@ -861,7 +858,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   border: 0;
   border-radius: var(--mbs-r-pill);
   background: transparent;
-  color: var(--mbs-on-dark-70);
+  color: var(--mbs-secondary);
   font-family: var(--mbs-font-sans);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -869,10 +866,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   cursor: pointer;
   transition: background var(--mbs-dur) var(--mbs-ease), color var(--mbs-dur) var(--mbs-ease);
 }
-.mbs-lang-btn:hover { color: var(--mbs-white); }
+.mbs-lang-btn:hover { color: var(--mbs-primary); }
 .mbs-lang-btn.is-active {
-  background: var(--mbs-cream);
-  color: var(--mbs-primary-deep);
+  background: var(--mbs-primary);
+  color: var(--mbs-white);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1139,7 +1136,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
 /* ── Event registration ─────────────────────────────────────────────────────
    The chosen event, shown above its form. */
 .mbs-reg-summary {
-  background: var(--mbs-primary-deep);
+  background: var(--mbs-primary);
   color: var(--mbs-white);
   border-radius: var(--mbs-r);
   padding: 28px clamp(20px, 4vw, 32px);

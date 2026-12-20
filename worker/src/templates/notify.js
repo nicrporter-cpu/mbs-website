@@ -8,7 +8,7 @@ function esc(v) {
 }
 
 function wrap(title, rowsHtml) {
-  return `<div style="font-family:sans-serif;font-size:14px;color:#14201A;line-height:1.6">
+  return `<div style="font-family:sans-serif;font-size:14px;color:#1B4332;line-height:1.6">
     <h2 style="margin:0 0 16px">${esc(title)}</h2>
     <table cellpadding="6" style="border-collapse:collapse">${rowsHtml}</table>
   </div>`;

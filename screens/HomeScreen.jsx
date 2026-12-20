@@ -19,7 +19,7 @@ function HomeScreen({ C }) {
               fontWeight: 'var(--mbs-fw-bold)', lineHeight: 'var(--mbs-lh-display)',
               letterSpacing: 'var(--mbs-tr-display)', color: 'var(--mbs-white)',
               margin: '0 0 14px'
-            }}><span className="mbs-hero-l1">Isar</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent)' }}>Case Club</em></h1>
+            }}><span className="mbs-hero-l1">Isar</span><br /><em className="mbs-hero-l2" style={{ fontStyle: 'normal', color: 'var(--mbs-accent-on-dark)' }}>Case Club</em></h1>
             <p className="mbs-hero-lead" style={{ fontSize: 'var(--mbs-fs-lead)', color: 'var(--mbs-on-dark-70)', lineHeight: 'var(--mbs-lh-body)', margin: '0 0 24px' }}>{H.heroLead}</p>
             <div className="mbs-hero-cta" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>
