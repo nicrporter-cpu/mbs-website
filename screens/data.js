@@ -71,7 +71,14 @@ window.MBS_EVENT_STATE = function (ev) {
  * ImpressumScreen.jsx and DatenschutzScreen.jsx. Brackets can nest (an
  * instruction that quotes an example sentence which itself has a `[X]`
  * inside it); the renderer walks bracket depth rather than a flat regex so
- * that still comes out as one placeholder, not a broken one. */
+ * that still comes out as one placeholder, not a broken one.
+ *
+ * build/build.py also reads these constants and writes them into
+ * impressum/index.html and datenschutz/index.html as static HTML, so the text
+ * is readable without JavaScript. Keep each one a plain template literal
+ * (no ${...}, no backslashes); the build stops if it cannot read them. */
+const MBS_LEGAL_IMPRESSUM_SUBTITLE = `Angaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)`;
+
 const MBS_LEGAL_IMPRESSUM = `
 ### Munich Business Society e.V.
 
@@ -220,11 +227,11 @@ Da GitHub seinen Sitz in den USA hat, werden dabei Daten in die USA übermittelt
 
 Für das Bewerbungsformular, die Anmeldung zu Veranstaltungen, das Kontaktformular und die Newsletter-Anmeldung nutzen wir folgende Dienstleister. Mit ihnen bestehen Verträge zur Auftragsverarbeitung nach Art. 28 DSGVO; sie verarbeiten Ihre Daten nur nach unserer Weisung.
 
-Cloudflare Workers und Cloudflare R2 (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA): Ihre Formulareingaben werden an einen bei Cloudflare betriebenen Server-Dienst übertragen, dort geprüft und an die unten genannten Dienste weitergeleitet. Dabei verarbeitet Cloudflare auch technische Verbindungsdaten, insbesondere Ihre IP-Adresse, den Zeitpunkt der Übertragung und Angaben zu Ihrem Browser. Das ist erforderlich, um die Formulare bereitzustellen und vor Missbrauch zu schützen. Rechtsgrundlage ist insoweit Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren Bereitstellung der Formulare). Wir speichern Ihre IP-Adresse nicht zusammen mit Ihren Formulareingaben. Dateien, die Sie mit einer Mitgliedsbewerbung hochladen (Lebenslauf, Immatrikulationsbescheinigung), werden im Speicherdienst Cloudflare R2 abgelegt. Sie sind nicht öffentlich abrufbar, sondern nur für den Vorstand zugänglich.
+Cloudflare Workers und Cloudflare R2 (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA): Ihre Formulareingaben werden an einen bei Cloudflare betriebenen Server-Dienst übertragen, dort geprüft und an die unten genannten Dienste weitergeleitet. Dabei verarbeitet Cloudflare auch technische Verbindungsdaten, insbesondere Ihre IP-Adresse, den Zeitpunkt der Übertragung und Angaben zu Ihrem Browser. Das ist erforderlich, um die Formulare bereitzustellen und vor Missbrauch zu schützen. Rechtsgrundlage ist insoweit Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der sicheren Bereitstellung der Formulare). Wir speichern Ihre IP-Adresse nicht zusammen mit Ihren Formulareingaben. Damit unser tägliches Kontingent an E-Mails nicht von Einzelnen aufgebraucht werden kann, zählen wir außerdem, wie viele automatische E-Mails wir an eine Adresse senden. Dazu speichern wir bei Cloudflare einen Prüfwert (SHA-256-Hash) Ihrer E-Mail-Adresse, nicht die Adresse selbst, zusammen mit dem Datum und der Anzahl. Diese Einträge löschen wir spätestens am folgenden Tag. Rechtsgrundlage ist ebenfalls Art. 6 Abs. 1 lit. f DSGVO. Dateien, die Sie mit einer Mitgliedsbewerbung hochladen (Lebenslauf, Immatrikulationsbescheinigung), werden im Speicherdienst Cloudflare R2 abgelegt. Sie sind nicht öffentlich abrufbar, sondern nur für den Vorstand zugänglich.
 
 Google Sheets im Rahmen von Google Workspace (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland): Die Inhalte der Formulare werden in Tabellen gespeichert, auf die nur der Vorstand Zugriff hat. Anmeldungen zu Veranstaltungen speichern wir in einer eigenen Tabelle. Bei Mitgliedsbewerbungen enthält die jeweilige Tabelle außerdem Verweise auf die hochgeladenen Dateien.
 
-Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA): Über diesen Dienst versenden wir eine Benachrichtigung über Ihre Eingabe an unser Vereinspostfach sowie eine automatische Eingangsbestätigung an die von Ihnen angegebene E-Mail-Adresse. Kopien dieser E-Mails können bei Resend gespeichert werden; die Benachrichtigung liegt außerdem in unserem Vereinspostfach. Auch Zu- und Absagen zu Veranstaltungen versenden wir über Resend; sie werden aus unserer Tabelle heraus über den genannten Server-Dienst bei Cloudflare ausgelöst. Bei Anmeldungen zu Veranstaltungen enthält die Benachrichtigung nur die Veranstaltung, Ihren Namen und einen Link zur Tabelle.
+Resend (Plus Five Five, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA): Über diesen Dienst versenden wir eine Benachrichtigung über Ihre Eingabe an unser Vereinspostfach sowie eine automatische Eingangsbestätigung an die von Ihnen angegebene E-Mail-Adresse. Kopien dieser E-Mails können bei Resend gespeichert werden; die Benachrichtigung liegt außerdem in unserem Vereinspostfach. Nach einer Newsletter-Anmeldung versenden wir über Resend nur die Bestätigungs-E-Mail an die angegebene Adresse; eine Benachrichtigung an unser Vereinspostfach erfolgt nicht. Auch Zu- und Absagen zu Veranstaltungen versenden wir über Resend; sie werden aus unserer Tabelle heraus über den genannten Server-Dienst bei Cloudflare ausgelöst. Bei Anmeldungen zu Veranstaltungen enthält die Benachrichtigung nur die Veranstaltung, Ihren Namen und einen Link zur Tabelle.
 
 Unser Vereinspostfach wird ebenfalls über Google Workspace geführt (Google Ireland Limited, Anschrift wie oben).
 
@@ -260,7 +267,7 @@ Wir löschen die Anmeldedaten spätestens 6 Monate nach der Veranstaltung, sofer
 
 ### Mitgliederverwaltung
 
-Wenn Sie Mitglied bei Munich Business Society e.V. werden, verarbeiten wir die Angaben aus Ihrer Beitrittserklärung und dem Aufnahmeverfahren (Vor- und Nachname, Geburtsdatum, Kontaktdaten, Hochschule, Studiengang, Semester, voraussichtliches Studienende und ggf. weitere in der Satzung vorgesehene Angaben) zur Begründung und Durchführung der Mitgliedschaft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit der Vereinssatzung sowie, soweit gesetzlich vorgeschrieben, Art. 6 Abs. 1 lit. c DSGVO. Die Mitgliedsdaten speichern wir in Google Workspace (Google Ireland Limited, Anschrift wie oben); Zugriff hat nur der Vorstand. Die Daten werden für die Dauer der Mitgliedschaft gespeichert und danach gelöscht, soweit keine gesetzlichen Aufbewahrungsfristen (z. B. nach § 147 AO) entgegenstehen.
+Wenn Sie Mitglied bei Munich Business Society e.V. werden, verarbeiten wir die Angaben aus Ihrer Beitrittserklärung und dem Aufnahmeverfahren (Vor- und Nachname, Geburtsdatum, Kontaktdaten, Hochschule, Studiengang, Semester, voraussichtliches Studienende und ggf. weitere in der Satzung vorgesehene Angaben) zur Begründung und Durchführung der Mitgliedschaft. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO in Verbindung mit der Vereinssatzung sowie, soweit gesetzlich vorgeschrieben, Art. 6 Abs. 1 lit. c DSGVO. Die Mitgliedsdaten speichern wir in Google Workspace (Google Ireland Limited, Anschrift wie oben); Zugriff hat nur der Vorstand. Ihre Bewerbungsangaben und die mit der Bewerbung hochgeladenen Dateien (Lebenslauf, Immatrikulationsbescheinigung) bewahren wir nach der Aufnahme ebenfalls für die Dauer der Mitgliedschaft auf; die Dateien liegen dabei weiterhin bei Cloudflare R2 (siehe „Verarbeitung der Formulare auf dieser Website"). Die Daten werden für die Dauer der Mitgliedschaft gespeichert und danach gelöscht, soweit keine gesetzlichen Aufbewahrungsfristen (z. B. nach § 147 AO) entgegenstehen.
 
 ### Messenger-Gruppen
 
@@ -272,9 +279,11 @@ Bei unseren Veranstaltungen fertigen wir Fotos und Videos an, um über die Verei
 
 ## Newsletter
 
-Wenn Sie sich für unseren Newsletter anmelden, speichern wir Ihre E-Mail-Adresse und den Zeitpunkt der Anmeldung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung durch Setzen des Häkchens erteilen. Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet. Den Newsletter versenden wir über Resend (Plus Five Five, Inc., Anschrift wie oben).
+Wenn Sie sich für unseren Newsletter anmelden, schicken wir Ihnen zuerst eine E-Mail mit einem Bestätigungslink (Double-Opt-in-Verfahren). Erst wenn Sie auf der verlinkten Seite auf „Anmeldung bestätigen" klicken, nehmen wir Ihre Adresse in die Verteilerliste auf. So stellen wir sicher, dass sich niemand mit einer fremden E-Mail-Adresse anmeldet. Der Link ist 48 Stunden gültig. Bestätigen Sie nicht, speichern wir Ihre Adresse nicht in unserer Verteilerliste; sie ist dann nur in der Bestätigungs-E-Mail und im Versandprotokoll von Resend enthalten (ein angegebener Name nur im Bestätigungslink dieser E-Mail).
 
-Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Abmeldelink in jeder E-Mail oder mit einer kurzen Nachricht an munichbusinesssociety@gmail.com. Nach Ihrer Abmeldung löschen wir Ihre E-Mail-Adresse aus der Verteilerliste. Den Nachweis Ihrer früheren Einwilligung dürfen wir bis zu drei Jahre aufbewahren, um ihn bei Bedarf belegen zu können (Art. 6 Abs. 1 lit. f DSGVO).
+Mit der Bestätigung speichern wir Ihre E-Mail-Adresse, den Zeitpunkt der Anmeldung, den Zeitpunkt der Bestätigung, die Sprache, in der Sie sich angemeldet haben, die Fassung des Einwilligungstexts, dem Sie zugestimmt haben, einen Prüfwert (Hash) Ihrer E-Mail-Adresse und, falls Sie ihn angeben, Ihren Namen. Die Angabe des Namens ist freiwillig; wir nutzen ihn, um Sie im Newsletter persönlich anzusprechen. Diese Angaben dienen als Nachweis Ihrer Einwilligung. Wir nutzen Ihre Adresse, um Sie über neue Veranstaltungen und Bewerbungsphasen zu informieren. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Die Anmeldung und der Nachweis Ihrer Einwilligung werden über die im Abschnitt „Verarbeitung der Formulare auf dieser Website" genannten Dienste verarbeitet. Die Bestätigungs-E-Mail und den Newsletter versenden wir über Resend (Plus Five Five, Inc., Anschrift wie oben).
+
+Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, über den Abmeldelink in jeder Newsletter-E-Mail oder mit einer kurzen Nachricht an munichbusinesssociety@gmail.com. Nach Ihrer Abmeldung löschen wir Ihre E-Mail-Adresse und die übrigen Angaben zu Ihrer Anmeldung aus der Verteilerliste. Damit wir Ihre Abmeldung auch später beachten können, speichern wir das Datum der Abmeldung zusammen mit einem Prüfwert (SHA-256-Hash) Ihrer E-Mail-Adresse, nicht mit der Adresse selbst, in einer Sperrliste. Der Prüfwert ist pseudonym: Wer Ihre Adresse kennt, kann ihn nachrechnen; aus dem Prüfwert allein lässt sich Ihre Adresse nicht ablesen. Rechtsgrundlage ist unser berechtigtes Interesse, Ihren Widerruf zu beachten (Art. 6 Abs. 1 lit. f DSGVO). Den Eintrag in der Sperrliste löschen wir ein Jahr nach Ihrer Abmeldung. Melden Sie sich später erneut an und bestätigen die Anmeldung, gilt das als neue Einwilligung.
 
 ## Soziale Medien
 
@@ -356,21 +365,52 @@ window.MBS_CONTENT = {
       ],
       newsletter: {
         h: "We'll email you when the next event is set",
-        body: 'One short email as soon as the next date is confirmed, so you never miss an event. Plus news on application phases. Unsubscribe in one click.',
+        body: 'One short email as soon as the next date is confirmed, so you never miss an event. Plus news on application phases. Unsubscribe at any time.',
+        namePlaceholder: 'Your name (optional)', srName: 'Your name (optional)',
         placeholder: 'Your email', srEmail: 'Your email', btn: 'Keep me posted', sending: 'Sending…',
-        done: "You're on the list. We'll be in touch as soon as the next dates are set.",
+        done: 'Almost done. Check your inbox and click the link in the email to confirm your signup. The link works for 48 hours.',
         err: 'Please enter a valid email address.',
         consent: "I've read the ", consentLink: 'privacy policy', consentEnd: ' and agree to receive the newsletter. I can unsubscribe at any time.',
         errConsent: 'Please agree to the privacy policy to sign up.',
-        sendError: 'Something went wrong. Please email us directly at munichbusinesssociety@gmail.com instead.'
+        sendError: 'Something went wrong. Please email us directly at munichbusinesssociety@gmail.com instead.',
+        rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
+        dailyLimit: "We can't send any more emails today. Please try again tomorrow.",
+        outdated: 'This page is out of date. Please reload it and try again.'
       },
       copyright: '© 2026 Munich Business Society e.V.'
     },
     title: { home: "Munich's first cross-university case club", about: 'About', network: 'The Network',
       whatwedo: 'What We Do', calendar: 'Events', membership: 'Membership', companies: 'For Companies', team: 'Team',
-      join: 'Apply for membership', register: 'Event registration', contact: 'Contact', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
+      join: 'Apply for membership', register: 'Event registration', contact: 'Contact', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung',
+      newsletter: 'Newsletter', unsubscribe: 'Unsubscribe from the newsletter' },
 
-    legal: { impressum: MBS_LEGAL_IMPRESSUM, datenschutz: MBS_LEGAL_DATENSCHUTZ },
+    legal: { impressum: MBS_LEGAL_IMPRESSUM, impressumSubtitle: MBS_LEGAL_IMPRESSUM_SUBTITLE,
+      datenschutz: MBS_LEGAL_DATENSCHUTZ },
+
+    /* /newsletter/ (confirm a signup) and /newsletter/unsubscribe/, see
+       screens/NewsletterScreen.jsx and worker/src/newsletter.js. */
+    newsletterPage: {
+      label: 'Newsletter',
+      confirmTitle: 'Confirm your newsletter signup',
+      confirmText: 'Click the button to confirm that you want to receive the Munich Business Society newsletter at this address:',
+      confirmBtn: 'Confirm signup', confirming: 'Confirming…',
+      confirmedTitle: "You're on the list",
+      confirmedText: "Thanks for confirming. We'll email you as soon as the next event is set. You can unsubscribe at any time.",
+      alreadyText: 'This address is already confirmed. There is nothing else to do.',
+      unsubTitle: 'Unsubscribe from the newsletter',
+      unsubText: 'Click the button to stop receiving the Munich Business Society newsletter at this address:',
+      unsubBtn: 'Unsubscribe', unsubscribing: 'Unsubscribing…',
+      unsubDoneTitle: "You're unsubscribed",
+      unsubDoneText: "We've received your request and will remove your address from the newsletter list. If you change your mind, you can sign up again at any time in the footer of any page.",
+      errMissing: 'This page needs the link from your email. Please open the link from the email again.',
+      errInvalid: "This link isn't valid. It may have been cut off when it was copied. Please open the link from the email again.",
+      errExpired: 'This link has expired. Confirmation links work for 48 hours. Please sign up again in the footer of any page.',
+      errVersion: 'This link belongs to an older version of our signup form. Please sign up again in the footer of any page.',
+      errUnsubscribed: 'This address was unsubscribed after this link was sent, so the link no longer works. To get the newsletter again, please sign up again in the footer of any page.',
+      errRateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
+      errSend: 'Something went wrong. Please try again in a minute, or email us at munichbusinesssociety@gmail.com.',
+      privacyNote: 'How we handle your data is explained in our ', privacyLink: 'privacy policy', privacyEnd: '.'
+    },
 
     pillars: [
       { icon: 'users', title: 'Network', tag: "Meet people you'd never sit next to.",
@@ -611,6 +651,12 @@ window.MBS_CONTENT = {
       errOne: 'One field still needs your attention.', errMany: 'fields still need your attention.',
       submitting: 'Sending…',
       sendError: "Something went wrong sending this. Please email us directly at munichbusinesssociety@gmail.com instead.",
+      rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
+      fileErrors: {
+        cv: 'Please upload your CV as a PDF file.',
+        enrollment: 'Please upload the certificate as a PDF, JPG or PNG file.',
+        too_large: 'This file is larger than 10 MB. Please upload a smaller one.'
+      },
       f: { firstname: 'First name', lastname: 'Last name', email: 'Email address', university: 'University', level: 'Degree level',
         studyprogram: 'Degree programme', language: 'Preferred language', motivation: 'What are you hoping to get out of Munich Business Society?',
         interests: "Subject areas you'd like to see in the club", cv: 'CV / résumé', enrollment: 'Certificate of enrollment' },
@@ -619,8 +665,8 @@ window.MBS_CONTENT = {
         studyprogram: 'Choose your degree programme', language: 'Choose your preferred language',
         motivation: 'A line or two is enough.',
         interests: 'Your interests' },
-      help: { cv: 'PDF or Word, a page or two.',
-        enrollment: "Your Immatrikulationsbescheinigung, so we can confirm you're currently a student." },
+      help: { cv: 'PDF, a page or two.',
+        enrollment: "Your Immatrikulationsbescheinigung, so we can confirm you're currently a student. You can black out your date of birth, address and student number, as we only need your name, university and current semester." },
       levels: ['Bachelor', 'Master', 'MBA', 'Doctorate / PhD', 'Exchange semester', 'Leave of absence semester', 'Other'],
       /* Grouped so the list matches "any subject": business first, every other
          field after it, and a catch-all that sits outside both groups. */
@@ -673,7 +719,8 @@ window.MBS_CONTENT = {
         event_unknown: "We couldn't find this event. Please reload the page and try again.",
         event_full: 'This event is now fully booked, so we could not accept your registration.',
         event_closed: 'Registration for this event is now closed.',
-        event_members_only: 'This event is for members only.'
+        event_members_only: 'This event is for members only.',
+        rate_limited: 'Too many attempts in a short time. Please wait a minute and try again.'
       },
       successTitle: 'Your registration is in',
       successText: "This isn't a confirmed place yet. We'll email you to let you know whether you have a place."
@@ -694,6 +741,7 @@ window.MBS_CONTENT = {
       errFirstname: 'Please add your first name.', errLastname: 'Please add your last name.', errEmail: "That email address doesn't look complete. Please check it.", errMsg: 'Please add a message.',
       sending: 'Sending…',
       sendError: "Something went wrong sending this. Please email us directly at munichbusinesssociety@gmail.com instead.",
+      rateLimited: 'Too many attempts in a short time. Please wait a minute and try again.',
       sentTitle: 'Message sent', sentA: "We'll come back to you as soon as possible."
     }
   },
@@ -743,21 +791,50 @@ window.MBS_CONTENT = {
       ],
       newsletter: {
         h: 'Wir schreiben dir, sobald das nächste Event feststeht',
-        body: 'Eine kurze E-Mail, sobald der nächste Termin feststeht, damit du kein Event verpasst. Dazu Infos zu Bewerbungsphasen. Abmeldung mit einem Klick.',
+        body: 'Eine kurze E-Mail, sobald der nächste Termin feststeht, damit du kein Event verpasst. Dazu Infos zu Bewerbungsphasen. Abmeldung jederzeit möglich.',
+        namePlaceholder: 'Dein Name (optional)', srName: 'Dein Name (optional)',
         placeholder: 'Deine E-Mail', srEmail: 'Deine E-Mail', btn: 'Halt mich auf dem Laufenden', sending: 'Wird gesendet…',
-        done: 'Du bist auf der Liste. Wir melden uns, sobald die nächsten Termine feststehen.',
+        done: 'Fast geschafft. Schau in dein Postfach und klick auf den Link in der E-Mail, um deine Anmeldung zu bestätigen. Der Link ist 48 Stunden gültig.',
         err: 'Bitte gib eine gültige E-Mail-Adresse ein.',
         consent: 'Ich habe die ', consentLink: 'Datenschutzerklärung', consentEnd: ' gelesen und willige ein, den Newsletter zu erhalten. Die Einwilligung kann ich jederzeit widerrufen.',
         errConsent: 'Bitte stimme der Datenschutzerklärung zu, um dich anzumelden.',
-        sendError: 'Etwas ist schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.'
+        sendError: 'Etwas ist schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
+        rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
+        dailyLimit: 'Wir können heute keine weiteren E-Mails senden. Bitte versuch es morgen noch einmal.',
+        outdated: 'Diese Seite ist nicht mehr aktuell. Bitte lade sie neu und versuch es noch einmal.'
       },
       copyright: '© 2026 Munich Business Society e.V.'
     },
     title: { home: 'Münchens erster hochschulübergreifender Case Club', about: 'Über Uns', network: 'Das Netzwerk',
       whatwedo: 'Was wir tun', calendar: 'Termine', membership: 'Mitgliedschaft', companies: 'Für Unternehmen', team: 'Team',
-      join: 'Bewerbung zur Mitgliedschaft', register: 'Event-Anmeldung', contact: 'Kontakt', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung' },
+      join: 'Bewerbung zur Mitgliedschaft', register: 'Event-Anmeldung', contact: 'Kontakt', impressum: 'Impressum', datenschutz: 'Datenschutzerklärung',
+      newsletter: 'Newsletter', unsubscribe: 'Vom Newsletter abmelden' },
 
-    legal: { impressum: MBS_LEGAL_IMPRESSUM, datenschutz: MBS_LEGAL_DATENSCHUTZ },
+    legal: { impressum: MBS_LEGAL_IMPRESSUM, impressumSubtitle: MBS_LEGAL_IMPRESSUM_SUBTITLE,
+      datenschutz: MBS_LEGAL_DATENSCHUTZ },
+
+    newsletterPage: {
+      label: 'Newsletter',
+      confirmTitle: 'Bestätige deine Newsletter-Anmeldung',
+      confirmText: 'Klick auf den Button, um zu bestätigen, dass du den Newsletter der Munich Business Society an diese Adresse erhalten möchtest:',
+      confirmBtn: 'Anmeldung bestätigen', confirming: 'Wird bestätigt…',
+      confirmedTitle: 'Du bist auf der Liste',
+      confirmedText: 'Danke für deine Bestätigung. Wir schreiben dir, sobald das nächste Event feststeht. Abmelden kannst du dich jederzeit.',
+      alreadyText: 'Diese Adresse ist bereits bestätigt. Du musst nichts weiter tun.',
+      unsubTitle: 'Vom Newsletter abmelden',
+      unsubText: 'Klick auf den Button, um den Newsletter der Munich Business Society an diese Adresse nicht mehr zu erhalten:',
+      unsubBtn: 'Abmelden', unsubscribing: 'Wird abgemeldet…',
+      unsubDoneTitle: 'Du bist abgemeldet',
+      unsubDoneText: 'Wir haben deine Abmeldung erhalten und nehmen deine Adresse aus der Newsletter-Liste. Wenn du es dir anders überlegst, kannst du dich jederzeit wieder im Footer jeder Seite anmelden.',
+      errMissing: 'Diese Seite braucht den Link aus deiner E-Mail. Bitte öffne den Link aus der E-Mail noch einmal.',
+      errInvalid: 'Dieser Link ist ungültig. Vielleicht wurde er beim Kopieren abgeschnitten. Bitte öffne den Link aus der E-Mail noch einmal.',
+      errExpired: 'Dieser Link ist abgelaufen. Bestätigungslinks sind 48 Stunden gültig. Bitte melde dich im Footer jeder Seite neu an.',
+      errVersion: 'Dieser Link gehört zu einer älteren Version unseres Anmeldeformulars. Bitte melde dich im Footer jeder Seite neu an.',
+      errUnsubscribed: 'Diese Adresse wurde abgemeldet, nachdem der Link verschickt wurde. Deshalb gilt er nicht mehr. Wenn du den Newsletter wieder möchtest, melde dich bitte im Footer jeder Seite neu an.',
+      errRateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
+      errSend: 'Etwas ist schiefgelaufen. Bitte versuch es in einer Minute noch einmal oder schreib uns an munichbusinesssociety@gmail.com.',
+      privacyNote: 'Wie wir mit deinen Daten umgehen, steht in unserer ', privacyLink: 'Datenschutzerklärung', privacyEnd: '.'
+    },
 
     pillars: [
       { icon: 'users', title: 'Netzwerk', tag: 'Triff Menschen, neben denen du sonst nie sitzt.',
@@ -997,6 +1074,12 @@ window.MBS_CONTENT = {
       errOne: 'Ein Feld braucht noch deine Aufmerksamkeit.', errMany: 'Felder brauchen noch deine Aufmerksamkeit.',
       submitting: 'Wird gesendet…',
       sendError: 'Beim Senden ist etwas schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
+      rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
+      fileErrors: {
+        cv: 'Bitte lade deinen Lebenslauf als PDF-Datei hoch.',
+        enrollment: 'Bitte lade die Bescheinigung als PDF-, JPG- oder PNG-Datei hoch.',
+        too_large: 'Diese Datei ist größer als 10 MB. Bitte lade eine kleinere hoch.'
+      },
       f: { firstname: 'Vorname', lastname: 'Nachname', email: 'E-Mail-Adresse', university: 'Hochschule', level: 'Studienniveau',
         studyprogram: 'Studiengang', language: 'Bevorzugte Sprache', motivation: 'Was erhoffst du dir von der Munich Business Society?',
         interests: 'Fachliche Interessen, die du gerne im Club sehen würdest', cv: 'Lebenslauf', enrollment: 'Immatrikulationsbescheinigung' },
@@ -1005,8 +1088,8 @@ window.MBS_CONTENT = {
         studyprogram: 'Studiengang wählen', language: 'Sprache wählen',
         motivation: 'Ein, zwei Zeilen reichen.',
         interests: 'Deine Interessen' },
-      help: { cv: 'PDF oder Word, ein bis zwei Seiten.',
-        enrollment: 'Damit wir bestätigen können, dass du aktuell eingeschrieben bist.' },
+      help: { cv: 'PDF, ein bis zwei Seiten.',
+        enrollment: 'Damit wir bestätigen können, dass du aktuell eingeschrieben bist. Geburtsdatum, Adresse und Matrikelnummer kannst du schwärzen, denn wir brauchen nur deinen Namen, deine Hochschule und das aktuelle Semester.' },
       levels: ['Bachelor', 'Master', 'MBA', 'Promotion', 'Auslandssemester', 'Urlaubssemester', 'Sonstiges'],
       studyPrograms: [
         { group: 'Wirtschaft', items: ['Betriebswirtschaftslehre (BWL)', 'International Business', 'Wirtschaftsinformatik',
@@ -1057,7 +1140,8 @@ window.MBS_CONTENT = {
         event_unknown: 'Wir konnten dieses Event nicht finden. Bitte lade die Seite neu und versuch es noch einmal.',
         event_full: 'Dieses Event ist inzwischen ausgebucht. Deine Anmeldung konnten wir deshalb nicht annehmen.',
         event_closed: 'Die Anmeldung für dieses Event ist inzwischen geschlossen.',
-        event_members_only: 'Dieses Event ist nur für Mitglieder.'
+        event_members_only: 'Dieses Event ist nur für Mitglieder.',
+        rate_limited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.'
       },
       successTitle: 'Deine Anmeldung ist eingegangen',
       successText: 'Das ist noch keine feste Zusage. Wir schreiben dir per E-Mail, ob du einen Platz hast.'
@@ -1078,6 +1162,7 @@ window.MBS_CONTENT = {
       errFirstname: 'Bitte gib deinen Vornamen an.', errLastname: 'Bitte gib deinen Nachnamen an.', errEmail: 'Diese E-Mail-Adresse sieht nicht vollständig aus. Bitte prüf sie.', errMsg: 'Bitte gib eine Nachricht ein.',
       sending: 'Wird gesendet…',
       sendError: 'Beim Senden ist etwas schiefgelaufen. Schreib uns stattdessen direkt an munichbusinesssociety@gmail.com.',
+      rateLimited: 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Minute und versuch es dann noch einmal.',
       sentTitle: 'Nachricht gesendet', sentA: 'Wir melden uns so schnell wie möglich.'
     }
   }
@@ -1091,6 +1176,12 @@ window.MBS_GET_LANG = function () {
     var saved = window.localStorage.getItem('mbs-lang');
     if (saved === 'en' || saved === 'de') return saved;
   } catch (e) { /* storage blocked (private mode / file://), fall through */ }
+  /* Links in our emails carry ?lang=de|en, so a link opened in another
+     browser still shows the language the visitor signed up in. */
+  try {
+    var asked = new URLSearchParams(window.location.search).get('lang');
+    if (asked === 'en' || asked === 'de') return asked;
+  } catch (e) { /* no URLSearchParams, fall through */ }
   return window.MBS_LANG_DEFAULT;
 };
 window.MBS_SET_LANG = function (lang) {
@@ -1101,44 +1192,62 @@ window.MBS_SET_LANG = function (lang) {
    a local Worker when the site itself is being served from localhost (see
    worker/README.md's "Local development"), and at the deployed Worker
    otherwise. */
-window.MBS_API_ENDPOINT = (function () {
+window.MBS_API_BASE = (function () {
   var host = window.location.hostname;
   var isLocal = host === 'localhost' || host === '127.0.0.1';
   return isLocal
-    ? 'http://localhost:8787/submit'
-    : 'https://mbs-website.nicrporter.workers.dev/submit';
+    ? 'http://localhost:8787'
+    : 'https://mbs-website.nicrporter.workers.dev';
 })();
+window.MBS_API_ENDPOINT = window.MBS_API_BASE + '/submit';
 
-/* Shared submit helper for all four forms. Appends the bookkeeping fields
-   the Worker expects (form type, current language, and whatever honeypot/
-   timestamp fields that form's own JSX already put in `formData`), posts as
-   multipart/form-data (do NOT set a Content-Type header — the browser sets
-   the multipart boundary itself), and resolves to a plain {ok, error?,
-   errors?} shape every form's onSubmit can branch on the same way. Never
-   rejects: a network failure or timeout resolves to {ok:false} rather than
-   throwing, so callers only need a .then(). */
-window.MBS_SUBMIT_FORM = function (formData, formType) {
-  formData.set('formType', formType);
-  formData.set('mbs_lang', window.MBS_GET_LANG());
+/* Version of the newsletter consent text (nl.consent above) and of the
+   privacy notice it links to. Sent with every signup; the Worker only accepts
+   its own NEWSLETTER_CONSENT_VERSION (worker/src/lib/newsletter.js). Change
+   both when the consent wording changes; worker/test/newsletter.test.js
+   checks that they match. */
+window.MBS_NEWSLETTER_CONSENT_VERSION = '2026-12-15';
 
+/* POSTs a body to the Worker and resolves to {ok, error?, errors?, ...data}.
+   Never rejects: a network failure or timeout resolves to {ok:false}. */
+function mbsPost(url, body) {
   var hasAbort = typeof AbortController !== 'undefined';
   var controller = hasAbort ? new AbortController() : null;
   var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
 
-  return fetch(window.MBS_API_ENDPOINT, {
+  return fetch(url, {
     method: 'POST',
-    body: formData,
+    body: body,
     signal: controller ? controller.signal : undefined
   }).then(function (res) {
     if (timeoutId) clearTimeout(timeoutId);
     return res.json().catch(function () { return {}; }).then(function (data) {
-      if (res.ok && data && data.ok) return { ok: true };
+      if (res.ok && data && data.ok) return { ok: true, already: !!data.already };
       return { ok: false, error: (data && data.error) || 'server_error', errors: data && data.errors };
     });
   }).catch(function (err) {
     if (timeoutId) clearTimeout(timeoutId);
     return { ok: false, error: (err && err.name === 'AbortError') ? 'timeout' : 'network_error' };
   });
+}
+
+/* Shared submit helper for all four forms. Appends the bookkeeping fields
+   the Worker expects (form type, current language, and whatever honeypot/
+   timestamp fields that form's own JSX already put in `formData`), posts as
+   multipart/form-data (do NOT set a Content-Type header — the browser sets
+   the multipart boundary itself), and resolves to a plain {ok, error?,
+   errors?} shape every form's onSubmit can branch on the same way. */
+window.MBS_SUBMIT_FORM = function (formData, formType) {
+  formData.set('formType', formType);
+  formData.set('mbs_lang', window.MBS_GET_LANG());
+  return mbsPost(window.MBS_API_ENDPOINT, formData);
+};
+
+/* The buttons on /newsletter/ and /newsletter/unsubscribe/. action is
+   'confirm' or 'unsubscribe'; the token comes from the link in the email.
+   Form encoded, so the browser sends no preflight, same as the forms. */
+window.MBS_NEWSLETTER_POST = function (action, token) {
+  return mbsPost(window.MBS_API_BASE + '/newsletter/' + action, new URLSearchParams({ token: token }));
 };
 
 /* Arm motion before React renders (so the hero's entrance never flashes). Adds

@@ -40,14 +40,14 @@ function ContactForm({ C }) {
     window.MBS_SUBMIT_FORM(data, 'contact').then(result => {
       setSubmitting(false);
       if (result.ok) setSent(true);
-      else setSendError(true);
+      else setSendError(result.error === 'rate_limited' ? K.rateLimited : K.sendError);
     });
   };
 
   if (sent) {
     return (
       <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
-        <div ref={statusRef} tabIndex={-1} role="status" style={{ outline: 'none' }}>
+        <div ref={statusRef} tabIndex={-1} role="status" className="mbs-status">
           <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
           <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '20px', margin: '0 0 8px' }}>{K.sentTitle}</h3>
           <p style={{ fontSize: '14px', lineHeight: 1.8, maxWidth: '360px', margin: '0 auto' }}>
@@ -68,7 +68,7 @@ function ContactForm({ C }) {
           fontSize: 'var(--mbs-fs-body-sm)', lineHeight: 1.6
         }}>
           <Icon name="close" size="17px" style={{ marginTop: '2px' }} />
-          <span>{K.sendError}</span>
+          <span>{sendError}</span>
         </div>
       )}
 
@@ -80,14 +80,14 @@ function ContactForm({ C }) {
 
       <div className="mbs-form-row">
         <Field label={K.f.firstname} required error={errors.firstname}>
-          <Input name="firstname" autoComplete="given-name" placeholder={K.ph.firstname} onInput={clear('firstname')} />
+          <Input name="firstname" maxLength={100} autoComplete="given-name" placeholder={K.ph.firstname} onInput={clear('firstname')} />
         </Field>
         <Field label={K.f.lastname} required error={errors.lastname}>
-          <Input name="lastname" autoComplete="family-name" placeholder={K.ph.lastname} onInput={clear('lastname')} />
+          <Input name="lastname" maxLength={100} autoComplete="family-name" placeholder={K.ph.lastname} onInput={clear('lastname')} />
         </Field>
       </div>
       <Field label={K.f.email} required error={errors.email}>
-        <Input type="email" name="email" autoComplete="email" inputMode="email" placeholder={K.ph.email} onInput={clear('email')} />
+        <Input type="email" name="email" maxLength={254} autoComplete="email" inputMode="email" placeholder={K.ph.email} onInput={clear('email')} />
       </Field>
       <Field label={K.f.role}>
         <Select name="role" defaultValue="student">
@@ -95,7 +95,7 @@ function ContactForm({ C }) {
         </Select>
       </Field>
       <Field label={K.f.message} required error={errors.message}>
-        <Textarea name="message" placeholder={K.ph.message} onInput={clear('message')} />
+        <Textarea name="message" maxLength={5000} placeholder={K.ph.message} onInput={clear('message')} />
       </Field>
       <Button variant="navy" block type="submit" disabled={submitting}>{submitting ? K.sending : K.send}</Button>
       <p style={{ marginTop: '14px', fontSize: '12px', color: 'var(--mbs-gray)', textAlign: 'center' }}>{K.direct}</p>

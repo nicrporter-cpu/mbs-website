@@ -47,8 +47,21 @@ function JoinScreen({ C }) {
     data.set('mbs_rendered_at', String(renderedAtRef.current));
     window.MBS_SUBMIT_FORM(data, 'join').then(result => {
       setSubmitting(false);
-      if (result.ok) setSent(true);
-      else setSendError(true);
+      if (result.ok) return setSent(true);
+      if (result.error === 'rate_limited') return setSendError(J.rateLimited);
+      // The Worker checks what each upload really is (worker/src/lib/validate.js).
+      const fileErrors = {};
+      ['cv', 'enrollment'].forEach(k => {
+        const code = result.errors && result.errors[k];
+        if (code) fileErrors[k] = code === 'too_large' ? J.fileErrors.too_large : J.fileErrors[k];
+      });
+      if (Object.keys(fileErrors).length) {
+        setErrors(fileErrors);
+        const el = formRef.current && formRef.current.elements[fileErrors.cv ? 'cv' : 'enrollment'];
+        if (el && el.focus) el.focus();
+        return;
+      }
+      setSendError(J.sendError);
     });
   };
 
@@ -62,7 +75,7 @@ function JoinScreen({ C }) {
         <div data-reveal style={{ maxWidth: 'var(--mbs-form-max)', margin: '0 auto' }}>
           {sent ? (
             <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
-              <div ref={successRef} tabIndex={-1} role="status" style={{ outline: 'none' }}>
+              <div ref={successRef} tabIndex={-1} role="status" className="mbs-status">
                 <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
                 <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '22px', margin: '0 0 8px' }}>{J.successTitle}</h2>
                 <p style={{ fontSize: '14px', lineHeight: 1.8, maxWidth: '420px', margin: '0 auto 24px' }}>
@@ -81,7 +94,7 @@ function JoinScreen({ C }) {
                   fontSize: 'var(--mbs-fs-body-sm)', lineHeight: 1.6
                 }}>
                   <Icon name="close" size="17px" style={{ marginTop: '2px' }} />
-                  <span>{sendError ? J.sendError : (errorCount === 1 ? J.errOne : `${errorCount} ${J.errMany}`)}</span>
+                  <span>{sendError ? sendError : (errorCount === 1 ? J.errOne : `${errorCount} ${J.errMany}`)}</span>
                 </div>
               )}
 
@@ -95,15 +108,15 @@ function JoinScreen({ C }) {
 
               <div className="mbs-form-row">
                 <Field label={J.f.firstname} required error={errors.firstname}>
-                  <Input name="firstname" autoComplete="given-name" placeholder={J.ph.firstname} onInput={clear('firstname')} />
+                  <Input name="firstname" maxLength={100} autoComplete="given-name" placeholder={J.ph.firstname} onInput={clear('firstname')} />
                 </Field>
                 <Field label={J.f.lastname} required error={errors.lastname}>
-                  <Input name="lastname" autoComplete="family-name" placeholder={J.ph.lastname} onInput={clear('lastname')} />
+                  <Input name="lastname" maxLength={100} autoComplete="family-name" placeholder={J.ph.lastname} onInput={clear('lastname')} />
                 </Field>
               </div>
 
               <Field label={J.f.email} required error={errors.email}>
-                <Input type="email" name="email" autoComplete="email" inputMode="email" placeholder={J.ph.email} onInput={clear('email')} />
+                <Input type="email" name="email" maxLength={254} autoComplete="email" inputMode="email" placeholder={J.ph.email} onInput={clear('email')} />
               </Field>
 
               <div className="mbs-form-row">
@@ -142,16 +155,16 @@ function JoinScreen({ C }) {
               </div>
 
               <Field label={J.f.motivation} required error={errors.motivation}>
-                <Textarea name="motivation" placeholder={J.ph.motivation} onInput={clear('motivation')} />
+                <Textarea name="motivation" maxLength={4000} placeholder={J.ph.motivation} onInput={clear('motivation')} />
               </Field>
 
               <Field label={J.f.interests} required error={errors.interests}>
-                <Textarea name="interests" placeholder={J.ph.interests} onInput={clear('interests')} />
+                <Textarea name="interests" maxLength={4000} placeholder={J.ph.interests} onInput={clear('interests')} />
               </Field>
 
               <div className="mbs-form-row">
                 <Field label={J.f.cv} help={J.help.cv} required error={errors.cv}>
-                  <Input type="file" name="cv" accept=".pdf,.doc,.docx" onChange={clear('cv')} />
+                  <Input type="file" name="cv" accept=".pdf,application/pdf" onChange={clear('cv')} />
                 </Field>
                 <Field label={J.f.enrollment} help={J.help.enrollment} required error={errors.enrollment}>
                   <Input type="file" name="enrollment" accept=".pdf,.jpg,.jpeg,.png" onChange={clear('enrollment')} />

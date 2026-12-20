@@ -110,8 +110,15 @@ function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Bus
     const onKey = e => {
       if (e.key === 'Escape') { setOpen(false); toggleRef.current && toggleRef.current.focus(); }
     };
+    /* Tabbing past the last menu item moves focus into the page below the
+       open drawer; close it so the drawer never covers the focused element. */
+    const onFocus = e => {
+      const nav = toggleRef.current && toggleRef.current.closest('.mbs-nav');
+      if (nav && !nav.contains(e.target)) setOpen(false);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('focusin', onFocus); };
   }, [open]);
 
   return (
@@ -183,20 +190,23 @@ function SocialTile({ item }) {
 }
 
 /* Newsletter — posts to window.MBS_API_ENDPOINT (formType: 'newsletter'),
-   see screens/data.js and worker/README.md. Still only a signup *capture*:
-   an address lands in the Sheet/notification email, but actually composing
-   and sending a monthly newsletter to that list is a separate, not-yet-built
-   step (a mailing-list tool decision, out of scope here). */
+   see screens/data.js and worker/README.md. Double opt-in: the Worker only
+   emails a confirmation link to the address; it reaches the Sheet once its
+   owner clicks "Confirm" on /newsletter/ (screens/NewsletterScreen.jsx). The
+   signup names the consent text version the visitor saw. Composing and
+   sending the newsletter itself is a separate, not-yet-built step. */
 function Newsletter({ nl = {} }) {
   const [done, setDone] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [consentError, setConsentError] = React.useState(null);
   const [submitting, setSubmitting] = React.useState(false);
   const doneRef = React.useRef(null);
+  const formRef = React.useRef(null);
   const renderedAtRef = React.useRef(Date.now());
   const id = useUid();
   const hpId = useUid();
   const consentId = useUid();
+  const nameId = useUid();
 
   React.useEffect(() => { if (done && doneRef.current) doneRef.current.focus(); }, [done]);
 
@@ -208,13 +218,23 @@ function Newsletter({ nl = {} }) {
     const consentOk = !!data.get('news_consent');
     setError(emailOk ? null : (nl.err || 'Please enter a valid email address.'));
     setConsentError(consentOk ? null : (nl.errConsent || 'Please agree to the privacy policy.'));
-    if (!emailOk || !consentOk) return;
+    if (!emailOk || !consentOk) {
+      /* Focus the first invalid field, so a keyboard or screen reader user
+         lands on the control the error belongs to. */
+      const el = formRef.current && formRef.current.elements[emailOk ? 'news_consent' : 'news_email'];
+      if (el) el.focus();
+      return;
+    }
     setSubmitting(true);
     data.set('mbs_rendered_at', String(renderedAtRef.current));
+    data.set('news_consent_version', window.MBS_NEWSLETTER_CONSENT_VERSION);
     window.MBS_SUBMIT_FORM(data, 'newsletter').then(result => {
       setSubmitting(false);
       if (result.ok) setDone(true);
-      else setError(nl.sendError || 'Something went wrong. Please try again.');
+      else setError((result.error === 'rate_limited' && nl.rateLimited)
+        || (result.error === 'daily_limit' && nl.dailyLimit)
+        || (result.error === 'consent_version' && nl.outdated)
+        || nl.sendError || 'Something went wrong. Please try again.');
     });
   };
 
@@ -225,11 +245,15 @@ function Newsletter({ nl = {} }) {
         <p style={{ fontSize: '13px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.6, margin: 0, maxWidth: '420px' }}>{nl.body}</p>
       </div>
       {done ? (
-        <p ref={doneRef} tabIndex={-1} role="status" style={{ outline: 'none', fontSize: '13px', color: 'var(--mbs-gold-on-navy)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
+        <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-gold-on-navy-fill)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="mbs-news-form">
+        <form ref={formRef} onSubmit={onSubmit} noValidate className="mbs-news-form">
+          {/* Optional name, stored with the confirmed signup (worker/src/newsletter.js). */}
+          <label htmlFor={nameId} className="mbs-sr">{nl.srName}</label>
+          <input id={nameId} name="news_name" type="text" maxLength={100} autoComplete="name" placeholder={nl.namePlaceholder}
+            className="mbs-news-input mbs-news-name" />
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
-          <input id={id} name="news_email" type="email" inputMode="email" placeholder={nl.placeholder}
+          <input id={id} name="news_email" type="email" maxLength={254} inputMode="email" placeholder={nl.placeholder}
             aria-invalid={error ? 'true' : undefined} aria-describedby={error ? id + '-err' : undefined}
             className="mbs-news-input" />
           {/* Honeypot — see worker/src/lib/spam.js. */}
@@ -349,7 +373,13 @@ function PageHeader({ title, subtitle, height = 300, imageSrc, style }) {
 
 /* ── Modal ──────────────────────────────────────────────────────────────────
    Real dialog semantics: labelled by its own title, focus moved in on open,
-   tab cycled inside, focus returned to the opener on close. */
+   tab cycled inside, focus returned to the opener on close. A disabled button
+   (the "Fully booked" footer) is not a tab stop, so it must not count as the
+   last stop of the cycle, or Tab walks out of the dialog. A dialog opened from
+   a deep link has no opener; focus then goes to the page's h1, so the next Tab
+   starts from the top of the content instead of from nowhere. */
+
+const MODAL_FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function Modal({ open = true, tag, title, meta = [], children, footer, onClose, closeLabel = 'Close dialog', style }) {
   const panelRef = React.useRef(null);
@@ -361,22 +391,27 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
     openerRef.current = document.activeElement;
     const panel = panelRef.current;
     if (panel) {
-      const first = panel.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      const first = panel.querySelector(MODAL_FOCUSABLE);
       (first || panel).focus();
     }
     const onKey = e => {
       if (e.key !== 'Tab' || !panel) return;
-      const f = [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      const f = [...panel.querySelectorAll(MODAL_FOCUSABLE)]
         .filter(el => el.offsetParent !== null);
-      if (!f.length) return;
+      if (!f.length) { e.preventDefault(); panel.focus(); return; }
       const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      const at = document.activeElement;
+      if (!panel.contains(at) || at === panel) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (openerRef.current && openerRef.current.focus) openerRef.current.focus();
+      const opener = openerRef.current;
+      if (opener && opener !== document.body && opener.isConnected && opener.focus) { opener.focus(); return; }
+      const h1 = document.querySelector('main h1');
+      if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
     };
   }, [open]);
 
@@ -504,7 +539,7 @@ function SectionHeading({ label, title, desc, divider = true, tone = 'light', al
 
 /* ── Button ─────────────────────────────────────────────────────────────────
    Navy on brand gold is 4.00:1 at 13px; the gold fill moves to the surface
-   value, which clears 4.93:1. A <button> also defaults to type="button" now, so
+   value, which clears 4.93:1, and the hover fill to the pale gold (6.0:1). A <button> also defaults to type="button" now, so
    one dropped into a form cannot submit it by accident. */
 
 const BTN_SIZES = {
@@ -520,7 +555,7 @@ const BTN_VARIANTS = {
   onNavy: { background: 'var(--mbs-on-navy-fill-hi)', color: 'var(--mbs-on-navy-70)', borderColor: 'var(--mbs-on-navy-border)' }
 };
 const BTN_HOVER = {
-  gold: { background: 'var(--mbs-gold)' },
+  gold: { background: 'var(--mbs-gold-pale)' }, /* brand gold under navy text was 4.00:1 */
   navy: { background: 'var(--mbs-navy-mid)' },
   outline: { borderColor: 'var(--mbs-gold)', color: 'var(--mbs-gold-text)' },
   ghost: { color: 'var(--mbs-navy)' },
@@ -543,7 +578,7 @@ function Button({ children, variant = 'gold', size = 'md', href, block, disabled
   };
   const Tag = href ? 'a' : 'button';
   return (
-    <Tag href={href} onClick={onClick} style={base}
+    <Tag href={href} onClick={onClick} style={base} className="mbs-btn"
       type={href ? undefined : (type || 'button')}
       disabled={href ? undefined : disabled}
       aria-disabled={href && disabled ? 'true' : undefined}
@@ -691,7 +726,7 @@ function FaqItem({ question, children, defaultOpen = false, style }) {
       borderRadius: 'var(--mbs-r)', overflow: 'hidden', boxShadow: 'var(--mbs-sh-xs)', ...style
     }}>
       <h3 style={{ margin: 0 }}>
-        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id}
+        <button type="button" className="mbs-faq-btn" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id}
           style={{
             width: '100%', padding: '20px 24px', cursor: 'pointer', display: 'flex',
             justifyContent: 'space-between', alignItems: 'center', gap: '16px',
@@ -884,7 +919,7 @@ function MemberCard({ name, role, initials, description, photoSrc, photoStyle, s
           borderBottom: '3px solid var(--mbs-gold)', overflow: 'hidden', position: 'relative'
         }}>
           {photoSrc ? (
-            <img src={photoSrc} alt={name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', ...photoStyle }} />
+            <img src={window.MBS_URL ? window.MBS_URL(photoSrc) : photoSrc} alt={name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', ...photoStyle }} />
           ) : (
             <React.Fragment>
               <span aria-hidden="true" style={{

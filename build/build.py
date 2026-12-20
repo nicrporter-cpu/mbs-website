@@ -2,23 +2,36 @@
 """Generate the MBS website pages.
 
 Each page is one HTML file that inlines the shared patch layer, exactly one screen
-from ../screens, and a small shell (header, footer, event dialog). The sources are
-inlined rather than loaded with <script type="text/babel" src="..."> for two reasons:
+from ../screens, and a small shell (header, footer, event dialog) in one <script>.
+The JSX in those three is compiled to plain JavaScript here, at build time, by
+build/compile_jsx.js (Node, using the vendored vendor/babel.min.js), so visitors
+download neither Babel nor JSX. They stay in one inline script on purpose: the
+patch layer, the screen and the shell share one lexical scope, and every screen
+destructures the same design-system names, so a second page script declaring them
+again would collide.
 
-  * Babel fetches `src` over XHR, which file:// forbids — inlining keeps the site
-    openable by double-click, with no server at all.
-  * The patch layer, the screen and the shell share one lexical scope on purpose:
-    every screen destructures the same design-system names, so they cannot live in
-    separate <script> blocks without colliding.
+Asset paths in the pages are relative to the page, so a page opened from disk
+(file://) finds its CSS and scripts too; site.js does the same for links.
+
+Every page carries a Content Security Policy in a <meta> tag (GitHub Pages
+cannot send headers). The inline script and styles are allowed by their SHA-256
+hash, computed below from the exact text written to the page.
+
+The two legal pages also get their full text as static HTML inside #root, read
+from the same constants in screens/data.js (see legal_html below), so § 5 DDG
+details are readable before, and without, any script running.
 
 Run after changing anything in ../screens:  python3 build/build.py
 """
 
+import base64
 import datetime
 import hashlib
+import html
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -58,7 +71,23 @@ PAGES = [
      '<ImpressumScreen C={C} />'),
     ('datenschutz/index.html',  'datenschutz', 'DatenschutzScreen', 'Datenschutzerklärung',
      '<DatenschutzScreen C={C} />'),
+    ('newsletter/index.html',   'newsletter', 'NewsletterScreen', 'Newsletter',
+     '<NewsletterScreen C={C} mode="confirm" />'),
+    ('newsletter/unsubscribe/index.html', 'unsubscribe', 'NewsletterScreen', 'Unsubscribe from the newsletter',
+     '<NewsletterScreen C={C} mode="unsubscribe" />'),
 ]
+
+# Pages opened from a personal link in an email (the newsletter confirmation
+# and unsubscribe links, see worker/src/newsletter.js). They are kept out of
+# search engines and get no analytics script, and without JavaScript they say
+# that the button needs it (in both languages, like every visitor text).
+LINK_PAGES = {'newsletter/index.html', 'newsletter/unsubscribe/index.html'}
+LINK_PAGE_ROBOTS = '\n<meta name="robots" content="noindex, nofollow">'
+LINK_PAGE_NOSCRIPT = '''<noscript><main id="main" class="mbs-static-legal">
+<h1>Newsletter</h1>
+<p lang="en">Confirming or cancelling the newsletter on this page needs JavaScript. Please turn it on and open the link again, or email munichbusinesssociety@gmail.com from the address concerned.</p>
+<p lang="de">Zum Bestätigen oder Abmelden des Newsletters braucht diese Seite JavaScript. Bitte aktiviere es und öffne den Link noch einmal, oder schreib von der betroffenen Adresse an munichbusinesssociety@gmail.com.</p>
+</main></noscript>'''
 
 SHELL = '''
 /* ---------- page shell -----------------------------------------------------
@@ -108,7 +137,7 @@ function Page() {
   return (
     <div style={{ position: 'relative' }}>
       <a className="mbs-skip" href="#main">{C.ui.skip}</a>
-      <SiteHeader links={C.nav} active={ACTIVE} logoSrc="/assets/mbs-logo-horizontal.png"
+      <SiteHeader links={C.nav} active={ACTIVE} logoSrc={window.MBS_URL('/assets/mbs-logo-horizontal.png')}
         applyLabel={C.ui.join} lang={lang} setLang={setLang} ui={C.ui} />
       <main id="main">
         __SCREEN__
@@ -147,40 +176,253 @@ ReactDOM.createRoot(document.getElementById('root')).render(<Page />);
 '''
 
 PAGE = '''<!DOCTYPE html>
-<html lang="en">
+<html lang="__LANG__">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Munich Business Society, __TITLE__</title>
-<link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<meta name="description" content="__DESCRIPTION__">
-<link rel="stylesheet" href="/design-system/styles.css?v=__STAMP__">
-<link rel="stylesheet" href="/site.css?v=__STAMP__">
-<style>html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}</style>
+<link rel="icon" type="image/png" href="__ROOT__assets/favicon.png">
+<link rel="apple-touch-icon" href="__ROOT__assets/apple-touch-icon.png">
+<meta name="description" content="__DESCRIPTION__">__ROBOTS__
+<link rel="stylesheet" href="__ROOT__design-system/styles.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__site.css?v=__STAMP__">
+<style>__STYLE__</style>
+<noscript><style>__NOSCRIPT_STYLE__</style></noscript>
 </head>
 <body>
 <!-- Generated by build/build.py from screens/__SCREEN_FILE__, edit that file, not this one. -->
-<div id="root"></div>
-<script src="/vendor/react.development.js"></script>
-<script src="/vendor/react-dom.development.js"></script>
-<script src="/vendor/babel.min.js"></script>
-<script src="/design-system/_ds_bundle.js?v=__STAMP__"></script>
-<script src="/screens/events.js?v=__STAMP__"></script>
-<script src="/screens/data.js?v=__STAMP__"></script>
-<script src="/site.js?v=__STAMP__"></script>
-<script type="text/babel" data-presets="react">
-__PATCHES__
-__SOURCE__
-__SHELL__
+<div id="root">__STATIC__</div>
+<noscript>
+<footer class="mbs-noscript-footer">
+<a href="/">Munich Business Society</a>
+<a href="/impressum/"><span lang="de">Impressum</span> / <span lang="en">Imprint</span></a>
+<a href="/datenschutz/"><span lang="de">Datenschutzerklärung</span> / <span lang="en">Privacy policy</span></a>
+</footer>
+</noscript>
+<script src="__ROOT__vendor/react.production.min.js"></script>
+<script src="__ROOT__vendor/react-dom.production.min.js"></script>
+<script src="__ROOT__design-system/_ds_bundle.js?v=__STAMP__"></script>
+<script src="__ROOT__screens/events.js?v=__STAMP__"></script>
+<script src="__ROOT__screens/data.js?v=__STAMP__"></script>
+<script src="__ROOT__site.js?v=__STAMP__"></script>
+<script>
+__CODE__
 </script>
-<!-- Cloudflare Web Analytics — cookie-free, no visitor-level tracking (see
-     datenschutz/ for the privacy-policy section). Second documented exception
-     to "fetches nothing from the internet", see README. -->
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "69fb53c2ba9b4f91b8a38ff6d32ffab5"}'></script>
+__ANALYTICS__
 </body>
 </html>
 '''
+
+# The two inline styles of every page. Their hashes go into the CSP.
+STYLE = 'html,body{margin:0}body{background:var(--mbs-white)}#root{min-height:100vh}'
+NOSCRIPT_STYLE = '#root{min-height:0}'
+
+# Cloudflare Web Analytics: the script, and the origin it posts beacons to
+# (https://cloudflareinsights.com/cdn-cgi/rum, per Cloudflare's Web Analytics docs).
+BEACON = 'https://static.cloudflareinsights.com/beacon.min.js'
+BEACON_ENDPOINT = 'https://cloudflareinsights.com'
+
+# Origins the forms post to: the deployed Worker and a local one
+# (window.MBS_API_ENDPOINT in screens/data.js).
+FORM_ENDPOINTS = ('https://mbs-website.nicrporter.workers.dev', 'http://localhost:8787')
+
+
+def csp_hash(text):
+    return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode() + "'"
+
+
+def csp(script, analytics=True):
+    """The page's Content Security Policy.
+
+    - Scripts: own files, this page's one inline script (by hash), the analytics
+      script (left out with analytics=False, for LINK_PAGES). No
+      'unsafe-inline', no 'unsafe-eval'.
+    - Styles: own files and the two inline <style> blocks (by hash). React sets
+      `style` props through the DOM (element.style), which CSP does not block,
+      so no 'unsafe-inline' is needed. A style="..." attribute written into the
+      HTML would be blocked, so the build writes none.
+    - Fonts only as data: URIs (fonts/fonts.css), images from the site or data:.
+    - frame-ancestors is not set: browsers ignore it in a <meta> tag.
+    """
+    return '; '.join([
+        "default-src 'self'",
+        f"script-src 'self' {csp_hash(script)}" + (f" {BEACON}" if analytics else ''),
+        f"style-src 'self' {csp_hash(STYLE)} {csp_hash(NOSCRIPT_STYLE)}",
+        'font-src data:',
+        "img-src 'self' data:",
+        'connect-src ' + ' '.join(FORM_ENDPOINTS + ((BEACON_ENDPOINT,) if analytics else ())),
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ])
+
+
+# The 404 page runs no script and posts nothing, so its policy allows no script
+# and no connections; only its one inline <style>, by hash.
+NOT_FOUND_STYLE = 'html,body{margin:0}body{background:var(--mbs-white)}'
+
+
+def csp_static():
+    return '; '.join([
+        "default-src 'self'",
+        "script-src 'none'",
+        f"style-src 'self' {csp_hash(NOT_FOUND_STYLE)}",
+        'font-src data:',
+        "img-src 'self' data:",
+        "connect-src 'none'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ])
+
+
+def compile_jsx(sources):
+    """Compile {name: JSX source} to {name: plain JavaScript} in one Node run."""
+    names = list(sources)
+    payload = json.dumps([{'name': n, 'code': sources[n]} for n in names])
+    try:
+        result = subprocess.run(['node', str(ROOT / 'build' / 'compile_jsx.js')], input=payload,
+                                capture_output=True, text=True, encoding='utf-8')
+    except FileNotFoundError:
+        sys.exit('Node is needed to compile the JSX (https://nodejs.org), nothing was built.')
+    if result.returncode != 0:
+        sys.exit('JSX could not be compiled, nothing was built:\n' + result.stderr.strip())
+    return dict(zip(names, json.loads(result.stdout)))
+
+
+ANALYTICS = '''<!-- Cloudflare Web Analytics — cookie-free, no visitor-level tracking (see
+     datenschutz/ for the privacy-policy section). Second documented exception
+     to "fetches nothing from the internet", see README. -->
+<script type='module' src='__BEACON__' data-cf-beacon='{"token": "69fb53c2ba9b4f91b8a38ff6d32ffab5"}'></script>'''
+NO_ANALYTICS = '<!-- No analytics on this page: it is opened from a personal link in an email. -->'
+
+
+# The page GitHub Pages serves for any address that has no file. Static, no
+# JavaScript, both languages on one page, because it is served at whatever
+# path was asked for: every link and stylesheet here must be root-relative.
+ERROR_PAGE = '404.html'
+
+NOT_FOUND = """<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Munich Business Society, Seite nicht gefunden / Page not found</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/design-system/styles.css?v=__STAMP__">
+<link rel="stylesheet" href="/site.css?v=__STAMP__">
+<style>__STYLE__</style>
+</head>
+<body>
+<!-- Generated by build/build.py (NOT_FOUND), edit that, not this file. -->
+<main id="main" class="mbs-static-legal">
+<p><a href="/"><img src="/assets/mbs-logo-horizontal.png" alt="Munich Business Society" height="40"></a></p>
+<h1>Seite nicht gefunden <span lang="en">/ Page not found</span></h1>
+<p>Diese Seite gibt es nicht oder nicht mehr. <a href="/">Zur Startseite</a></p>
+<p lang="en">This page does not exist or has moved. <a href="/">Go to the home page</a></p>
+</main>
+<footer class="mbs-noscript-footer">
+<a href="/">Munich Business Society</a>
+<a href="/impressum/">Impressum <span lang="en">/ Imprint</span></a>
+<a href="/datenschutz/">Datenschutzerklärung <span lang="en">/ Privacy policy</span></a>
+</footer>
+</body>
+</html>
+"""
+
+# Legal pages: output path -> (data.js constant with the body text, data.js
+# constant with the subtitle, or None). The <h1> is the page title from PAGES.
+# The text is German for every visitor, so these pages are lang="de".
+LEGAL_PAGES = {
+    'impressum/index.html':   ('MBS_LEGAL_IMPRESSUM', 'MBS_LEGAL_IMPRESSUM_SUBTITLE'),
+    'datenschutz/index.html': ('MBS_LEGAL_DATENSCHUTZ', None),
+}
+
+# Same pattern as LEGAL_LINK in screens/ImpressumScreen.jsx and DatenschutzScreen.jsx.
+LEGAL_LINK = re.compile(r'(https?://[A-Za-z0-9](?:[^\s<>"]*[^\s<>".,;:!?)])?'
+                        r'|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})')
+
+
+def js_constant(source, name):
+    """Return the text of `const NAME = `...`;` from screens/data.js, or stop the build.
+
+    Read with a pattern rather than by running the file, so the build never
+    executes data.js. A backslash or ${ would mean the JS value differs
+    from the raw text, so either one stops the build too.
+    """
+    found = re.findall(r'^const ' + re.escape(name) + r' = `([^`]*)`;$', source, re.M)
+    if len(found) != 1:
+        sys.exit(f'screens/data.js: could not find exactly one `const {name} = `...`;`, nothing was built.')
+    text = found[0]
+    if '\\' in text or '${' in text:
+        sys.exit(f'screens/data.js: {name} contains a backslash or ${{...}}, which the build cannot copy as-is.')
+    if not text.strip():
+        sys.exit(f'screens/data.js: {name} is empty, nothing was built.')
+    return text
+
+
+def legal_links(line):
+    """One line of legal text as escaped HTML, e-mail addresses and URLs as links."""
+    out = []
+    for i, part in enumerate(LEGAL_LINK.split(line)):
+        if i % 2:
+            href = part if re.match(r'https?:', part) else 'mailto:' + part
+            out.append(f'<a href="{html.escape(href)}">{html.escape(part)}</a>')
+        else:
+            out.append(html.escape(part))
+    return ''.join(out)
+
+
+def legal_inline(text):
+    """Python twin of legalInline() in the legal screens: `[...]` runs (nested
+    brackets included) become .mbs-ph spans, line breaks become <br>."""
+    out, i = [], 0
+    while i < len(text):
+        if text[i] == '[':
+            depth, j = 1, i + 1
+            while j < len(text) and depth > 0:
+                depth += {'[': 1, ']': -1}.get(text[j], 0)
+                j += 1
+            out.append(f'<span class="mbs-ph">{html.escape(text[i:j])}</span>')
+        else:
+            j = text.find('[', i)
+            j = len(text) if j == -1 else j
+            out.append('<br>\n'.join(legal_links(line) for line in text[i:j].split('\n')))
+        i = j
+    return ''.join(out)
+
+
+def legal_html(title, subtitle, text):
+    """Static HTML for one legal page, same block rules as LegalBody():
+    `## ` is a heading, `### ` a subheading, anything else a paragraph.
+
+    It sits inside #root. With JavaScript, React's first render replaces
+    everything in #root, so visitors never see two copies. Without it, this is
+    the page.
+    """
+    parts = [f'<h1>{html.escape(title)}</h1>']
+    if subtitle:
+        parts.append(f'<p class="mbs-static-legal-sub">{html.escape(subtitle.strip())}</p>')
+    blocks = re.split(r'\n\n+', text.strip())
+    # Same rule as LegalBody(): a text with no `## ` block (the Impressum)
+    # would jump from h1 to h3, so its `### ` blocks become h2, styled as a
+    # subheading.
+    has_h2 = any(block.startswith('## ') for block in blocks)
+    for block in blocks:
+        if block.startswith('## '):
+            parts.append(f'<h2>{html.escape(block[3:])}</h2>')
+        elif block.startswith('### '):
+            if has_h2:
+                parts.append(f'<h3>{html.escape(block[4:])}</h3>')
+            else:
+                parts.append(f'<h2 class="mbs-static-legal-sub-h">{html.escape(block[4:])}</h2>')
+        else:
+            parts.append(f'<p>{legal_inline(block)}</p>')
+    return '\n<main id="main" class="mbs-static-legal" lang="de">\n' + '\n'.join(parts) + '\n</main>\n'
 
 
 def read_source(path):
@@ -300,22 +542,55 @@ def write_events(events):
 
 def build():
     write_events(load_events())
-    patches = read_source(PATCHES)
+    data = (SCREENS / 'data.js').read_text(encoding='utf-8')
     version = stamp()
+    missing = (set(LEGAL_PAGES) | LINK_PAGES) - {p[0] for p in PAGES}
+    if missing:
+        sys.exit(f'LEGAL_PAGES or LINK_PAGES name pages that are not in PAGES: {", ".join(sorted(missing))}')
+    sources = {PATCHES.name: read_source(PATCHES)}
     for filename, active, component, title, element in PAGES:
-        source = read_source(SCREENS / (component + '.jsx'))
-        shell = SHELL.replace('__ACTIVE__', active).replace('__SCREEN__', element)
-        html = (PAGE.replace('__STAMP__', version)
+        sources[component + '.jsx'] = read_source(SCREENS / (component + '.jsx'))
+        sources['shell:' + filename] = SHELL.replace('__ACTIVE__', active).replace('__SCREEN__', element).strip()
+    js = compile_jsx(sources)
+    for filename, active, component, title, element in PAGES:
+        code = '\n'.join([js[PATCHES.name], js[component + '.jsx'], js['shell:' + filename]])
+        if '</script' in code.lower() or '<!--' in code:
+            sys.exit(f'{filename}: the compiled script contains </script or <!--, it cannot be inlined as-is.')
+        # The browser hashes the script's text exactly as it sits between the tags.
+        script = '\n' + code + '\n'
+        root = '../' * filename.count('/')
+        static, lang = '', 'en'
+        if filename in LEGAL_PAGES:
+            body, sub = LEGAL_PAGES[filename]
+            static = legal_html(title, sub and js_constant(data, sub), js_constant(data, body))
+            lang = 'de'
+        link_page = filename in LINK_PAGES
+        if link_page:
+            static = LINK_PAGE_NOSCRIPT
+        # __STATIC__ and the script are filled last, so neither can be mistaken for a placeholder.
+        page = (PAGE.replace('__STAMP__', version)
+                    .replace('__ROBOTS__', LINK_PAGE_ROBOTS if link_page else '')
+                    .replace('__ANALYTICS__', NO_ANALYTICS if link_page else ANALYTICS)
+                    .replace('__ROOT__', root)
+                    .replace('__CSP__', csp(script, analytics=not link_page))
+                    .replace('__STYLE__', STYLE)
+                    .replace('__NOSCRIPT_STYLE__', NOSCRIPT_STYLE)
+                    .replace('__BEACON__', BEACON)
+                    .replace('__LANG__', lang)
                     .replace('__TITLE__', title)
                     .replace('__DESCRIPTION__', DESCRIPTION)
                     .replace('__SCREEN_FILE__', component + '.jsx')
-                    .replace('__PATCHES__', patches)
-                    .replace('__SOURCE__', source)
-                    .replace('__SHELL__', shell.strip()))
+                    .replace('__STATIC__', static)
+                    .replace('<script>\n__CODE__\n</script>', '<script>' + script + '</script>'))
         out = ROOT / filename
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html, encoding='utf-8')
-        print(f'{filename:<20} {component:<17} {len(html):>7} bytes')
+        out.write_text(page, encoding='utf-8')
+        print(f'{filename:<34} {component:<17} {len(page):>7} bytes')
+    page = (NOT_FOUND.replace('__STAMP__', version)
+                     .replace('__CSP__', csp_static())
+                     .replace('__STYLE__', NOT_FOUND_STYLE))
+    (ROOT / ERROR_PAGE).write_text(page, encoding='utf-8')
+    print(f'{ERROR_PAGE:<34} {"(static)":<17} {len(page):>7} bytes')
 
 
 if __name__ == '__main__':
