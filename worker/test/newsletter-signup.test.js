@@ -16,7 +16,7 @@ const send = async (env, data, opts) => {
 };
 
 const confirmLink = html => {
-  const m = html.match(/href="([^"]+)"/);
+  const m = html.match(/href="([^"]*\/newsletter\/[^"]*)"/);
   return m && m[1].replace(/&amp;/g, '&');
 };
 

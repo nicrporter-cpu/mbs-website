@@ -1,22 +1,23 @@
 // Internal notification emails, sent to env.NOTIFY_TO_EMAIL. English only
 // (read by the board, not the submitter) — see the plan's decision table.
 
+import { emailLayout, heading } from './layout.js';
+
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
 
+// Same ICC layout as the emails to members, English footer.
 function wrap(title, rowsHtml) {
-  return `<div style="font-family:sans-serif;font-size:14px;color:#1B4332;line-height:1.6">
-    <h2 style="margin:0 0 16px">${esc(title)}</h2>
-    <table cellpadding="6" style="border-collapse:collapse">${rowsHtml}</table>
-  </div>`;
+  return emailLayout(`${heading(esc(title))}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%">${rowsHtml}</table>`, 'en');
 }
 
 function row(label, value) {
   if (!value) return '';
-  return `<tr><td style="font-weight:600;vertical-align:top;padding-right:12px">${esc(label)}</td><td>${value}</td></tr>`;
+  return `<tr><td style="font-weight:bold;vertical-align:top;width:34%;padding:8px 14px 8px 0;border-bottom:1px solid #E0E6E2">${esc(label)}</td><td style="vertical-align:top;padding:8px 0;border-bottom:1px solid #E0E6E2">${value}</td></tr>`;
 }
 
 export function joinNotification(formData, files) {
