@@ -3,7 +3,7 @@
     "alias": "event-received-de",
     "name": "Event: Anmeldung eingegangen (DE)",
     "subject": "Deine Anmeldung ist eingegangen: {{{EVENT_TITLE}}}",
-    "from": "Isar Case Club <no-reply@mail.munich-business-society.com>",
+    "from": "Isar Case Club <no-reply@mail.isar-case-club.com>",
     "reply_to": "munichbusinesssociety@gmail.com",
     "html_file": "event-received-de.html",
     "variables": [
@@ -29,7 +29,7 @@
     "alias": "event-received-en",
     "name": "Event: Registration received (EN)",
     "subject": "We've received your registration: {{{EVENT_TITLE}}}",
-    "from": "Isar Case Club <no-reply@mail.munich-business-society.com>",
+    "from": "Isar Case Club <no-reply@mail.isar-case-club.com>",
     "reply_to": "munichbusinesssociety@gmail.com",
     "html_file": "event-received-en.html",
     "variables": [
@@ -55,7 +55,7 @@
     "alias": "event-confirmed-de",
     "name": "Event: Zusage (DE)",
     "subject": "Du bist dabei: {{{EVENT_TITLE}}}",
-    "from": "Isar Case Club <no-reply@mail.munich-business-society.com>",
+    "from": "Isar Case Club <no-reply@mail.isar-case-club.com>",
     "reply_to": "munichbusinesssociety@gmail.com",
     "html_file": "event-confirmed-de.html",
     "variables": [
@@ -85,7 +85,7 @@
     "alias": "event-confirmed-en",
     "name": "Event: Place confirmed (EN)",
     "subject": "You're in: {{{EVENT_TITLE}}}",
-    "from": "Isar Case Club <no-reply@mail.munich-business-society.com>",
+    "from": "Isar Case Club <no-reply@mail.isar-case-club.com>",
     "reply_to": "munichbusinesssociety@gmail.com",
     "html_file": "event-confirmed-en.html",
     "variables": [
@@ -115,7 +115,7 @@
     "alias": "event-declined-de",
     "name": "Event: Absage (DE)",
     "subject": "Deine Anmeldung zu {{{EVENT_TITLE}}}",
-    "from": "Isar Case Club <no-reply@mail.munich-business-society.com>",
+    "from": "Isar Case Club <no-reply@mail.isar-case-club.com>",
     "reply_to": "munichbusinesssociety@gmail.com",
     "html_file": "event-declined-de.html",
     "variables": [
@@ -133,7 +133,7 @@
     "alias": "event-declined-en",
     "name": "Event: No place available (EN)",
     "subject": "Your registration for {{{EVENT_TITLE}}}",
-    "from": "Isar Case Club <no-reply@mail.munich-business-society.com>",
+    "from": "Isar Case Club <no-reply@mail.isar-case-club.com>",
     "reply_to": "munichbusinesssociety@gmail.com",
     "html_file": "event-declined-en.html",
     "variables": [

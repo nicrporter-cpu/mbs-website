@@ -38,8 +38,8 @@ npx wrangler r2 bucket create mbs-form-uploads
 ### 2. Resend (free tier: 3,000 emails/month, 100/day — plenty for this)
 
 1. Sign up at [resend.com](https://resend.com).
-2. Add `munich-business-society.com` as a sending domain (or better, an
-   isolated subdomain like `mail.munich-business-society.com`, so the DNS
+2. Add `isar-case-club.com` as a sending domain (or better, an
+   isolated subdomain like `mail.isar-case-club.com`, so the DNS
    changes below can't affect the records GitHub Pages needs).
 3. Resend will show you SPF/DKIM DNS records to add. Add them **at your
    domain registrar's own DNS panel** — this is separate from both the
