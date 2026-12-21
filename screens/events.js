@@ -48,11 +48,6 @@ window.MBS_EVENT_LIST = [
           "Networking over drinks"
         ]
       ],
-      "speaker": {
-        "name": "[Speaker name]",
-        "role": "[Role, fund]",
-        "bio": "[Short bio: two or three sentences on career path and focus. Added once the speaker has approved it.]"
-      },
       "details": [
         [
           "Language",
@@ -131,11 +126,6 @@ window.MBS_EVENT_LIST = [
           "Networking bei Getränken"
         ]
       ],
-      "speaker": {
-        "name": "[Name des Speakers]",
-        "role": "[Position, Fonds]",
-        "bio": "[Kurzbio: zwei bis drei Sätze zu Werdegang und Schwerpunkten. Wird ergänzt, sobald der Speaker sie freigegeben hat.]"
-      },
       "details": [
         [
           "Sprache",
