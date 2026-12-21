@@ -1,4 +1,4 @@
-/* MBS local site — routing glue shared by every page.
+/* ICC local site — routing glue shared by every page.
    Loaded as plain JS before the page's own script. */
 
 /* Nav id (from screens/data.js) -> the clean, extension-less URL that serves

@@ -16,9 +16,9 @@ function MembershipScreen({ C }) {
         </div>
         <ul className="mbs-grid-2" data-stagger style={{ listStyle: 'none', margin: '32px 0 0', padding: 0 }}>
           {M.canJoin.map(item => (
-            <li key={item} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '16px 20px', borderRadius: 'var(--mbs-r-sm)', background: 'var(--mbs-off)', border: '1px solid var(--mbs-border)' }}>
-              <span style={{ color: 'var(--mbs-gold-text)', flexShrink: 0, marginTop: '1px' }}><Icon name="check" size="18px" /></span>
-              <span style={{ fontSize: '14px', color: 'var(--mbs-navy)', lineHeight: 1.6 }}>{item}</span>
+            <li key={item} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '16px 20px', borderRadius: 'var(--mbs-r-sm)', background: 'var(--mbs-cream)', border: '1px solid var(--mbs-border)' }}>
+              <span style={{ color: 'var(--mbs-accent-text)', flexShrink: 0, marginTop: '1px' }}><Icon name="check" size="18px" /></span>
+              <span style={{ fontSize: '14px', color: 'var(--mbs-primary)', lineHeight: 1.6 }}>{item}</span>
             </li>
           ))}
         </ul>
@@ -43,9 +43,9 @@ function MembershipScreen({ C }) {
             <div key={step.title} className={'mbs-process-row mbs-process-row--' + (i % 2 === 0 ? 'left' : 'right')}>
               <div className="mbs-process-dot" />
               <div className="mbs-process-card">
-                <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '16px', fontWeight: 600, color: 'var(--mbs-navy)', margin: '0 0 6px' }}>{step.title}</h3>
-                <p style={{ fontSize: '13.5px', color: 'var(--mbs-gray)', lineHeight: 1.6, margin: 0 }}>{step.text}</p>
-                {step.note && <p style={{ fontSize: '12.5px', color: 'var(--mbs-gold-text)', lineHeight: 1.6, margin: '8px 0 0' }}>{step.note}</p>}
+                <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '16px', fontWeight: 600, color: 'var(--mbs-primary)', margin: '0 0 6px' }}>{step.title}</h3>
+                <p style={{ fontSize: '13.5px', color: 'var(--mbs-secondary)', lineHeight: 1.6, margin: 0 }}>{step.text}</p>
+                {step.note && <p style={{ fontSize: '12.5px', color: 'var(--mbs-accent-text)', lineHeight: 1.6, margin: '8px 0 0' }}>{step.note}</p>}
               </div>
             </div>
           ))}
@@ -60,10 +60,10 @@ function MembershipScreen({ C }) {
           </div>
           <Card padding="32px" hover={false}>
             <div className="mbs-label" style={{ marginBottom: '10px' }}>{M.feeLabel}</div>
-            <p style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '32px', fontWeight: 700, color: 'var(--mbs-navy)', margin: '0 0 12px' }}>
-              <span>{M.feeValue}</span> <span style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', fontWeight: 400, color: 'var(--mbs-gray)' }}>{M.feePer}</span>
+            <p style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '32px', fontWeight: 700, color: 'var(--mbs-primary)', margin: '0 0 12px' }}>
+              <span>{M.feeValue}</span> <span style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', fontWeight: 400, color: 'var(--mbs-secondary)' }}>{M.feePer}</span>
             </p>
-            <p style={{ fontSize: '14px', color: 'var(--mbs-gray)', lineHeight: 1.7, margin: 0 }}>{M.feeText}</p>
+            <p style={{ fontSize: '14px', color: 'var(--mbs-secondary)', lineHeight: 1.7, margin: 0 }}>{M.feeText}</p>
           </Card>
         </div>
       </Section>
@@ -80,9 +80,9 @@ function MembershipScreen({ C }) {
       </Section>
 
       <Section>
-        <div data-reveal data-on-navy="" style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-navy)' }}>
+        <div data-reveal data-on-navy="" style={{ textAlign: 'center', padding: '48px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-primary)' }}>
           <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', color: 'var(--mbs-white)', margin: '0 0 10px' }}>{M.ctaH}</h2>
-          <p style={{ fontSize: '14px', color: 'var(--mbs-on-navy-70)', lineHeight: 1.8, maxWidth: '460px', margin: '0 auto 24px' }}>{M.ctaText}</p>
+          <p style={{ fontSize: '14px', color: 'var(--mbs-on-dark-70)', lineHeight: 1.8, maxWidth: '460px', margin: '0 auto 24px' }}>{M.ctaText}</p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Button variant="gold" href={ROUTES.join}>{C.ui.apply}</Button>
             {C.events.length > 0 && <Button variant="onNavy" href={ROUTES.calendar}>{C.home.seeEvents}</Button>}

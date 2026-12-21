@@ -1,4 +1,4 @@
-# MBS forms backend
+# ICC forms backend
 
 A Cloudflare Worker that receives the four website forms (Join, Event
 registration, Contact, Newsletter — see `../screens/JoinScreen.jsx`,
@@ -123,7 +123,7 @@ npx wrangler secret put NEWSLETTER_SECRET
 ## Confirmed and declined emails
 
 The board sets a registration's status to `zugesagt` or `abgesagt`, then picks
-**MBS Events > Zu- und Absagen senden …** in the Sheet. The script shows how
+**ICC Events > Zu- und Absagen senden …** in the Sheet. The script shows how
 many emails would go out per event, and only sends after a "Yes". The Worker's
 `POST /event-decision` sends each one through Resend, with a calendar file for
 confirmed places.
@@ -138,7 +138,7 @@ One-time setup:
 4. In the Apps Script **Project Settings**, add a script property named
    `DECISION_SECRET` with exactly the same value. Never put it in the code or
    in a cell. Anyone who can edit the Sheet can open the script and read it.
-5. Reload the Sheet and run **MBS Events > Spalten einrichten** once. Google
+5. Reload the Sheet and run **ICC Events > Spalten einrichten** once. Google
    asks for permission the first time. This also replaces the unused
    `Geschlecht` column. Do this before the first real registration.
 

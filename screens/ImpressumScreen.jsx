@@ -64,7 +64,7 @@ function LegalBody({ text }) {
           return (
             <h2 key={i} style={{
               fontFamily: 'var(--mbs-font-serif)', fontSize: 'var(--mbs-fs-h2)', fontWeight: 'var(--mbs-fw-bold)',
-              color: 'var(--mbs-navy)', margin: i === 0 ? '0 0 20px' : '56px 0 20px',
+              color: 'var(--mbs-primary)', margin: i === 0 ? '0 0 20px' : '56px 0 20px',
               paddingTop: i === 0 ? 0 : '32px', borderTop: i === 0 ? 'none' : '1px solid var(--mbs-border)'
             }}>{block.slice(3)}</h2>
           );
@@ -73,12 +73,12 @@ function LegalBody({ text }) {
           return (
             <Sub key={i} style={{
               fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600,
-              color: 'var(--mbs-navy)', margin: i === 0 ? '0 0 10px' : '32px 0 10px'
+              color: 'var(--mbs-primary)', margin: i === 0 ? '0 0 10px' : '32px 0 10px'
             }}>{block.slice(4)}</Sub>
           );
         }
         return (
-          <p key={i} style={{ fontSize: '15px', lineHeight: 'var(--mbs-lh-prose)', color: 'var(--mbs-gray)', margin: '0 0 16px' }}>
+          <p key={i} style={{ fontSize: '15px', lineHeight: 'var(--mbs-lh-prose)', color: 'var(--mbs-secondary)', margin: '0 0 16px' }}>
             {legalInline(block)}
           </p>
         );

@@ -149,7 +149,7 @@ export async function readUnsubscribeToken(env, token) {
 
 // The website's address, without a trailing slash (SITE_URL in wrangler.toml).
 function siteUrl(env) {
-  const url = new URL(env.SITE_URL || 'https://munich-business-society.com');
+  const url = new URL(env.SITE_URL || 'https://isar-case-club.com');
   return url.origin;
 }
 

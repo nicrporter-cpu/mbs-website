@@ -2,7 +2,7 @@
   "name": "mbs-forms-worker",
   "private": true,
   "version": "1.0.0",
-  "description": "Cloudflare Worker backend for the Munich Business Society website's Join, Contact and Newsletter forms.",
+  "description": "Cloudflare Worker backend for the Isar Case Club website's Join, Contact and Newsletter forms.",
   "scripts": {
     "test": "node --import ./test/shims/register.js --test --test-reporter=spec \"test/*.test.js\"",
     "dev": "wrangler dev",

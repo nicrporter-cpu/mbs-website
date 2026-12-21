@@ -7,10 +7,10 @@ import { formatEventDate } from '../lib/events.js';
 // and direct if you edit this later.
 
 function wrap(bodyHtml) {
-  return `<div style="font-family:sans-serif;font-size:14px;color:#273F63;line-height:1.6">
-    <p style="font-weight:700;font-size:16px;margin:0 0 4px">Munich Business Society</p>
+  return `<div style="font-family:sans-serif;font-size:14px;color:#1B4332;line-height:1.6">
+    <p style="font-weight:700;font-size:16px;margin:0 0 4px">Isar Case Club</p>
     ${bodyHtml}
-    <p style="margin-top:24px;color:#6b7280;font-size:12px">munichbusinesssociety@gmail.com</p>
+    <p style="margin-top:24px;color:#4F5F57;font-size:12px">munichbusinesssociety@gmail.com</p>
   </div>`;
 }
 
@@ -34,17 +34,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const NEWSLETTER_CONFIRM = {
   en: {
     subject: 'Please confirm your newsletter signup',
-    body: url => `<p>Someone, hopefully you, entered this email address on munich-business-society.com to receive the Munich Business Society newsletter.</p>
+    body: url => `<p>Someone, hopefully you, entered this email address on isar-case-club.com to receive the Isar Case Club newsletter.</p>
     <p>To confirm, open this link and click “Confirm signup” on the page:</p>
-    <p><a href="${url}" style="color:#273F63;font-weight:700">Confirm my newsletter signup</a></p>
+    <p><a href="${url}" style="color:#1B4332;font-weight:700">Confirm my newsletter signup</a></p>
     <p>The link works for 48 hours.</p>
     <p>If you didn’t sign up, ignore this email. Without the confirmation, your address is not added to the list.</p>`
   },
   de: {
     subject: 'Bitte bestätige deine Newsletter-Anmeldung',
-    body: url => `<p>Jemand, hoffentlich du, hat diese E-Mail-Adresse auf munich-business-society.com für den Newsletter der Munich Business Society eingetragen.</p>
+    body: url => `<p>Jemand, hoffentlich du, hat diese E-Mail-Adresse auf isar-case-club.com für den Newsletter des Isar Case Club eingetragen.</p>
     <p>Zum Bestätigen öffne diesen Link und klicke auf der Seite auf „Anmeldung bestätigen“:</p>
-    <p><a href="${url}" style="color:#273F63;font-weight:700">Newsletter-Anmeldung bestätigen</a></p>
+    <p><a href="${url}" style="color:#1B4332;font-weight:700">Newsletter-Anmeldung bestätigen</a></p>
     <p>Der Link ist 48 Stunden gültig.</p>
     <p>Wenn du dich nicht angemeldet hast, ignoriere diese E-Mail. Ohne Bestätigung wird deine Adresse nicht in die Liste aufgenommen.</p>`
   }

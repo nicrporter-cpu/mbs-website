@@ -1,4 +1,4 @@
-/* MBS site layer — loaded after design-system/styles.css.
+/* ICC site layer — loaded after design-system/styles.css.
    Everything here is site-owned. It does three jobs the vendored design system
    does not do on its own:
 
@@ -25,69 +25,24 @@
 *::after { box-sizing: border-box; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   1. Contrast — AA-safe text values
+   1. Colour roles
 
-   The brand gold #B59D54 is a 2.65:1 foreground on white and 2.45:1 on the
-   off-white band: fine as a fill, a rule or a divider, unreadable as text.
-   Gold stays exactly as it is for graphics; text gets its own two values.
+   Every colour value lives in design-system/tokens/colors.css, already at its
+   AA-safe value: antique gold is a fill, rule and icon colour on light grounds,
+   and gold *text* there uses --mbs-accent-text. Small gold text on green uses
+   --mbs-accent-on-dark. Nothing here redefines a colour.
    ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  /* Gold as text on a light ground — 5.10:1 on white, 4.71:1 on --mbs-off.
-     Same hue and saturation as the brand gold, dropped in lightness only. */
-  --mbs-gold-text: #7E6D37;
-
-  /* Gold as text on navy, and as a fill carrying navy text — 4.93:1 both ways.
-     This is the design system's own --mbs-gold-light, promoted to a role. */
-  --mbs-gold-on-navy: var(--mbs-gold-light);
-  --mbs-gold-surface: var(--mbs-gold-light);
-
-  /* Pale gold, same hue. As text on the translucent panel over navy
-     (newsletter box, about #304769) --mbs-gold-light reaches only 4.37:1,
-     this 5.34:1. As the hover fill under navy text it is 6.0:1, where the
-     brand gold was 4.00:1. */
-  --mbs-gold-pale: #D6C285;
-  --mbs-gold-on-navy-fill: var(--mbs-gold-pale);
-
-  /* Muted grey as text — #8C97A5 was 2.96:1 on white. The scale value itself
-     moves too: every place it is used is text (timeline dates, event meta),
-     and the one graphic use is the scrollbar thumb, which is unaffected. */
-  --mbs-gray-muted-text: #667282;
-  --mbs-gray-light: #667282;
-
-  /* Status text on its own tinted chip. ok was 4.24:1, warn 3.14:1. */
-  --mbs-ok: #3B7755;
-  --mbs-warn: #7B6A36;
-
-  /* The on-navy scale was built for decoration and then used for body copy.
-     Every step is lifted past 4.5:1 while the scale stays ordered, so the
-     hierarchy still reads — it is carried by weight and size, not by fading
-     text below legibility. */
-  --mbs-on-navy-70: rgba(255, 255, 255, .78); /* 6.5:1 */
-  --mbs-on-navy-50: rgba(255, 255, 255, .68); /* 5.8:1 — body text on navy   */
-  --mbs-on-navy-35: rgba(255, 255, 255, .62); /* 5.2:1 — was 3.0:1           */
-  --mbs-on-navy-25: rgba(255, 255, 255, .56); /* 4.5:1 — was 2.1:1           */
-
-  /* Semantic aliases that resolve to gold text now point at the safe value. */
-  --mbs-text-accent: var(--mbs-gold-text);
-  --mbs-link: var(--mbs-gold-text);
-  --mbs-link-hover: var(--mbs-navy);
-  --mbs-action-primary: var(--mbs-gold-surface);
-  --mbs-text-muted: var(--mbs-gray-muted-text);
-
-  /* Focus ring with enough contrast to be seen against both grounds. */
-  --mbs-focus-ring: 0 0 0 3px rgba(130, 112, 56, .45);
-  --mbs-focus-ring-on-navy: 0 0 0 3px rgba(199, 175, 102, .65);
-
   /* Responsive layout values, overridden per breakpoint below. */
   --mbs-gutter: 48px;
   --mbs-section-y: 80px;
 }
 
 /* .mbs-label is the gold uppercase eyebrow used on every section. */
-.mbs-label { color: var(--mbs-gold-text); }
+.mbs-label { color: var(--mbs-accent-text); }
 .mbs-band .mbs-label,
-.mbs-label-light { color: var(--mbs-gold-on-navy); }
-.mbs-muted { color: var(--mbs-gray-muted-text); }
+.mbs-label-light { color: var(--mbs-accent-on-dark); }
+.mbs-muted { color: var(--mbs-muted); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    2. Layout — the grids the screens compose with
@@ -99,11 +54,11 @@
 /* Section band + its centred inner column. */
 .mbs-sec { background: var(--mbs-white); }
 .mbs-sec--alt {
-  background: var(--mbs-off);
+  background: var(--mbs-cream);
   border-top: 1px solid var(--mbs-border);
   border-bottom: 1px solid var(--mbs-border);
 }
-.mbs-sec--navy { background: var(--mbs-navy); }
+.mbs-sec--navy { background: var(--mbs-primary); }
 .mbs-sec-inner {
   /* --mbs-content-max measures the content column. Under border-box the gutters
      sit inside max-width, so they are added back to keep the column at 1060px. */
@@ -226,7 +181,7 @@
    so a browser without :focus-visible keeps its own ring rather than none. */
 :focus:not(:focus-visible) { outline: none; }
 :focus-visible {
-  outline: 2px solid var(--mbs-gold-text);
+  outline: 2px solid var(--mbs-accent-text);
   outline-offset: 2px;
   border-radius: var(--mbs-r-sm);
 }
@@ -234,7 +189,7 @@
 .mbs-band :focus-visible,
 footer :focus-visible,
 [data-on-navy] :focus-visible {
-  outline-color: var(--mbs-gold-on-navy);
+  outline-color: var(--mbs-accent-on-dark);
 }
 
 /* Form controls draw their own focus as a faint inline box-shadow (about
@@ -243,11 +198,11 @@ footer :focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--mbs-gold-text) !important;
+  outline: 2px solid var(--mbs-accent-text) !important;
   outline-offset: 1px;
 }
 footer input:focus-visible,
-[data-on-navy] input:focus-visible { outline-color: var(--mbs-gold-on-navy) !important; }
+[data-on-navy] input:focus-visible { outline-color: var(--mbs-accent-on-dark) !important; }
 
 /* Success messages take focus after a form is sent (tabindex="-1"), so a
    keyboard user lands on them; the ring shows where focus went. */
@@ -283,7 +238,7 @@ h1, h2, h3 { overflow-wrap: break-word; }
   transform: translateY(-200%);
   padding: 12px 20px;
   border-radius: var(--mbs-r-sm);
-  background: var(--mbs-navy);
+  background: var(--mbs-primary);
   color: var(--mbs-white);
   font-size: var(--mbs-fs-body-sm);
   font-weight: var(--mbs-fw-semibold);
@@ -297,37 +252,37 @@ h1, h2, h3 { overflow-wrap: break-word; }
 }
 
 ::selection {
-  background: var(--mbs-gold-soft);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-soft);
+  color: var(--mbs-primary);
 }
 .mbs-sec--navy ::selection,
 footer ::selection {
-  background: var(--mbs-gold-on-navy);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-on-dark);
+  color: var(--mbs-primary);
 }
 
 input,
 textarea,
-select { caret-color: var(--mbs-gold-text); }
+select { caret-color: var(--mbs-accent-text); }
 
 ::placeholder {
-  color: var(--mbs-gray-muted-text);
+  color: var(--mbs-muted);
   opacity: 1; /* Firefox dims placeholders on top of the colour */
 }
 
 /* Scrollbar, themed from the palette rather than the platform. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--mbs-gray-light) transparent;
+  scrollbar-color: var(--mbs-muted) transparent;
 }
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--mbs-gray-light);
+  background: var(--mbs-muted);
   border: 3px solid var(--mbs-white);
   border-radius: var(--mbs-r-pill);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--mbs-gray); }
+::-webkit-scrollbar-thumb:hover { background: var(--mbs-secondary); }
 
 /* Tabular figures wherever numbers are meant to line up. */
 .mbs-tabular { font-variant-numeric: tabular-nums; }
@@ -383,10 +338,17 @@ select { caret-color: var(--mbs-gold-text); }
   flex-shrink: 0;
   text-decoration: none;
 }
+.mbs-nav-brand picture { display: block; }
 .mbs-nav-brand img {
-  height: 46px;
+  /* Main logo: the stacked name needs every pixel the 72px bar allows while
+     keeping clear space above and below. */
+  height: 50px;
   width: auto;
   display: block;
+}
+@media (max-width: 600px) {
+  /* Short ICC mark: same cap height as the main logo's ICC. */
+  .mbs-nav-brand img { height: 30px; }
 }
 .mbs-nav-links {
   display: flex;
@@ -399,7 +361,7 @@ select { caret-color: var(--mbs-gold-text); }
   align-items: center;
   height: 100%;
   padding: 0 15px;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
@@ -412,8 +374,8 @@ select { caret-color: var(--mbs-gold-text); }
 }
 .mbs-navlink:hover,
 .mbs-navlink.is-active {
-  color: var(--mbs-navy);
-  border-bottom-color: var(--mbs-gold);
+  color: var(--mbs-primary);
+  border-bottom-color: var(--mbs-accent);
 }
 .mbs-nav-cta {
   display: flex;
@@ -421,8 +383,8 @@ select { caret-color: var(--mbs-gold-text); }
   height: 40px;
   margin-left: 8px;
   padding: 0 22px;
-  background: var(--mbs-gold-surface);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-surface);
+  color: var(--mbs-primary);
   border-radius: var(--mbs-r-sm);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -433,8 +395,8 @@ select { caret-color: var(--mbs-gold-text); }
   transition: background var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-nav-cta:hover {
-  background: var(--mbs-gold-pale);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-light);
+  color: var(--mbs-primary);
 }
 .mbs-nav-toggle {
   display: none;
@@ -446,10 +408,10 @@ select { caret-color: var(--mbs-gold-text); }
   background: transparent;
   border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-sm);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   cursor: pointer;
 }
-.mbs-nav-toggle:hover { border-color: var(--mbs-gold); }
+.mbs-nav-toggle:hover { border-color: var(--mbs-accent); }
 
 .mbs-drawer {
   display: none;
@@ -467,7 +429,7 @@ select { caret-color: var(--mbs-gold-text); }
 .mbs-drawer.is-open { display: flex; }
 .mbs-drawer-link {
   padding: 14px 0;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   font-size: var(--mbs-fs-body);
   font-weight: var(--mbs-fw-medium);
   letter-spacing: var(--mbs-tr-nav);
@@ -478,8 +440,8 @@ select { caret-color: var(--mbs-gold-text); }
 }
 .mbs-drawer-link:hover,
 .mbs-drawer-link.is-active {
-  color: var(--mbs-gold-text);
-  border-bottom-color: var(--mbs-gold);
+  color: var(--mbs-accent-text);
+  border-bottom-color: var(--mbs-accent);
 }
 .mbs-drawer-cta {
   margin: var(--mbs-sp-4) 0 0;
@@ -517,8 +479,8 @@ select { caret-color: var(--mbs-gold-text); }
   max-width: 560px;
   padding: var(--mbs-sp-6);
   border-radius: var(--mbs-r-lg);
-  background: var(--mbs-navy);
-  box-shadow: 0 16px 40px rgba(30, 49, 80, .3);
+  background: var(--mbs-primary);
+  box-shadow: var(--mbs-sh-hero);
 }
 
 @media (max-width: 900px) {
@@ -545,7 +507,7 @@ select { caret-color: var(--mbs-gold-text); }
   text-align: center;
   min-height: var(--mbs-ph-h, var(--mbs-page-header-h));
   padding: var(--mbs-sp-7) 0;
-  background: var(--mbs-navy);
+  background: var(--mbs-primary);
 }
 @media (max-width: 680px) {
   .mbs-page-header {
@@ -587,7 +549,7 @@ select { caret-color: var(--mbs-gold-text); }
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--mbs-gold);
+  background: var(--mbs-accent);
   box-shadow: 0 0 0 4px var(--mbs-white);
 }
 .mbs-process-card {
@@ -661,7 +623,7 @@ select { caret-color: var(--mbs-gold-text); }
   inset: 0;
 }
 .mbs-rowcard:has(.mbs-rowcard-target:focus-visible) {
-  outline: 2px solid var(--mbs-gold-text);
+  outline: 2px solid var(--mbs-accent-text);
   outline-offset: 2px;
 }
 .mbs-rowcard-target:focus-visible { outline: none; }
@@ -689,8 +651,8 @@ input[type="radio"] {
   text-align: center;
   min-width: 80px;
   padding: 20px 24px;
-  background: var(--mbs-gold-surface);
-  color: var(--mbs-navy);
+  background: var(--mbs-accent-surface);
+  color: var(--mbs-primary);
 }
 .mbs-eventrow-day {
   font-size: 24px;
@@ -740,7 +702,7 @@ input[type="radio"] {
   font-family: var(--mbs-font-serif);
   font-size: 16px;
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   text-transform: capitalize;
 }
 .mbs-calendar-nav {
@@ -753,13 +715,13 @@ input[type="radio"] {
   border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-sm);
   background: var(--mbs-white);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   cursor: pointer;
   transition: all var(--mbs-dur-slow) var(--mbs-ease);
 }
 .mbs-calendar-nav:hover {
-  border-color: var(--mbs-gold-border);
-  color: var(--mbs-gold-text);
+  border-color: var(--mbs-accent-border);
+  color: var(--mbs-accent-text);
 }
 .mbs-calendar-weekdays {
   display: grid;
@@ -771,7 +733,7 @@ input[type="radio"] {
   text-align: center;
   font-size: 11px;
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   text-transform: uppercase;
   letter-spacing: .5px;
   padding: 4px 0;
@@ -789,32 +751,32 @@ input[type="radio"] {
   justify-content: center;
   font-family: inherit;
   font-size: 13px;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   background: none;
   border: none;
   border-radius: var(--mbs-r-sm);
 }
 .mbs-calendar-cell.is-blank { visibility: hidden; }
 button.mbs-calendar-cell { cursor: pointer; }
-button.mbs-calendar-cell:hover { background: var(--mbs-off); }
+button.mbs-calendar-cell:hover { background: var(--mbs-cream); }
 button.mbs-calendar-cell.has-event {
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-gold-text); /* --mbs-gold-dark was 3.4:1 on this tint */
-  background: var(--mbs-gold-dim);
+  color: var(--mbs-accent-text); 
+  background: var(--mbs-accent-dim);
 }
-button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
+button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
 .mbs-calendar-dot {
   position: absolute;
   bottom: 5px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--mbs-gold);
+  background: var(--mbs-accent);
 }
 .mbs-calendar-empty {
   margin: 16px 0 0;
   font-size: 13px;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   text-align: center;
 }
 
@@ -827,8 +789,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 
 /* Board placeholder — a dashed gold underline says "not final". */
 .mbs-ph {
-  color: var(--mbs-gray-muted-text);
-  border-bottom: 1px dashed var(--mbs-gold-border);
+  color: var(--mbs-muted);
+  border-bottom: 1px dashed var(--mbs-accent-border);
   font-style: italic;
   white-space: nowrap;
 }
@@ -856,8 +818,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   flex-wrap: wrap;
   padding: 28px;
   border-radius: var(--mbs-r);
-  background: var(--mbs-on-navy-fill);
-  border: 1px solid var(--mbs-on-navy-border);
+  background: var(--mbs-on-dark-fill);
+  border: 1px solid var(--mbs-on-dark-border);
 }
 /* Desktop: email and button share the first row (email takes the rest, button
    is as wide as its label), consent and errors run full width below. The DOM
@@ -880,13 +842,13 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   min-width: 220px;
   padding: 0 16px;
   border-radius: var(--mbs-r-sm);
-  border: 1px solid var(--mbs-on-navy-border);
+  border: 1px solid var(--mbs-on-dark-border);
   background: var(--mbs-white);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   font-family: var(--mbs-font-sans);
   font-size: var(--mbs-fs-body-sm);
 }
-.mbs-news-input::placeholder { color: var(--mbs-gray-muted-text); }
+.mbs-news-input::placeholder { color: var(--mbs-muted); }
 .mbs-news-btn {
   height: 44px;
   border: 0;
@@ -896,7 +858,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 .mbs-news-err {
   flex-basis: 100%;
   font-size: 12px;
-  color: var(--mbs-gold-on-navy-fill);
+  color: var(--mbs-accent-on-dark);
 }
 @media (max-width: 680px) {
   .mbs-footer-news { flex-direction: column; align-items: stretch; }
@@ -925,7 +887,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   border: 1px solid var(--mbs-border);
   border-radius: var(--mbs-r-pill);
   padding: 2px;
-  background: var(--mbs-off);
+  background: var(--mbs-cream);
 }
 .mbs-lang-btn {
   min-width: 34px;
@@ -934,7 +896,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   border: 0;
   border-radius: var(--mbs-r-pill);
   background: transparent;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   font-family: var(--mbs-font-sans);
   font-size: var(--mbs-fs-nav);
   font-weight: var(--mbs-fw-semibold);
@@ -942,9 +904,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   cursor: pointer;
   transition: background var(--mbs-dur) var(--mbs-ease), color var(--mbs-dur) var(--mbs-ease);
 }
-.mbs-lang-btn:hover { color: var(--mbs-navy); }
+.mbs-lang-btn:hover { color: var(--mbs-primary); }
 .mbs-lang-btn.is-active {
-  background: var(--mbs-navy);
+  background: var(--mbs-primary);
   color: var(--mbs-white);
 }
 
@@ -958,7 +920,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
    prefers-reduced-motion, so the reduced path is simply the static default.
 
    The one authored moment is the home hero: the navy wordmark rises, then the
-   gold "Business Society" wipes in left-to-right — the brand's gold accent being
+   gold "Case Club" wipes in left-to-right — the brand's gold accent being
    laid down — with the lead, buttons and media panel following in one sequence.
    Everything else is quiet support: real lists fade in as lists.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -1021,8 +983,8 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   gap: 32px 48px;
   padding: 40px;
   border-radius: var(--mbs-r-lg);
-  background: var(--mbs-gold-dim);
-  border: 1px solid var(--mbs-gold-border);
+  background: var(--mbs-accent-dim);
+  border: 1px solid var(--mbs-accent-border);
 }
 @media (max-width: 760px) {
   .mbs-founding { grid-template-columns: 1fr; padding: 28px 24px; }
@@ -1037,17 +999,17 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   margin-top: 32px;
   padding: 24px;
   border-radius: var(--mbs-r);
-  background: var(--mbs-off);
+  background: var(--mbs-cream);
   border: 1px solid var(--mbs-border);
   text-decoration: none;
   transition: border-color var(--mbs-dur, .2s) ease;
 }
-.mbs-inbox:hover { border-color: var(--mbs-gold-border); }
+.mbs-inbox:hover { border-color: var(--mbs-accent-border); }
 .mbs-inbox-addr {
   display: block;
   font-size: 16px;
   font-weight: 600;
-  color: var(--mbs-gold-text);
+  color: var(--mbs-accent-text);
   overflow-wrap: break-word;
 }
 
@@ -1072,16 +1034,19 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-size: clamp(19px, 1.9vw, 22px);
   font-weight: var(--mbs-fw-bold);
   line-height: 1.25;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 8px;
 }
 .mbs-ledger p {
   font-size: 15px;
   line-height: 1.7;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   margin: 0;
   max-width: 34em;
 }
+/* An odd item count would leave the last item alone in the left column;
+   let it run the full width so the list closes evenly. */
+.mbs-ledger > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 680px) {
   .mbs-ledger { grid-template-columns: 1fr; }
   .mbs-ledger > li { padding: 22px 0 24px; }
@@ -1105,14 +1070,14 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-weight: var(--mbs-fw-bold);
   line-height: 1.2;
   letter-spacing: var(--mbs-tr-title);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 14px;
   text-wrap: balance;
 }
 .mbs-value-row p {
   font-size: 15px;
   line-height: 1.75;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   margin: 0;
 }
 @media (max-width: 900px) {
@@ -1138,7 +1103,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-size: 15px;
   font-weight: var(--mbs-fw-semibold);
   line-height: 1.5;
-  color: var(--mbs-gold-text);
+  color: var(--mbs-accent-text);
   margin: -6px 0 12px;
 }
 
@@ -1157,9 +1122,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: var(--mbs-gold-dim);
-  border: 1px solid var(--mbs-gold-border);
-  color: var(--mbs-gold-text);
+  background: var(--mbs-accent-dim);
+  border: 1px solid var(--mbs-accent-border);
+  color: var(--mbs-accent-text);
   margin-bottom: 24px;
 }
 .mbs-cal-empty h2 {
@@ -1168,14 +1133,14 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-weight: var(--mbs-fw-bold);
   line-height: var(--mbs-lh-title);
   letter-spacing: var(--mbs-tr-title);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 14px;
   text-wrap: balance;
 }
 .mbs-cal-empty p {
   font-size: 16px;
   line-height: 1.75;
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
   margin: 0 auto 28px;
   max-width: 34em;
 }
@@ -1196,10 +1161,10 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   padding: 0;
   font-size: 14px;
   font-weight: 600;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
 }
 .mbs-case-steps li { display: flex; align-items: center; }
-.mbs-case-arrow { color: var(--mbs-gold-text); margin: 0 12px; }
+.mbs-case-arrow { color: var(--mbs-accent-text); margin: 0 12px; }
 @media (max-width: 680px) {
   .mbs-case-steps { flex-direction: column; gap: 4px; }
   .mbs-case-steps li { flex-direction: column; align-items: flex-start; }
@@ -1212,7 +1177,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
 /* ── Event registration ─────────────────────────────────────────────────────
    The chosen event, shown above its form. */
 .mbs-reg-summary {
-  background: var(--mbs-navy);
+  background: var(--mbs-primary);
   color: var(--mbs-white);
   border-radius: var(--mbs-r);
   padding: 28px clamp(20px, 4vw, 32px);
@@ -1231,13 +1196,13 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   flex-wrap: wrap;
   gap: 8px 20px;
   font-size: 14px;
-  color: var(--mbs-on-navy-70);
+  color: var(--mbs-on-dark-70);
 }
 .mbs-reg-summary > a {
   display: inline-block;
   margin-top: 16px;
   font-size: 13px;
-  color: var(--mbs-gold-on-navy);
+  color: var(--mbs-accent-on-dark);
   text-decoration: underline;
 }
 .mbs-reg-alert {
@@ -1251,6 +1216,344 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   color: var(--mbs-danger);
   font-size: var(--mbs-fs-body-sm);
   line-height: 1.6;
+}
+
+/* ── Events page: calendar beside the next event ────────────────────────────
+   Calendar left, the next event right; stacked below the tablet breakpoint,
+   calendar first. */
+.mbs-cal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 48px);
+  align-items: start;
+  margin-top: var(--mbs-sp-5);
+}
+.mbs-cal-layout .mbs-calendar { max-width: none; }
+.mbs-cal-empty--side { text-align: left; margin: 0; padding: 0; }
+.mbs-cal-empty--side .mbs-cal-empty-actions { justify-content: flex-start; }
+@media (max-width: 900px) {
+  .mbs-cal-layout { grid-template-columns: 1fr; }
+  .mbs-cal-layout .mbs-calendar { max-width: 480px; }
+}
+.mbs-calendar-cell.is-today { box-shadow: inset 0 0 0 1.5px var(--mbs-primary); }
+button.mbs-calendar-cell.is-past { color: var(--mbs-muted); background: var(--mbs-cream); }
+
+.mbs-next {
+  background: var(--mbs-primary);
+  color: var(--mbs-white);
+  border-radius: var(--mbs-r);
+  padding: clamp(24px, 3.5vw, 36px);
+  box-shadow: var(--mbs-sh-md, 0 12px 32px rgba(var(--mbs-primary-deep-rgb), .18));
+}
+.mbs-next-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--mbs-on-dark-border);
+}
+.mbs-next-label,
+.mbs-next-count {
+  font-size: var(--mbs-fs-label);
+  font-weight: var(--mbs-fw-bold);
+  letter-spacing: var(--mbs-tr-badge);
+  text-transform: uppercase;
+}
+.mbs-next-label { color: var(--mbs-accent-on-dark); }
+.mbs-next-count { color: var(--mbs-on-dark-70); }
+.mbs-next-head {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+.mbs-next-date {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  padding: 12px 0 10px;
+  border: 1px solid var(--mbs-accent-tile-border);
+  border-radius: var(--mbs-r-sm);
+  background: var(--mbs-accent-tile);
+}
+.mbs-next-day {
+  font-family: var(--mbs-font-serif);
+  font-size: 34px;
+  font-weight: var(--mbs-fw-bold);
+  line-height: 1;
+  color: var(--mbs-accent-on-dark);
+}
+.mbs-next-month {
+  margin-top: 6px;
+  font-size: var(--mbs-fs-label);
+  font-weight: var(--mbs-fw-bold);
+  letter-spacing: var(--mbs-tr-badge);
+  text-transform: uppercase;
+  color: var(--mbs-white);
+}
+.mbs-next-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.mbs-next h3 {
+  font-family: var(--mbs-font-serif);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: var(--mbs-fw-bold);
+  line-height: 1.15;
+  letter-spacing: var(--mbs-tr-title);
+  margin: 0;
+  text-wrap: balance;
+}
+.mbs-next h3 a { color: var(--mbs-white); text-decoration: none; }
+.mbs-next h3 a:hover { text-decoration: underline; text-decoration-color: var(--mbs-accent); text-underline-offset: 4px; }
+.mbs-next-sub {
+  margin: 8px 0 0;
+  font-size: var(--mbs-fs-ui);
+  font-weight: var(--mbs-fw-semibold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mbs-accent-on-dark);
+}
+.mbs-next-teaser {
+  margin: 22px 0 18px;
+  font-size: var(--mbs-fs-body);
+  line-height: 1.7;
+  color: var(--mbs-on-dark-70);
+}
+.mbs-next-meta {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: var(--mbs-fs-ui);
+  color: var(--mbs-white);
+}
+.mbs-next-meta li { display: inline-flex; align-items: center; gap: 8px; }
+.mbs-next-meta svg { color: var(--mbs-accent-on-dark); }
+.mbs-next-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 520px) {
+  .mbs-next-head { gap: 16px; }
+  .mbs-next-date { width: 64px; }
+  .mbs-next-day { font-size: 28px; }
+  .mbs-next-actions > * { flex: 1 1 100%; }
+}
+
+/* ── Event page (/register/?for=<id>) ───────────────────────────────────────
+   Pine hero with the date card, then content beside a sticky "at a glance"
+   box, then the form on cream. */
+.mbs-evt-hero {
+  background: var(--mbs-primary);
+  color: var(--mbs-white);
+}
+.mbs-evt-hero-inner {
+  max-width: calc(var(--mbs-content-max) + 2 * var(--mbs-gutter));
+  margin: 0 auto;
+  padding: var(--mbs-sp-6) var(--mbs-gutter) var(--mbs-sp-8);
+}
+.mbs-evt-back {
+  display: inline-block;
+  margin-bottom: var(--mbs-sp-6);
+  font-size: var(--mbs-fs-ui);
+  color: var(--mbs-on-dark-70);
+  text-decoration: none;
+}
+.mbs-evt-back:hover { color: var(--mbs-white); text-decoration: underline; }
+.mbs-evt-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: end;
+}
+.mbs-evt-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.mbs-evt-hero h1 {
+  font-family: var(--mbs-font-serif);
+  font-size: var(--mbs-fs-display);
+  font-weight: var(--mbs-fw-bold);
+  line-height: 1.05;
+  letter-spacing: var(--mbs-tr-title);
+  color: var(--mbs-white);
+  margin: 0;
+  text-wrap: balance;
+}
+.mbs-evt-sub {
+  margin: 16px 0 0;
+  font-size: var(--mbs-fs-body-sm);
+  font-weight: var(--mbs-fw-semibold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mbs-accent-on-dark);
+}
+.mbs-evt-teaser {
+  max-width: 36em;
+  margin: 20px 0 0;
+  font-size: var(--mbs-fs-lead);
+  line-height: 1.7;
+  color: var(--mbs-on-dark-70);
+}
+.mbs-evt-hero-cta { margin-top: var(--mbs-sp-6); }
+.mbs-evt-datecard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 26px 24px;
+  border-radius: var(--mbs-r);
+  background: var(--mbs-primary-deep);
+  border: 1px solid var(--mbs-on-dark-border);
+}
+.mbs-evt-date-day {
+  font-family: var(--mbs-font-serif);
+  font-size: 64px;
+  font-weight: var(--mbs-fw-bold);
+  line-height: .9;
+  color: var(--mbs-accent);
+}
+.mbs-evt-date-month {
+  font-family: var(--mbs-font-serif);
+  font-size: 22px;
+  font-weight: var(--mbs-fw-semibold);
+  color: var(--mbs-white);
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--mbs-on-dark-border);
+}
+.mbs-evt-date-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--mbs-fs-body-sm);
+  line-height: 1.45;
+  color: var(--mbs-on-dark-70);
+}
+.mbs-evt-date-line svg { color: var(--mbs-accent-on-dark); margin-top: 2px; }
+
+.mbs-evt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+.mbs-evt-main { min-width: 0; }
+.mbs-evt-block + .mbs-evt-block {
+  margin-top: var(--mbs-sp-7);
+  padding-top: var(--mbs-sp-7);
+  border-top: 1px solid var(--mbs-border);
+}
+.mbs-evt-block h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: 26px;
+  font-weight: var(--mbs-fw-bold);
+  line-height: var(--mbs-lh-title);
+  color: var(--mbs-primary);
+  margin: 0 0 18px;
+}
+.mbs-evt-block h3 {
+  font-family: var(--mbs-font-sans);
+  font-size: var(--mbs-fs-h4);
+  font-weight: var(--mbs-fw-semibold);
+  color: var(--mbs-primary);
+  margin: 0 0 4px;
+}
+.mbs-evt-block p {
+  font-size: var(--mbs-fs-body);
+  line-height: var(--mbs-lh-prose);
+  color: var(--mbs-secondary);
+  margin: 0 0 14px;
+  max-width: 40em;
+}
+.mbs-evt-block p:last-child { margin-bottom: 0; }
+.mbs-evt-fine { font-size: var(--mbs-fs-ui) !important; color: var(--mbs-muted) !important; }
+
+/* Every box on the event page is the shared Card (white, hairline, r 12px,
+   shadow xs); these only lay out what sits inside it, in the site's card type:
+   Fraunces 18px titles, gold icons on top or in a soft gold tile. */
+.mbs-evt-topics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.mbs-evt-card-row { display: flex; gap: 18px; align-items: center; }
+.mbs-evt-card-row:has(> div) { align-items: flex-start; }
+.mbs-evt-block .mbs-evt-card-row h3,
+.mbs-evt-block .mbs-evt-venue h3,
+.mbs-evt-glance h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mbs-primary);
+  margin: 0;
+}
+.mbs-evt-block .mbs-evt-card-row p { font-size: 14px; line-height: 1.7; margin: 0; }
+.mbs-evt-block .mbs-evt-card-row > div h3 { margin-bottom: 4px; }
+.mbs-evt-tile {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--mbs-r-sm);
+  background: var(--mbs-accent-dim);
+  border: 1px solid var(--mbs-accent-border);
+  color: var(--mbs-accent-text);
+  font-family: var(--mbs-font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+.mbs-evt-tile--round { width: 56px; height: 56px; border-radius: 50%; }
+.mbs-evt-card-icon { color: var(--mbs-accent-text); margin-bottom: 14px; line-height: 1; }
+
+.mbs-evt-schedule { list-style: none; margin: 0 0 14px; padding: 0; }
+.mbs-evt-schedule li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: var(--mbs-fs-body);
+  color: var(--mbs-primary);
+  border-bottom: 1px dashed var(--mbs-border);
+}
+.mbs-evt-schedule li:last-child { border-bottom: 0; }
+.mbs-evt-schedule-time { font-weight: var(--mbs-fw-bold); color: var(--mbs-accent-text); }
+
+.mbs-evt-block .mbs-evt-speaker-role { font-size: var(--mbs-fs-ui); color: var(--mbs-muted); margin-bottom: 10px !important; }
+.mbs-evt-block .mbs-evt-venue h3 { margin-bottom: 8px; }
+.mbs-evt-block .mbs-evt-venue p { font-size: 14px; line-height: 1.7; margin-bottom: 6px; }
+.mbs-evt-venue a {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: var(--mbs-fs-ui);
+  font-weight: var(--mbs-fw-semibold);
+  color: var(--mbs-link);
+}
+.mbs-evt-venue a:hover { color: var(--mbs-link-hover); }
+
+.mbs-evt-aside { position: sticky; top: 96px; }
+.mbs-evt-glance h2 { margin-bottom: 10px; }
+.mbs-evt-glance dl { margin: 0 0 22px; }
+.mbs-evt-glance dl > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mbs-border);
+  font-size: var(--mbs-fs-ui);
+  line-height: 1.5;
+}
+.mbs-evt-glance dt { color: var(--mbs-muted); }
+.mbs-evt-glance dd { margin: 0; color: var(--mbs-primary); font-weight: var(--mbs-fw-semibold); }
+#anmeldung { scroll-margin-top: 72px; }
+
+@media (max-width: 900px) {
+  .mbs-evt-hero-grid,
+  .mbs-evt-layout { grid-template-columns: 1fr; }
+  .mbs-evt-hero-grid { align-items: start; }
+  .mbs-evt-datecard { max-width: 420px; }
+  /* After the content: the hero's date card already sits right above it. */
+  .mbs-evt-aside { position: static; }
+}
+@media (max-width: 520px) {
+  .mbs-evt-hero-cta > * { width: 100%; }
+  .mbs-evt-card-row { gap: 14px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1267,13 +1570,13 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-family: var(--mbs-font-body);
   font-size: 15px;
   line-height: var(--mbs-lh-prose);
-  color: var(--mbs-gray);
+  color: var(--mbs-secondary);
 }
 .mbs-static-legal h1 {
   font-family: var(--mbs-font-serif);
   font-size: var(--mbs-fs-h1);
   line-height: var(--mbs-lh-heading);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 0 0 8px;
 }
 .mbs-static-legal-sub { margin: 0 0 40px; }
@@ -1281,7 +1584,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-family: var(--mbs-font-serif);
   font-size: var(--mbs-fs-h2);
   line-height: var(--mbs-lh-heading);
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 56px 0 20px;
   padding-top: 32px;
   border-top: 1px solid var(--mbs-border);
@@ -1291,7 +1594,7 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-gold-soft); }
   font-family: var(--mbs-font-serif);
   font-size: 18px;
   font-weight: 600;
-  color: var(--mbs-navy);
+  color: var(--mbs-primary);
   margin: 32px 0 10px;
 }
 /* Impressum: `### ` blocks are h2 (no `## ` level), styled like h3. */

@@ -48,7 +48,7 @@ function ContactForm({ C }) {
     return (
       <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
         <div ref={statusRef} tabIndex={-1} role="status" className="mbs-status">
-          <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
+          <div style={{ color: 'var(--mbs-accent-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
           <h3 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '20px', margin: '0 0 8px' }}>{K.sentTitle}</h3>
           <p style={{ fontSize: '14px', lineHeight: 1.8, maxWidth: '360px', margin: '0 auto' }}>
             {K.sentA}
@@ -98,7 +98,7 @@ function ContactForm({ C }) {
         <Textarea name="message" maxLength={5000} placeholder={K.ph.message} onInput={clear('message')} />
       </Field>
       <Button variant="navy" block type="submit" disabled={submitting}>{submitting ? K.sending : K.send}</Button>
-      <p style={{ marginTop: '14px', fontSize: '12px', color: 'var(--mbs-gray)', textAlign: 'center' }}>{K.direct}</p>
+      <p style={{ marginTop: '14px', fontSize: '12px', color: 'var(--mbs-secondary)', textAlign: 'center' }}>{K.direct}</p>
     </form>
   );
 }
@@ -114,11 +114,11 @@ function ContactScreen({ C }) {
           <SectionHeading label={K.label} title={K.title} desc={K.descA} />
         </div>
         <a href={'mailto:' + K.inbox.addr} className="mbs-inbox" data-reveal>
-          <span style={{ color: 'var(--mbs-gold-text)', flexShrink: 0, lineHeight: 1 }}><Icon name="mail" size="24px" /></span>
+          <span style={{ color: 'var(--mbs-accent-text)', flexShrink: 0, lineHeight: 1 }}><Icon name="mail" size="24px" /></span>
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--mbs-navy)', marginBottom: '2px' }}>{K.inbox.label}</span>
+            <span style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--mbs-primary)', marginBottom: '2px' }}>{K.inbox.label}</span>
             <span className="mbs-inbox-addr">{K.inbox.addr.split('@')[0]}@<wbr />{K.inbox.addr.split('@')[1]}</span>
-            <span style={{ display: 'block', fontSize: '13px', color: 'var(--mbs-gray)', lineHeight: 1.6, marginTop: '6px' }}>{K.inbox.note}</span>
+            <span style={{ display: 'block', fontSize: '13px', color: 'var(--mbs-secondary)', lineHeight: 1.6, marginTop: '6px' }}>{K.inbox.note}</span>
           </span>
         </a>
       </Section>
@@ -130,12 +130,12 @@ function ContactScreen({ C }) {
             <p style={{ fontSize: '15px', lineHeight: 1.8, marginBottom: '20px' }}>{K.formText}</p>
             <div style={{ marginTop: '28px' }}>
               <div className="mbs-label" style={{ marginBottom: '12px' }}>{K.findLabel}</div>
-              <p style={{ fontSize: '14px', color: 'var(--mbs-gray)', lineHeight: 1.8, margin: '0 0 8px' }}>{K.findText}</p>
-              <p style={{ fontSize: '14px', color: 'var(--mbs-gray)', margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--mbs-secondary)', lineHeight: 1.8, margin: '0 0 8px' }}>{K.findText}</p>
+              <p style={{ fontSize: '14px', color: 'var(--mbs-secondary)', margin: 0 }}>
                 {K.follow}
                 {C.ui.social.filter(s => s.label === 'LinkedIn' || s.label === 'Instagram').map((s, i, arr) => (
                   <React.Fragment key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--mbs-gold-text)', fontWeight: 600 }}>{s.label}</a>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--mbs-accent-text)', fontWeight: 600 }}>{s.label}</a>
                     {i < arr.length - 1 && ' · '}
                   </React.Fragment>
                 ))}

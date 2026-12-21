@@ -1,4 +1,4 @@
-# Munich Business Society — local website
+# Isar Case Club — local website
 
 Thirteen pages and a 404 page wired into a browsable website, **bilingual (English EN-GB + German)**,
 with the cross-university positioning from the copy deck (v1.0). Every nav item,
@@ -15,7 +15,7 @@ Cloudflare's Web Analytics beacon — cookie-free, no visitor-level tracking, se
 page (`screens/data.js` holds `MBS_CONTENT.en` and `MBS_CONTENT.de`). The switch
 stores the choice in `localStorage` and reloads the page in the new language, and
 the choice carries across page loads. The Impressum and Datenschutzerklärung stay
-German in both languages. The home hero shows the "Munich Business Society"
+German in both languages. The home hero shows the "Isar Case Club"
 wordmark in both languages.
 
 A bracket — `[X]`, `[date]` — marks a board placeholder the deck says must not be
@@ -51,7 +51,7 @@ routes are `window.MBS_ROUTES` in `site.js`.
 | `membership/index.html` | Membership, with FAQ |
 | `for-companies/index.html` | For Companies |
 | `team/index.html` | Team |
-| `join/index.html` | Join — the application form, with validation + success state |
+| `join/index.html` | Join ICC — the application form, with validation + success state |
 | `register/index.html` | Event registration — `/register/?for=<event id>` |
 | `contact/index.html` | Contact — contact form and links |
 | `impressum/index.html` | Impressum — German only |
@@ -83,7 +83,7 @@ screens/_patches.jsx         site fixes to design-system components (see below)
 screens/                     the screen sources (JSX), data.js, events.js (generated)
 events.json                  the event list (see "Posting an event")
 design-system/               styles.css, base.css, tokens/, _ds_bundle.js
-assets/                      MBS logos, favicons, home and team photos
+assets/                      ICC logos (SVG + PNG), favicons, social preview, photos
 fonts/fonts.css              Fraunces + DM Sans, embedded as data URIs
 vendor/                      react, react-dom (production builds); babel (build only)
 THIRD_PARTY_NOTICES.md       licences of the vendored code, fonts and icons
@@ -91,6 +91,7 @@ build/build.py               regenerates the pages (and 404.html) from screens/
 build/compile_jsx.js         compiles the JSX for build.py (Node + vendor/babel.min.js)
 build/publish.py             copies only what visitors need into _site/
 .github/workflows/pages.yml  builds _site/ and deploys it to GitHub Pages
+build/make_logo.py           rebuilds the ICC logo SVGs from Fraunces (see its docstring)
 build/build_single.py        bundles the main pages into one portable file in dist/
 build/extract_assets.py      re-extracts vendor/babel.min.js and fonts/ from the design system
 build/check_secrets.py       secret scan, see "Checks on pull requests"
@@ -121,10 +122,15 @@ files, so double-click still works under the policy.
 overwrites wholesale. So the fixes this site needs live in two files that a refresh
 never touches:
 
-- **`site.css`** — text colours lifted to WCAG AA (the brand gold is kept for fills,
-  rules and dividers; only its use *as text* moves to a darker value), the responsive
-  grid classes the screens compose with, and the browser surfaces: focus ring, skip
-  link, selection, caret, scrollbar.
+- **`site.css`** — the responsive grid classes the screens compose with, the
+  header, and the browser surfaces: focus ring, skip link, selection, caret,
+  scrollbar. It defines no colours: every colour value lives once in
+  `design-system/tokens/colors.css` under a semantic name (`--mbs-primary`,
+  `--mbs-primary-deep`, `--mbs-accent`, `--mbs-accent-text`, …), already at its
+  AA-safe value. Antique gold is a fill, rule and icon colour on light grounds;
+  gold *text* there uses `--mbs-accent-text`, small gold text on green uses
+  `--mbs-accent-on-dark`. The emails in `worker/` can't use CSS variables and
+  carry the same hex values inline.
 - **`screens/_patches.jsx`** — replaces about a dozen design-system components on the
   shared namespace before any screen reads it. Navigation and footer links became real
   `href`s, the event dialog got dialog semantics and a focus trap, form labels got
@@ -171,9 +177,9 @@ switch, someone with admin rights on the repository:
 3. Opens **Actions → Publish site → Run workflow**, branch `main`, **Run
    workflow**, and waits for both jobs to finish.
 4. Checks that the site loads and that
-   `https://munich-business-society.com/worker/README.md` returns 404, and
+   `https://isar-case-club.com/worker/README.md` returns 404, and
    that **Settings → Pages → Custom domain** still shows
-   `munich-business-society.com` with **Enforce HTTPS** ticked.
+   `isar-case-club.com` with **Enforce HTTPS** ticked.
 5. Uncomments the `push:` trigger in `pages.yml` and pushes, so every push to
    `main` publishes again.
 
@@ -223,6 +229,14 @@ event dialog button opens Join. Rebuild it after any change to `screens/` or
    ]
    ```
 
+   Optional, for a fuller event page: a top-level `"address"`, and in both
+   `"en"` and `"de"` any of `subtitle`, `topics` (list of texts), `plus`,
+   `schedule` (`[["18:45", "Doors open"], …]`), `speaker`
+   (`{"name", "role", "bio"}`), `details` (`[["Language", "German"], …]`),
+   `venueNote` and `faq` (`[{"q": "…", "a": "…"}]`). Each one must be in both
+   languages or in neither. Text in `[brackets]` shows as a placeholder.
+   `kaminabend-2027-01` in `events.json` uses all of them.
+
    Never change an `id` once it's published: links and the Sheet refer to it.
    `capacity` is only shown, places are not counted. `time` must be start and
    end with a long dash, like `18:30–21:00`: the calendar file is made from it.
@@ -236,8 +250,9 @@ event dialog button opens Join. Rebuild it after any change to `screens/` or
    otherwise deploy it by hand (see "Deploy" in `worker/README.md`). Until both
    the site and the Worker are updated, a new event can be rejected as unknown.
 
-The event then appears in the calendar, and its "Register now" button opens
-`/register/?for=<id>`. That link can be shared directly, e.g. on Instagram.
+The event then appears in the calendar (the next one also beside it), and its
+"Register now" button opens its event page, `/register/?for=<id>`: details,
+schedule, venue, FAQ and the form. That link can be shared directly, e.g. on Instagram.
 
 - **Fully booked:** set `"registration": "full"`. **Stop registration:** `"closed"`.
   It also closes by itself the day after the event. Rebuild and publish after
@@ -248,7 +263,7 @@ The event then appears in the calendar, and its "Register now" button opens
   Society Event-Anmeldungen", tab `Events`) with the status `offen`.
   The automatic email (Resend templates `event-received-de` and `-en`, which
   must be published) shows the event details but only confirms receipt. The board sets the status to
-  `zugesagt` or `abgesagt` and sends the emails from the Sheet's **MBS Events**
+  `zugesagt` or `abgesagt` and sends the emails from the Sheet's **ICC Events**
   menu (setup: `worker/README.md`).
 - **Custom text per event (optional):** add `"confirmNote"` and/or
   `"declineNote"` to both `"en"` and `"de"`. Each is one paragraph of up to 600
@@ -282,6 +297,13 @@ To pull a fresh design system — **tokens and the component bundle only**. The
 `screens/` and `screens/data.js` in this repo are project-owned now (bilingual copy,
 the new page structure), so the old snippet that copied `ui_kits/website/*.jsx` over
 them would wipe the whole site — don't. Refresh just the system:
+
+> **Careful since the Isar Case Club rebrand:** the folder below still holds the
+> old navy and gold tokens and the old logos. Copying it over this repo
+> would bring back `--mbs-navy`/`--mbs-gold` (which nothing here defines any
+> more) and the deleted logo files. Only run this once the design system itself
+> has been rebranded, and keep `tokens/colors.css`, `tokens/elevation.css` and
+> the `assets/icc-*` files from this repo.
 
 ```bash
 cd "/Users/np/Downloads/MBS Design System" && cp styles.css base.css _ds_bundle.js /Users/np/projects/mbs-website/design-system/ && cp tokens/*.css /Users/np/projects/mbs-website/design-system/tokens/ && cp assets/* /Users/np/projects/mbs-website/assets/

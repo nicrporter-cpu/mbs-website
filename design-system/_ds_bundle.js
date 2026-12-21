@@ -22,7 +22,7 @@ function Avatar({
       width: size,
       height: size,
       borderRadius: '50%',
-      background: 'var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -30,7 +30,7 @@ function Avatar({
       fontFamily: 'var(--mbs-font-serif)',
       fontWeight: 'var(--mbs-fw-bold)',
       fontSize: Math.round(size * 0.36),
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       flexShrink: 0,
       ...style
     }
@@ -51,29 +51,29 @@ Object.assign(__ds_scope, { Avatar });
 try { (() => {
 const VARIANTS = {
   tag: {
-    background: 'var(--mbs-navy)',
-    color: 'var(--mbs-gold)'
+    background: 'var(--mbs-primary)',
+    color: 'var(--mbs-accent)'
   },
   gold: {
-    background: 'var(--mbs-gold)',
-    color: 'var(--mbs-navy)'
+    background: 'var(--mbs-accent)',
+    color: 'var(--mbs-primary)'
   },
   goldSoft: {
-    background: 'var(--mbs-gold-soft)',
-    color: 'var(--mbs-gold-dark)',
-    border: '1px solid var(--mbs-gold-border)'
+    background: 'var(--mbs-accent-soft)',
+    color: 'var(--mbs-accent-text)',
+    border: '1px solid var(--mbs-accent-border)'
   },
   navy: {
-    background: 'var(--mbs-navy)',
+    background: 'var(--mbs-primary)',
     color: 'var(--mbs-white)'
   },
   neutral: {
-    background: 'var(--mbs-off)',
-    color: 'var(--mbs-gray)'
+    background: 'var(--mbs-cream)',
+    color: 'var(--mbs-secondary)'
   },
   outline: {
     background: 'transparent',
-    color: 'var(--mbs-gray)',
+    color: 'var(--mbs-secondary)',
     border: '1px solid var(--mbs-border)'
   },
   ok: {
@@ -146,47 +146,47 @@ const SIZES = {
 };
 const VARIANTS = {
   gold: {
-    background: 'var(--mbs-gold)',
-    color: 'var(--mbs-navy)',
+    background: 'var(--mbs-accent)',
+    color: 'var(--mbs-primary)',
     borderColor: 'transparent'
   },
   navy: {
-    background: 'var(--mbs-navy)',
+    background: 'var(--mbs-primary)',
     color: 'var(--mbs-white)',
     borderColor: 'transparent'
   },
   outline: {
     background: 'transparent',
-    color: 'var(--mbs-navy)',
+    color: 'var(--mbs-primary)',
     borderColor: 'var(--mbs-border)'
   },
   ghost: {
     background: 'transparent',
-    color: 'var(--mbs-gray)',
+    color: 'var(--mbs-secondary)',
     borderColor: 'transparent'
   },
   onNavy: {
-    background: 'var(--mbs-on-navy-fill-hi)',
-    color: 'var(--mbs-on-navy-70)',
-    borderColor: 'var(--mbs-on-navy-border)'
+    background: 'var(--mbs-on-dark-fill-hi)',
+    color: 'var(--mbs-on-dark-70)',
+    borderColor: 'var(--mbs-on-dark-border)'
   }
 };
 const HOVER = {
   gold: {
-    background: 'var(--mbs-gold-light)'
+    background: 'var(--mbs-accent-light)'
   },
   navy: {
-    background: 'var(--mbs-navy-mid)'
+    background: 'var(--mbs-primary-hover)'
   },
   outline: {
-    borderColor: 'var(--mbs-gold)',
-    color: 'var(--mbs-gold)'
+    borderColor: 'var(--mbs-accent)',
+    color: 'var(--mbs-accent)'
   },
   ghost: {
-    color: 'var(--mbs-navy)'
+    color: 'var(--mbs-primary)'
   },
   onNavy: {
-    borderColor: 'var(--mbs-gold-border)',
+    borderColor: 'var(--mbs-accent-border)',
     color: 'var(--mbs-white)'
   }
 };
@@ -257,18 +257,18 @@ function Card({
   const base = {
     position: 'relative',
     overflow: accent ? 'hidden' : undefined,
-    background: dark ? 'var(--mbs-navy)' : 'var(--mbs-surface-card)',
+    background: dark ? 'var(--mbs-primary)' : 'var(--mbs-surface-card)',
     border: dark ? '1px solid transparent' : '1px solid var(--mbs-border)',
     borderRadius: 'var(--mbs-r)',
     padding,
     boxShadow: dark ? 'var(--mbs-sh-sm)' : 'var(--mbs-sh-xs)',
-    color: dark ? 'var(--mbs-on-navy-50)' : undefined,
+    color: dark ? 'var(--mbs-on-dark-50)' : undefined,
     transition: 'all var(--mbs-dur-slow) var(--mbs-ease)',
     cursor: onClick ? 'pointer' : undefined,
     ...(hover && over ? dark ? {
-      background: 'var(--mbs-navy-mid)'
+      background: 'var(--mbs-primary-hover)'
     } : {
-      borderColor: 'var(--mbs-gold-border)',
+      borderColor: 'var(--mbs-accent-border)',
       boxShadow: 'var(--mbs-sh-md)',
       transform: accent ? 'none' : 'translateY(var(--mbs-lift-card))'
     } : null),
@@ -286,7 +286,7 @@ function Card({
       left: 0,
       width: '3px',
       height: over ? '100%' : 0,
-      background: 'var(--mbs-gold)',
+      background: 'var(--mbs-accent)',
       borderRadius: '0 0 2px 2px',
       transition: 'height var(--mbs-dur-slow) var(--mbs-ease)'
     }
@@ -298,7 +298,7 @@ Object.assign(__ds_scope, { Card });
 // components/core/Icon.jsx
 try { (() => {
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
-/* 1.75px line glyphs, rounded joins — the set used across the MBS kit. */
+/* 1.75px line glyphs, rounded joins — the set used across the ICC kit. */
 const ICON_PATHS = {
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
   check: 'M20 6 9 17l-5-5',
@@ -354,7 +354,7 @@ function Progress({
     style: {
       height: '6px',
       borderRadius: 'var(--mbs-r-pill)',
-      background: 'var(--mbs-off)',
+      background: 'var(--mbs-cream)',
       overflow: 'hidden',
       ...style
     }
@@ -363,7 +363,7 @@ function Progress({
       display: 'block',
       height: '100%',
       width: Math.max(0, Math.min(100, value)) + '%',
-      background: 'var(--mbs-gold)',
+      background: 'var(--mbs-accent)',
       borderRadius: 'inherit'
     }
   }));
@@ -395,7 +395,7 @@ function SectionHeading({
       fontWeight: 'var(--mbs-fw-bold)',
       letterSpacing: 'var(--mbs-tr-label)',
       textTransform: 'uppercase',
-      color: light ? 'var(--mbs-gold)' : 'rgba(181,157,84,.8)',
+      color: light ? 'var(--mbs-accent)' : 'rgba(var(--mbs-accent-rgb),.8)',
       marginBottom: '10px'
     }
   }, label), title && /*#__PURE__*/React.createElement("h2", {
@@ -406,13 +406,13 @@ function SectionHeading({
       lineHeight: 'var(--mbs-lh-title)',
       letterSpacing: 'var(--mbs-tr-title)',
       margin: 0,
-      color: light ? 'var(--mbs-navy)' : 'var(--mbs-white)'
+      color: light ? 'var(--mbs-primary)' : 'var(--mbs-white)'
     }
   }, title), divider && /*#__PURE__*/React.createElement("div", {
     style: {
       width: 'var(--mbs-divider-w)',
       height: '2px',
-      background: 'var(--mbs-gold)',
+      background: 'var(--mbs-accent)',
       borderRadius: '2px',
       margin: center ? '18px auto 28px' : '18px 0 28px'
     }
@@ -422,7 +422,7 @@ function SectionHeading({
       lineHeight: 'var(--mbs-lh-prose)',
       maxWidth: '560px',
       margin: center ? '0 auto' : 0,
-      color: light ? 'var(--mbs-gray)' : 'var(--mbs-on-navy-50)'
+      color: light ? 'var(--mbs-secondary)' : 'var(--mbs-on-dark-50)'
     }
   }, desc));
 }
@@ -450,7 +450,7 @@ function StatTile({
       fontWeight: 'var(--mbs-fw-bold)',
       fontSize: '40px',
       lineHeight: 1,
-      color: tone === 'gold' ? 'var(--mbs-gold)' : 'var(--mbs-navy)'
+      color: tone === 'gold' ? 'var(--mbs-accent)' : 'var(--mbs-primary)'
     }
   }, value), /*#__PURE__*/React.createElement("span", {
     style: {
@@ -458,7 +458,7 @@ function StatTile({
       textTransform: 'uppercase',
       letterSpacing: '1.5px',
       fontWeight: 'var(--mbs-fw-bold)',
-      color: 'var(--mbs-gray)'
+      color: 'var(--mbs-secondary)'
     }
   }, label));
 }
@@ -479,14 +479,14 @@ function Checkbox({
       alignItems: 'center',
       gap: '9px',
       fontSize: 'var(--mbs-fs-ui)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       cursor: 'pointer',
       ...style
     }
   }, /*#__PURE__*/React.createElement("input", _extends({
     type: "checkbox",
     style: {
-      accentColor: 'var(--mbs-gold)',
+      accentColor: 'var(--mbs-accent)',
       width: '16px',
       height: '16px',
       margin: 0
@@ -517,14 +517,14 @@ function Field({
     style: {
       fontSize: 'var(--mbs-fs-form-label)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       letterSpacing: '.5px',
       textTransform: 'uppercase'
     }
   }, label), children, (error || help) && /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: '12px',
-      color: error ? 'var(--mbs-danger)' : 'var(--mbs-gray)'
+      color: error ? 'var(--mbs-danger)' : 'var(--mbs-secondary)'
     }
   }, error || help));
 }
@@ -542,11 +542,11 @@ function FormNote({
     style: {
       fontSize: 'var(--mbs-fs-meta)',
       lineHeight: 'var(--mbs-lh-body)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       padding: '16px 18px',
-      background: tone === 'alt' ? 'var(--mbs-off)' : 'var(--mbs-white)',
+      background: tone === 'alt' ? 'var(--mbs-cream)' : 'var(--mbs-white)',
       borderRadius: 'var(--mbs-r-sm)',
-      borderLeft: '3px solid var(--mbs-gold)',
+      borderLeft: '3px solid var(--mbs-accent)',
       boxShadow: tone === 'alt' ? 'none' : 'var(--mbs-sh-xs)',
       ...style
     }
@@ -572,9 +572,9 @@ function Input({
         width: '100%',
         fontFamily: 'var(--mbs-font-sans)',
         fontSize: 'var(--mbs-fs-body-sm)',
-        color: 'var(--mbs-navy)',
+        color: 'var(--mbs-primary)',
         background: 'var(--mbs-white)',
-        border: '1px solid ' + (invalid ? 'var(--mbs-danger)' : focus ? 'var(--mbs-gold)' : 'var(--mbs-border)'),
+        border: '1px solid ' + (invalid ? 'var(--mbs-danger)' : focus ? 'var(--mbs-accent)' : 'var(--mbs-border)'),
         borderRadius: 'var(--mbs-r-sm)',
         padding: '12px 14px',
         outline: 'none',
@@ -606,9 +606,9 @@ function Select({
         width: '100%',
         fontFamily: 'var(--mbs-font-sans)',
         fontSize: 'var(--mbs-fs-body-sm)',
-        color: 'var(--mbs-navy)',
+        color: 'var(--mbs-primary)',
         background: 'var(--mbs-white)',
-        border: '1px solid ' + (invalid ? 'var(--mbs-danger)' : focus ? 'var(--mbs-gold)' : 'var(--mbs-border)'),
+        border: '1px solid ' + (invalid ? 'var(--mbs-danger)' : focus ? 'var(--mbs-accent)' : 'var(--mbs-border)'),
         borderRadius: 'var(--mbs-r-sm)',
         padding: '12px 14px',
         outline: 'none',
@@ -616,7 +616,7 @@ function Select({
         transition: 'border-color var(--mbs-dur) var(--mbs-ease), box-shadow var(--mbs-dur) var(--mbs-ease)'
       },
       appearance: 'none',
-      backgroundImage: 'linear-gradient(45deg,transparent 50%,var(--mbs-gray) 50%),linear-gradient(135deg,var(--mbs-gray) 50%,transparent 50%)',
+      backgroundImage: 'linear-gradient(45deg,transparent 50%,var(--mbs-secondary) 50%),linear-gradient(135deg,var(--mbs-secondary) 50%,transparent 50%)',
       backgroundPosition: 'calc(100% - 18px) 52%,calc(100% - 13px) 52%',
       backgroundSize: '5px 5px,5px 5px',
       backgroundRepeat: 'no-repeat',
@@ -645,9 +645,9 @@ function Textarea({
         width: '100%',
         fontFamily: 'var(--mbs-font-sans)',
         fontSize: 'var(--mbs-fs-body-sm)',
-        color: 'var(--mbs-navy)',
+        color: 'var(--mbs-primary)',
         background: 'var(--mbs-white)',
-        border: '1px solid ' + (invalid ? 'var(--mbs-danger)' : focus ? 'var(--mbs-gold)' : 'var(--mbs-border)'),
+        border: '1px solid ' + (invalid ? 'var(--mbs-danger)' : focus ? 'var(--mbs-accent)' : 'var(--mbs-border)'),
         borderRadius: 'var(--mbs-r-sm)',
         padding: '12px 14px',
         outline: 'none',
@@ -670,13 +670,13 @@ function SiteFooter({
   tagline = 'Der erste studentische Business-Club an der Hochschule Fresenius München. Gegründet 2026.',
   legal = [],
   social = [],
-  copyright = '© 2026 Munich Business Society',
+  copyright = '© 2026 ICC',
   style
 }) {
   return /*#__PURE__*/React.createElement("footer", {
     style: {
-      background: 'var(--mbs-navy)',
-      borderTop: '1px solid var(--mbs-on-navy-border)',
+      background: 'var(--mbs-primary)',
+      borderTop: '1px solid var(--mbs-on-dark-border)',
       ...style
     }
   }, /*#__PURE__*/React.createElement("div", {
@@ -704,14 +704,14 @@ function SiteFooter({
       textTransform: 'uppercase',
       marginBottom: '8px'
     }
-  }, "Munich Business ", /*#__PURE__*/React.createElement("span", {
+  }, "Isar Case ", /*#__PURE__*/React.createElement("span", {
     style: {
-      color: 'var(--mbs-gold)'
+      color: 'var(--mbs-accent)'
     }
-  }, "Society")), /*#__PURE__*/React.createElement("p", {
+  }, "Club")), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '12px',
-      color: 'var(--mbs-on-navy-35)',
+      color: 'var(--mbs-on-dark-35)',
       lineHeight: 1.6,
       maxWidth: '280px',
       margin: 0
@@ -727,7 +727,7 @@ function SiteFooter({
   })))), /*#__PURE__*/React.createElement("div", {
     style: {
       height: '1px',
-      background: 'var(--mbs-on-navy-border)',
+      background: 'var(--mbs-on-dark-border)',
       marginBottom: '24px'
     }
   }), /*#__PURE__*/React.createElement("div", {
@@ -741,7 +741,7 @@ function SiteFooter({
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: '11px',
-      color: 'var(--mbs-on-navy-25)'
+      color: 'var(--mbs-on-dark-25)'
     }
   }, copyright), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -776,9 +776,9 @@ function SocialTile({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: over ? 'var(--mbs-gold-tile)' : 'var(--mbs-on-navy-fill-hi)',
-      border: '1px solid ' + (over ? 'var(--mbs-gold-tile-border)' : 'var(--mbs-on-navy-border)'),
-      color: over ? 'var(--mbs-gold)' : 'var(--mbs-on-navy-50)',
+      background: over ? 'var(--mbs-accent-tile)' : 'var(--mbs-on-dark-fill-hi)',
+      border: '1px solid ' + (over ? 'var(--mbs-accent-tile-border)' : 'var(--mbs-on-dark-border)'),
+      color: over ? 'var(--mbs-accent)' : 'var(--mbs-on-dark-50)',
       textDecoration: 'none',
       fontSize: '13px',
       fontWeight: 'var(--mbs-fw-bold)',
@@ -822,7 +822,7 @@ function SiteHeader({
     }
   }, logoSrc ? /*#__PURE__*/React.createElement("img", {
     src: logoSrc,
-    alt: "Munich Business Society",
+    alt: "Isar Case Club",
     style: {
       height: '34px',
       width: 'auto',
@@ -833,21 +833,21 @@ function SiteHeader({
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: '12px',
       fontWeight: 'var(--mbs-fw-bold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       letterSpacing: 'var(--mbs-tr-brand)',
       textTransform: 'uppercase',
       lineHeight: 1.15
     }
-  }, "Munich Business", /*#__PURE__*/React.createElement("span", {
+  }, "Isar Case", /*#__PURE__*/React.createElement("span", {
     style: {
       display: 'block',
       fontWeight: 'var(--mbs-fw-regular)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       fontSize: '9px',
       letterSpacing: 'var(--mbs-tr-brand-sub)',
       marginTop: '1px'
     }
-  }, "Society"))), /*#__PURE__*/React.createElement("div", {
+  }, "Club"))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       gap: 0,
@@ -867,8 +867,8 @@ function SiteHeader({
       height: '40px',
       display: 'flex',
       alignItems: 'center',
-      background: 'var(--mbs-gold)',
-      color: 'var(--mbs-navy)',
+      background: 'var(--mbs-accent)',
+      color: 'var(--mbs-primary)',
       borderRadius: 'var(--mbs-r-sm)',
       fontSize: 'var(--mbs-fs-nav)',
       fontWeight: 'var(--mbs-fw-semibold)',
@@ -891,7 +891,7 @@ function NavLink({
     onMouseEnter: () => setOver(true),
     onMouseLeave: () => setOver(false),
     style: {
-      color: on ? 'var(--mbs-navy)' : 'var(--mbs-gray)',
+      color: on ? 'var(--mbs-primary)' : 'var(--mbs-secondary)',
       fontSize: 'var(--mbs-fs-nav)',
       fontWeight: 'var(--mbs-fw-medium)',
       letterSpacing: 'var(--mbs-tr-nav)',
@@ -902,7 +902,7 @@ function NavLink({
       alignItems: 'center',
       cursor: 'pointer',
       textDecoration: 'none',
-      borderBottom: '2px solid ' + (on ? 'var(--mbs-gold)' : 'transparent'),
+      borderBottom: '2px solid ' + (on ? 'var(--mbs-accent)' : 'transparent'),
       transition: 'all var(--mbs-dur) var(--mbs-ease)'
     }
   }, link.label);
@@ -932,7 +932,7 @@ function DataTable({
       fontSize: 'var(--mbs-fs-label)',
       textTransform: 'uppercase',
       letterSpacing: 'var(--mbs-tr-badge)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       fontWeight: 'var(--mbs-fw-bold)',
       padding: '12px 16px',
       borderBottom: '2px solid var(--mbs-border)'
@@ -952,7 +952,7 @@ function Row({
     onMouseEnter: () => setOver(true),
     onMouseLeave: () => setOver(false),
     style: {
-      background: over ? 'var(--mbs-off)' : 'transparent',
+      background: over ? 'var(--mbs-cream)' : 'transparent',
       transition: 'background var(--mbs-dur) var(--mbs-ease)'
     }
   }, columns.map((c, i) => /*#__PURE__*/React.createElement("td", {
@@ -961,7 +961,7 @@ function Row({
       padding: '14px 16px',
       borderBottom: '1px solid var(--mbs-border)',
       textAlign: c.align || 'left',
-      color: i === 0 ? 'var(--mbs-navy)' : 'var(--mbs-gray)',
+      color: i === 0 ? 'var(--mbs-primary)' : 'var(--mbs-secondary)',
       fontWeight: i === 0 ? 'var(--mbs-fw-semibold)' : 'var(--mbs-fw-regular)'
     }
   }, row[c.key])));
@@ -994,13 +994,13 @@ function EventCard({
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: 'var(--mbs-fs-card-title)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: '0 0 8px'
     }
   }, title), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-card)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       lineHeight: 'var(--mbs-lh-body)',
       margin: 0
     }
@@ -1041,7 +1041,7 @@ function EventListItem({
       display: 'flex',
       alignItems: 'stretch',
       background: 'var(--mbs-white)',
-      border: '1px solid ' + (over ? 'var(--mbs-gold-tile-border)' : 'var(--mbs-border)'),
+      border: '1px solid ' + (over ? 'var(--mbs-accent-tile-border)' : 'var(--mbs-border)'),
       borderRadius: 'var(--mbs-r)',
       overflow: 'hidden',
       boxShadow: 'var(--mbs-sh-xs)',
@@ -1051,8 +1051,8 @@ function EventListItem({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: 'var(--mbs-gold)',
-      color: 'var(--mbs-navy)',
+      background: 'var(--mbs-accent)',
+      color: 'var(--mbs-primary)',
       padding: '20px 24px',
       minWidth: '80px',
       display: 'flex',
@@ -1093,7 +1093,7 @@ function EventListItem({
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: 'var(--mbs-fs-card-title)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: 0
     }
   }, title), tag && /*#__PURE__*/React.createElement(__ds_scope.Badge, {
@@ -1101,7 +1101,7 @@ function EventListItem({
   }, tag)), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-ui)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       lineHeight: 1.6,
       margin: '0 0 8px'
     }
@@ -1110,7 +1110,7 @@ function EventListItem({
       display: 'flex',
       gap: '16px',
       fontSize: '11px',
-      color: 'var(--mbs-gray-light)'
+      color: 'var(--mbs-muted)'
     }
   }, location && /*#__PURE__*/React.createElement("span", {
     style: {
@@ -1168,13 +1168,13 @@ function FaqItem({
       fontFamily: 'var(--mbs-font-sans)',
       fontSize: 'var(--mbs-fs-h4)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: 0
     }
   }, question), /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: '18px',
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       lineHeight: 1,
       flexShrink: 0,
       transform: open ? 'rotate(180deg)' : 'none',
@@ -1187,7 +1187,7 @@ function FaqItem({
   }, /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-body-sm)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       lineHeight: 'var(--mbs-lh-prose)',
       margin: 0
     }
@@ -1199,8 +1199,8 @@ Object.assign(__ds_scope, { FaqItem });
 // components/patterns/Hero.jsx
 try { (() => {
 function Hero({
-  line1 = 'Munich',
-  line2 = 'Business Society',
+  line1 = 'Isar',
+  line2 = 'Case Club',
   lead,
   primary,
   secondary,
@@ -1230,19 +1230,19 @@ function Hero({
       fontWeight: 'var(--mbs-fw-bold)',
       lineHeight: 'var(--mbs-lh-display)',
       letterSpacing: 'var(--mbs-tr-display)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       maxWidth: '500px',
       margin: '0 0 24px'
     }
   }, line1, /*#__PURE__*/React.createElement("br", null), /*#__PURE__*/React.createElement("em", {
     style: {
       fontStyle: 'normal',
-      color: 'var(--mbs-gold)'
+      color: 'var(--mbs-accent)'
     }
   }, line2)), lead && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-lead)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       maxWidth: '440px',
       lineHeight: 'var(--mbs-lh-body)',
       margin: '0 0 40px'
@@ -1273,13 +1273,13 @@ function Hero({
       width: '100%',
       aspectRatio: '4 / 5',
       borderRadius: 'var(--mbs-r-lg)',
-      background: 'var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
       overflow: 'hidden',
       position: 'relative',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      boxShadow: '0 4px 20px rgba(39,63,99,.1)'
+      boxShadow: 'var(--mbs-sh-tile)'
     }
   }, imageSrc ? /*#__PURE__*/React.createElement("img", {
     src: imageSrc,
@@ -1295,7 +1295,7 @@ function Hero({
     style: {
       fontSize: '12px',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-on-navy-25)',
+      color: 'var(--mbs-on-dark-25)',
       letterSpacing: '2px',
       textTransform: 'uppercase'
     }
@@ -1323,7 +1323,7 @@ function MemberCard({
       borderRadius: 'var(--mbs-r)',
       background: 'var(--mbs-white)',
       overflow: 'hidden',
-      border: '1px solid ' + (over ? 'var(--mbs-gold-border)' : 'var(--mbs-border)'),
+      border: '1px solid ' + (over ? 'var(--mbs-accent-border)' : 'var(--mbs-border)'),
       boxShadow: over ? 'var(--mbs-sh-lg)' : 'var(--mbs-sh-xs)',
       transform: over ? 'translateY(var(--mbs-lift-card))' : 'none',
       transition: 'all var(--mbs-dur-slow) var(--mbs-ease)',
@@ -1333,13 +1333,13 @@ function MemberCard({
     style: {
       width: '100%',
       aspectRatio: '1 / 1',
-      background: 'var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
       gap: '8px',
-      borderBottom: '3px solid var(--mbs-gold)',
+      borderBottom: '3px solid var(--mbs-accent)',
       overflow: 'hidden',
       position: 'relative'
     }
@@ -1358,7 +1358,7 @@ function MemberCard({
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: '40px',
       fontWeight: 'var(--mbs-fw-bold)',
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       letterSpacing: '2px',
       opacity: .3
     }
@@ -1379,13 +1379,13 @@ function MemberCard({
       fontFamily: 'var(--mbs-font-sans)',
       fontSize: 'var(--mbs-fs-h4)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: '0 0 4px'
     }
   }, name), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 'var(--mbs-fs-badge)',
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       fontWeight: 'var(--mbs-fw-bold)',
       letterSpacing: '1.5px',
       textTransform: 'uppercase',
@@ -1394,7 +1394,7 @@ function MemberCard({
   }, role), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-ui)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       lineHeight: 'var(--mbs-lh-tight)',
       margin: 0
     }
@@ -1423,7 +1423,7 @@ function Modal({
     style: {
       position: 'absolute',
       inset: 0,
-      background: 'var(--mbs-scrim-navy)',
+      background: 'var(--mbs-scrim)',
       backdropFilter: 'var(--mbs-blur-scrim)',
       display: 'flex',
       alignItems: 'center',
@@ -1444,7 +1444,7 @@ function Modal({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: 'var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
       padding: '32px 36px',
       borderRadius: 'var(--mbs-r-lg) var(--mbs-r-lg) 0 0',
       position: 'relative'
@@ -1460,7 +1460,7 @@ function Modal({
       borderRadius: '50%',
       background: 'rgba(255,255,255,.1)',
       border: 'none',
-      color: 'var(--mbs-on-navy-70)',
+      color: 'var(--mbs-on-dark-70)',
       fontSize: '18px',
       cursor: 'pointer',
       display: 'flex',
@@ -1474,8 +1474,8 @@ function Modal({
       fontWeight: 'var(--mbs-fw-semibold)',
       letterSpacing: 'var(--mbs-tr-badge)',
       textTransform: 'uppercase',
-      color: 'var(--mbs-navy)',
-      background: 'var(--mbs-gold)',
+      color: 'var(--mbs-primary)',
+      background: 'var(--mbs-accent)',
       padding: '4px 12px',
       borderRadius: 'var(--mbs-r-pill)',
       marginBottom: '14px'
@@ -1524,7 +1524,7 @@ function PageHeader({
   return /*#__PURE__*/React.createElement("header", {
     style: {
       height,
-      background: 'var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
       position: 'relative',
       overflow: 'hidden',
       display: 'flex',
@@ -1590,7 +1590,7 @@ function PrincipleCard({
       alignItems: 'flex-start',
       padding: '18px',
       borderRadius: 'var(--mbs-r)',
-      background: over ? 'var(--mbs-navy-mid)' : 'var(--mbs-navy)',
+      background: over ? 'var(--mbs-primary-hover)' : 'var(--mbs-primary)',
       boxShadow: 'var(--mbs-sh-sm)',
       transition: 'background var(--mbs-dur) var(--mbs-ease)',
       ...style
@@ -1600,14 +1600,14 @@ function PrincipleCard({
       width: '32px',
       height: '32px',
       borderRadius: 'var(--mbs-r-sm)',
-      background: 'var(--mbs-gold-tile)',
-      border: '1px solid var(--mbs-gold-tile-border)',
+      background: 'var(--mbs-accent-tile)',
+      border: '1px solid var(--mbs-accent-tile-border)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
       fontSize: '14px',
-      color: 'var(--mbs-gold)'
+      color: 'var(--mbs-accent)'
     }
   }, icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h4", {
     style: {
@@ -1620,7 +1620,7 @@ function PrincipleCard({
   }, title), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-meta)',
-      color: 'var(--mbs-on-navy-50)',
+      color: 'var(--mbs-on-dark-50)',
       lineHeight: 'var(--mbs-lh-tight)',
       margin: 0
     }
@@ -1650,13 +1650,13 @@ function ProfileCard({
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: 'var(--mbs-fs-h4)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: '0 0 8px'
     }
   }, title), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-ui)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       lineHeight: 'var(--mbs-lh-body)',
       margin: 0
     }
@@ -1677,8 +1677,8 @@ function StepCard({
     style: {
       textAlign: 'center',
       padding: '32px 16px',
-      background: 'var(--mbs-navy)',
-      border: '1px solid var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
+      border: '1px solid var(--mbs-primary)',
       borderRadius: 'var(--mbs-r)',
       boxShadow: 'var(--mbs-sh-sm)',
       ...style
@@ -1688,7 +1688,7 @@ function StepCard({
       width: '48px',
       height: '48px',
       borderRadius: 'var(--mbs-r-sm)',
-      background: 'var(--mbs-gold)',
+      background: 'var(--mbs-accent)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -1696,7 +1696,7 @@ function StepCard({
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: '18px',
       fontWeight: 'var(--mbs-fw-bold)',
-      color: 'var(--mbs-navy)'
+      color: 'var(--mbs-primary)'
     }
   }, number), /*#__PURE__*/React.createElement("h4", {
     style: {
@@ -1753,7 +1753,7 @@ function Timeline({
       width: '12px',
       height: '12px',
       borderRadius: '50%',
-      background: it.upcoming ? 'var(--mbs-white)' : 'var(--mbs-gold)',
+      background: it.upcoming ? 'var(--mbs-white)' : 'var(--mbs-accent)',
       border: it.upcoming ? '2px solid var(--mbs-border)' : 'none',
       boxShadow: '0 0 0 3px var(--mbs-white)'
     }
@@ -1763,7 +1763,7 @@ function Timeline({
       fontWeight: 'var(--mbs-fw-bold)',
       letterSpacing: 'var(--mbs-tr-badge)',
       textTransform: 'uppercase',
-      color: it.upcoming ? 'var(--mbs-gray-light)' : 'var(--mbs-gold)',
+      color: it.upcoming ? 'var(--mbs-muted)' : 'var(--mbs-accent)',
       marginBottom: '4px'
     }
   }, it.date), /*#__PURE__*/React.createElement("h4", {
@@ -1771,13 +1771,13 @@ function Timeline({
       fontFamily: 'var(--mbs-font-sans)',
       fontSize: 'var(--mbs-fs-h4)',
       fontWeight: 'var(--mbs-fw-semibold)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: '0 0 4px'
     }
   }, it.title), it.description && /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: 'var(--mbs-fs-ui)',
-      color: 'var(--mbs-gray)',
+      color: 'var(--mbs-secondary)',
       lineHeight: 1.6,
       margin: 0
     }
@@ -1825,7 +1825,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -1850,15 +1850,15 @@ function AboutScreen() {
     }
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(SectionHeading, {
     label: "Wer sind wir \xFCberhaupt",
-    title: "Munich Business Society",
-    desc: "Die Munich Business Society ist eine studentische Initiative an der Hochschule Fresenius, die Studierenden eine Plattform f\xFCr angewandte Wirtschaftsbildung, professionellen Austausch und pers\xF6nliche Weiterentwicklung bietet."
+    title: "Isar Case Club",
+    desc: "Der Isar Case Club ist eine studentische Initiative an der Hochschule Fresenius, die Studierenden eine Plattform f\xFCr angewandte Wirtschaftsbildung, professionellen Austausch und pers\xF6nliche Weiterentwicklung bietet."
   }), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
       lineHeight: 1.8,
       marginTop: '20px'
     }
-  }, "Im Gegensatz zu bestehenden Initiativen fokussiert sich die MBS ausschlie\xDFlich auf angewandte Wirtschaftskompetenz \u2014 durch praxisnahe Workshops, Gastredner und eine starke Community, die Studierende beim professionellen und pers\xF6nlichen Wachstum unterst\xFCtzt.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, "Im Gegensatz zu bestehenden Initiativen fokussiert sich der ICC ausschlie\xDFlich auf angewandte Wirtschaftskompetenz \u2014 durch praxisnahe Workshops, Gastredner und eine starke Community, die Studierende beim professionellen und pers\xF6nlichen Wachstum unterst\xFCtzt.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     className: "mbs-label",
     style: {
       marginBottom: '14px'
@@ -1922,13 +1922,13 @@ function AboutScreen() {
       fontFamily: 'var(--mbs-font-serif)',
       fontSize: '18px',
       fontWeight: 600,
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       margin: '0 0 12px'
     }
   }, v.title), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '13.5px',
-      color: 'var(--mbs-on-navy-50)',
+      color: 'var(--mbs-on-dark-50)',
       lineHeight: 1.7,
       margin: 0
     }
@@ -1963,7 +1963,7 @@ function AboutScreen() {
     items: [{
       date: 'April 2026',
       title: 'Gründung',
-      description: 'Die MBS wird von drei IBM-Studierenden als GbR gegründet.'
+      description: 'Der ICC wird von drei IBM-Studierenden als GbR gegründet.'
     }, {
       date: 'Mai 2026',
       title: 'Launch-Event & Kick-Off',
@@ -2024,7 +2024,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2040,7 +2040,7 @@ function ApplyScreen() {
   const [sent, setSent] = React.useState(false);
   return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(PageHeader, {
     height: 220,
-    title: "Bei der MBS bewerben",
+    title: "Beim ICC bewerben",
     subtitle: "F\xFClle das Formular aus und wir vereinbaren dein Kennenlerngespr\xE4ch."
   }), /*#__PURE__*/React.createElement(Section, {
     tone: "alt"
@@ -2057,7 +2057,7 @@ function ApplyScreen() {
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       marginBottom: '14px'
     }
   }, /*#__PURE__*/React.createElement(Icon, {
@@ -2117,12 +2117,12 @@ function ApplyScreen() {
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
   }, "Semester w\xE4hlen"), /*#__PURE__*/React.createElement("option", null, "1. Semester"), /*#__PURE__*/React.createElement("option", null, "2. Semester"), /*#__PURE__*/React.createElement("option", null, "3. Semester"), /*#__PURE__*/React.createElement("option", null, "4. Semester"), /*#__PURE__*/React.createElement("option", null, "5. Semester"), /*#__PURE__*/React.createElement("option", null, "6. Semester"), /*#__PURE__*/React.createElement("option", null, "7.+ Semester")))), /*#__PURE__*/React.createElement(Field, {
-    label: "Warum m\xF6chtest du der MBS beitreten?"
+    label: "Warum m\xF6chtest du dem ICC beitreten?"
   }, /*#__PURE__*/React.createElement(Textarea, {
-    placeholder: "Erz\xE4hl uns kurz von deiner Motivation und was du dir von der MBS erhoffst\u2026"
+    placeholder: "Erz\xE4hl uns kurz von deiner Motivation und was du dir vom ICC erhoffst\u2026"
   })), /*#__PURE__*/React.createElement(FormNote, {
     tone: "alt"
-  }, "Mit dem Absenden dieser Bewerbung best\xE4tigst du dein ernsthaftes Interesse an der Munich Business Society. Bewerbungen werden viertelj\xE4hrlich vom Gr\xFCndervorstand gepr\xFCft. Du erh\xE4ltst eine E-Mail zur Terminvereinbarung f\xFCr dein Kennenlerngespr\xE4ch."), /*#__PURE__*/React.createElement("div", {
+  }, "Mit dem Absenden dieser Bewerbung best\xE4tigst du dein ernsthaftes Interesse am Isar Case Club. Bewerbungen werden viertelj\xE4hrlich vom Gr\xFCndervorstand gepr\xFCft. Du erh\xE4ltst eine E-Mail zur Terminvereinbarung f\xFCr dein Kennenlerngespr\xE4ch."), /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: '20px',
       display: 'flex',
@@ -2180,7 +2180,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2229,16 +2229,16 @@ function ContactScreen({
       gap: '10px',
       padding: '13px 22px',
       borderRadius: 'var(--mbs-r-sm)',
-      background: 'var(--mbs-off)',
+      background: 'var(--mbs-cream)',
       border: '1px solid var(--mbs-border)',
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       fontSize: '13px',
       fontWeight: 500,
       textDecoration: 'none'
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
-      color: 'var(--mbs-gold)',
+      color: 'var(--mbs-accent)',
       fontWeight: 700
     }
   }, g), l))))), /*#__PURE__*/React.createElement(Section, {
@@ -2259,7 +2259,7 @@ function ContactScreen({
       lineHeight: 1.8,
       marginBottom: '20px'
     }
-  }, "Du studierst an der Hochschule Fresenius M\xFCnchen und m\xF6chtest Teil der Munich Business Society werden? Wir freuen uns \xFCber dein Interesse!"), /*#__PURE__*/React.createElement("p", {
+  }, "Du studierst an der Hochschule Fresenius M\xFCnchen und m\xF6chtest Teil des Isar Case Clubs werden? Wir freuen uns \xFCber dein Interesse!"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
       lineHeight: 1.8,
@@ -2276,7 +2276,7 @@ function ContactScreen({
       fontSize: '14px',
       margin: '0 0 16px'
     }
-  }, "H\xE4ufige Fragen"), [['Wer kann sich bewerben?', 'In erster Linie Studierende wirtschaftlicher Studiengänge. Ausnahmen für andere Fachrichtungen sind nach Abstimmung möglich.'], ['Wann kann ich mich bewerben?', 'Bewerbungen sind in vierteljährlichen Aufnahmephasen möglich. Aktuelle Termine findest du auf unserer Events-Seite.'], ['Kostet die Mitgliedschaft etwas?', 'Die MBS ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an.']].map(([q, a]) => /*#__PURE__*/React.createElement("div", {
+  }, "H\xE4ufige Fragen"), [['Wer kann sich bewerben?', 'In erster Linie Studierende wirtschaftlicher Studiengänge. Ausnahmen für andere Fachrichtungen sind nach Abstimmung möglich.'], ['Wann kann ich mich bewerben?', 'Bewerbungen sind in vierteljährlichen Aufnahmephasen möglich. Aktuelle Termine findest du auf unserer Events-Seite.'], ['Kostet die Mitgliedschaft etwas?', 'Der ICC ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an.']].map(([q, a]) => /*#__PURE__*/React.createElement("div", {
     key: q,
     style: {
       marginBottom: '16px'
@@ -2285,7 +2285,7 @@ function ContactScreen({
     style: {
       fontSize: '13px',
       fontWeight: 600,
-      color: 'var(--mbs-navy)',
+      color: 'var(--mbs-primary)',
       margin: '0 0 4px'
     }
   }, q), /*#__PURE__*/React.createElement("p", {
@@ -2310,7 +2310,7 @@ function ContactScreen({
       lineHeight: 1.8,
       marginBottom: '20px'
     }
-  }, "Sie m\xF6chten als Unternehmen mit der MBS zusammenarbeiten? Ob Sponsoring, Gastredner, Workshop-Kooperation oder Employer Branding am Campus \u2014 wir sind offen f\xFCr vielf\xE4ltige Partnerschaftsmodelle."), /*#__PURE__*/React.createElement(Button, {
+  }, "Sie m\xF6chten als Unternehmen mit dem ICC zusammenarbeiten? Ob Sponsoring, Gastredner, Workshop-Kooperation oder Employer Branding am Campus \u2014 wir sind offen f\xFCr vielf\xE4ltige Partnerschaftsmodelle."), /*#__PURE__*/React.createElement(Button, {
     variant: "navy",
     href: "mailto:info@munichbusinesssociety.com"
   }, "Kontakt aufnehmen \u2192")), /*#__PURE__*/React.createElement("div", {
@@ -2333,7 +2333,7 @@ function ContactScreen({
   }, o.icon, " ", o.title), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '13px',
-      color: 'var(--mbs-on-navy-50)',
+      color: 'var(--mbs-on-dark-50)',
       lineHeight: 1.6,
       margin: 0
     }
@@ -2382,7 +2382,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2533,7 +2533,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2562,7 +2562,7 @@ function HomeScreen({
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       height: '260px',
-      background: 'var(--mbs-navy)',
+      background: 'var(--mbs-primary)',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -2581,7 +2581,7 @@ function HomeScreen({
   }, "Hochschule Fresenius"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '13px',
-      color: 'var(--mbs-on-navy-50)',
+      color: 'var(--mbs-on-dark-50)',
       margin: 0
     }
   }, "International Business School \xB7 Campus M\xFCnchen")), /*#__PURE__*/React.createElement(Section, null, /*#__PURE__*/React.createElement("div", {
@@ -2600,7 +2600,7 @@ function HomeScreen({
       lineHeight: 1.8,
       marginBottom: '20px'
     }
-  }, "Die Munich Business Society schlie\xDFt die L\xFCcke zwischen akademischer Theorie und beruflicher Praxis. Gegr\xFCndet 2026 von drei IBM-Studierenden, bietet die MBS eine Plattform f\xFCr angewandte Wirtschaftsbildung, Branchenaustausch und pers\xF6nliches Wachstum."), /*#__PURE__*/React.createElement("p", {
+  }, "Der Isar Case Club schlie\xDFt die L\xFCcke zwischen akademischer Theorie und beruflicher Praxis. Gegr\xFCndet 2026 von drei IBM-Studierenden, bietet der ICC eine Plattform f\xFCr angewandte Wirtschaftsbildung, Branchenaustausch und pers\xF6nliches Wachstum."), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
       lineHeight: 1.8,
@@ -2637,7 +2637,7 @@ function HomeScreen({
   }, /*#__PURE__*/React.createElement(SectionHeading, {
     align: "center",
     label: "Gr\xFCnderteam",
-    title: "Die Menschen hinter der MBS"
+    title: "Die Menschen hinter dem ICC"
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
@@ -2683,8 +2683,8 @@ function HomeScreen({
     key: e.id,
     onClick: () => openEvent(e.id),
     style: {
-      background: 'var(--mbs-on-navy-fill)',
-      border: '1px solid var(--mbs-on-navy-fill-hi)',
+      background: 'var(--mbs-on-dark-fill)',
+      border: '1px solid var(--mbs-on-dark-fill-hi)',
       borderRadius: 'var(--mbs-r)',
       padding: '28px',
       cursor: 'pointer'
@@ -2698,8 +2698,8 @@ function HomeScreen({
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: 'var(--mbs-gold)',
-      color: 'var(--mbs-navy)',
+      background: 'var(--mbs-accent)',
+      color: 'var(--mbs-primary)',
       padding: '8px 12px',
       borderRadius: 'var(--mbs-r-sm)',
       textAlign: 'center',
@@ -2723,7 +2723,7 @@ function HomeScreen({
       fontWeight: 600,
       letterSpacing: '1px',
       textTransform: 'uppercase',
-      color: 'var(--mbs-gold)'
+      color: 'var(--mbs-accent)'
     }
   }, e.tag)), /*#__PURE__*/React.createElement("h3", {
     style: {
@@ -2736,7 +2736,7 @@ function HomeScreen({
   }, e.title), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '13px',
-      color: 'var(--mbs-on-navy-70)',
+      color: 'var(--mbs-on-dark-70)',
       lineHeight: 1.6,
       margin: '0 0 14px'
     }
@@ -2745,7 +2745,7 @@ function HomeScreen({
       display: 'flex',
       gap: '12px',
       fontSize: '11px',
-      color: 'var(--mbs-on-navy-50)'
+      color: 'var(--mbs-on-dark-50)'
     }
   }, /*#__PURE__*/React.createElement("span", {
     style: {
@@ -2863,7 +2863,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -2884,7 +2884,7 @@ function MembershipScreen({
   }), /*#__PURE__*/React.createElement(Section, null, /*#__PURE__*/React.createElement(SectionHeading, {
     label: "Wie es funktioniert",
     title: "Bewerbungsprozess",
-    desc: "Die MBS steht in erster Linie Studierenden wirtschaftlicher Studieng\xE4nge offen. Studierende anderer Fachrichtungen k\xF6nnen nach individueller Abstimmung ebenfalls aufgenommen werden."
+    desc: "Der ICC steht in erster Linie Studierenden wirtschaftlicher Studieng\xE4nge offen. Studierende anderer Fachrichtungen k\xF6nnen nach individueller Abstimmung ebenfalls aufgenommen werden."
   }), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
@@ -2902,8 +2902,8 @@ function MembershipScreen({
       textAlign: 'center',
       padding: '36px',
       borderRadius: 'var(--mbs-r)',
-      background: 'var(--mbs-gold-dim)',
-      border: '1px solid var(--mbs-gold-border)'
+      background: 'var(--mbs-accent-dim)',
+      border: '1px solid var(--mbs-accent-border)'
     }
   }, /*#__PURE__*/React.createElement("p", {
     style: {
@@ -2981,7 +2981,7 @@ const Section = ({
   style
 }) => /*#__PURE__*/React.createElement("div", {
   style: {
-    background: tone === 'alt' ? 'var(--mbs-off)' : tone === 'navy' ? 'var(--mbs-navy)' : 'var(--mbs-white)',
+    background: tone === 'alt' ? 'var(--mbs-cream)' : tone === 'navy' ? 'var(--mbs-primary)' : 'var(--mbs-white)',
     borderTop: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     borderBottom: tone === 'alt' ? '1px solid var(--mbs-border)' : undefined,
     ...style
@@ -3019,12 +3019,12 @@ function PartnersScreen({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'var(--mbs-off)',
+      background: 'var(--mbs-cream)',
       fontSize: '10px',
       fontWeight: 600,
       letterSpacing: '2px',
       textTransform: 'uppercase',
-      color: 'var(--mbs-gray-light)'
+      color: 'var(--mbs-muted)'
     }
   }, "Partnerlogo"))), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -3032,7 +3032,7 @@ function PartnersScreen({
       textAlign: 'center',
       padding: '48px',
       borderRadius: 'var(--mbs-r-lg)',
-      background: 'var(--mbs-navy)'
+      background: 'var(--mbs-primary)'
     }
   }, /*#__PURE__*/React.createElement("h3", {
     style: {
@@ -3044,7 +3044,7 @@ function PartnersScreen({
   }, "Partner werden"), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '14px',
-      color: 'var(--mbs-on-navy-50)',
+      color: 'var(--mbs-on-dark-50)',
       lineHeight: 1.7,
       maxWidth: '460px',
       margin: '0 auto 24px'
@@ -3117,11 +3117,11 @@ window.MBS_DATA = {
   values: [{
     icon: '🚀',
     title: 'Ambition',
-    text: 'Unser Ziel ist es, die Munich Business Society zur festen Institution an der Hochschule Fresenius zu machen – eine Brücke zwischen akademischer Theorie und beruflicher Praxis.'
+    text: 'Unser Ziel ist es, den Isar Case Club zur festen Institution an der Hochschule Fresenius zu machen – eine Brücke zwischen akademischer Theorie und beruflicher Praxis.'
   }, {
     icon: '🤝',
     title: 'Gemeinschaft',
-    text: 'Bei der MBS steht der Mensch im Mittelpunkt: Wir schaffen einen Ort, an dem Ideen entstehen, Freundschaften wachsen und echte Karrierechancen eröffnet werden.'
+    text: 'Beim ICC steht der Mensch im Mittelpunkt: Wir schaffen einen Ort, an dem Ideen entstehen, Freundschaften wachsen und echte Karrierechancen eröffnet werden.'
   }, {
     icon: '⚖️',
     title: 'Verantwortung',
@@ -3154,11 +3154,11 @@ window.MBS_DATA = {
     month: 'Mai',
     tag: 'Workshop',
     title: 'Launch-Event & Kick-Off',
-    teaser: 'Unser offizielles Launch-Event. Lernt die Gründer kennen, erfahrt mehr über die MBS und vernetzt euch mit anderen Studierenden.',
+    teaser: 'Unser offizielles Launch-Event. Lernt die Gründer kennen, erfahrt mehr über den ICC und vernetzt euch mit anderen Studierenden.',
     location: 'Campus München',
     time: '18:00 Uhr',
-    about: 'Das offizielle Launch-Event der Munich Business Society markiert den Beginn einer neuen Ära studentischer Business-Kultur an der Hochschule Fresenius München. An diesem Abend stellen wir unsere Vision, unsere Werte und unser Programm für das kommende Semester vor.',
-    expect: 'Eine inspirierende Keynote der Gründer über die Entstehung und Zukunft der MBS, eine offene Q&A-Runde, interaktive Networking-Sessions mit Gleichgesinnten und ein erstes Kennenlernen der Community bei Getränken und Snacks.',
+    about: 'Das offizielle Launch-Event des Isar Case Clubs markiert den Beginn einer neuen Ära studentischer Business-Kultur an der Hochschule Fresenius München. An diesem Abend stellen wir unsere Vision, unsere Werte und unser Programm für das kommende Semester vor.',
+    expect: 'Eine inspirierende Keynote der Gründer über die Entstehung und Zukunft des ICC, eine offene Q&A-Runde, interaktive Networking-Sessions mit Gleichgesinnten und ein erstes Kennenlernen der Community bei Getränken und Snacks.',
     audience: 'Alle Studierenden der Hochschule Fresenius München, die sich für Wirtschaft, Karriereentwicklung und eine aktive Campus-Community interessieren.',
     capacity: 'Begrenzt auf 60 Plätze',
     price: 'Kostenlos',
@@ -3176,7 +3176,7 @@ window.MBS_DATA = {
     expect: 'Ein 45-minütiger Impulsvortrag über Karrierepfade im Consulting, gefolgt von einer interaktiven Fragerunde.',
     audience: 'Studierende, die eine Karriere in der Unternehmensberatung anstreben oder sich für strategisches Denken und Problemlösung interessieren.',
     capacity: 'Begrenzt auf 40 Plätze',
-    price: 'Kostenlos für MBS-Mitglieder',
+    price: 'Kostenlos für ICC-Mitglieder',
     date: '29. Mai 2026'
   }, {
     id: 'networking',
@@ -3187,11 +3187,11 @@ window.MBS_DATA = {
     teaser: 'Lockeres Networking mit Mitgliedern und Branchenprofis in entspannter Atmosphäre.',
     location: 'München',
     time: '19:00 Uhr',
-    about: 'Unser erster Networking-Abend bringt MBS-Mitglieder, Alumni und Branchenprofis in einer entspannten Atmosphäre zusammen.',
+    about: 'Unser erster Networking-Abend bringt ICC-Mitglieder, Alumni und Branchenprofis in einer entspannten Atmosphäre zusammen.',
     expect: 'Ein lockerer Abend mit strukturierten Networking-Runden, informellen Gesprächen und der Möglichkeit, Kontakte zu Profis aus verschiedenen Branchen zu knüpfen.',
-    audience: 'Aktive MBS-Mitglieder und eingeladene Gäste aus der Wirtschaft.',
+    audience: 'Aktive ICC-Mitglieder und eingeladene Gäste aus der Wirtschaft.',
     capacity: 'Begrenzt auf 50 Plätze',
-    price: 'Kostenlos für MBS-Mitglieder',
+    price: 'Kostenlos für ICC-Mitglieder',
     date: '12. Juni 2026'
   }, {
     id: 'cv',
@@ -3206,7 +3206,7 @@ window.MBS_DATA = {
     expect: 'Hands-on-Sessions zu CV-Optimierung und Anschreiben, eine Mock-Interview-Runde mit individuellem Feedback, Best Practices für LinkedIn-Profile.',
     audience: 'Alle Studierenden, die sich auf Praktika, Werkstudentenstellen oder den Berufseinstieg vorbereiten möchten.',
     capacity: 'Begrenzt auf 30 Plätze',
-    price: 'Kostenlos für MBS-Mitglieder',
+    price: 'Kostenlos für ICC-Mitglieder',
     date: '26. Juni 2026'
   }],
   profiles: [{
@@ -3240,14 +3240,14 @@ window.MBS_DATA = {
     text: 'Werde Teil der Community, besuche Events und wachse mit uns.'
   }],
   faq: [{
-    q: 'Wer kann sich bei der MBS bewerben?',
-    a: 'Die MBS steht in erster Linie Studierenden wirtschaftlicher Studiengänge an der Hochschule Fresenius München offen, darunter IBM, BWL, Wirtschaftspsychologie, Wirtschaftsrecht, Immobilienwirtschaft und Sportmanagement. Studierende anderer Fachrichtungen können nach individueller Abstimmung ebenfalls aufgenommen werden.'
+    q: 'Wer kann sich beim ICC bewerben?',
+    a: 'Der ICC steht in erster Linie Studierenden wirtschaftlicher Studiengänge an der Hochschule Fresenius München offen, darunter IBM, BWL, Wirtschaftspsychologie, Wirtschaftsrecht, Immobilienwirtschaft und Sportmanagement. Studierende anderer Fachrichtungen können nach individueller Abstimmung ebenfalls aufgenommen werden.'
   }, {
     q: 'Wann finden die Bewerbungsphasen statt?',
     a: 'Wir nehmen neue Mitglieder in vierteljährlichen Aufnahmephasen auf (Q1, Q2, Q3, Q4). Die genauen Termine werden rechtzeitig auf unserer Website und über unsere Social-Media-Kanäle bekannt gegeben.'
   }, {
     q: 'Kostet die Mitgliedschaft etwas?',
-    a: 'Die MBS ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an. Unsere Veranstaltungen und Programme werden durch universitäre Fördermittel, Unternehmenspartnerschaften und externe Förderungen finanziert.'
+    a: 'Der ICC ist eine Non-Profit-Initiative. Aktuell fallen keine Mitgliedsbeiträge an. Unsere Veranstaltungen und Programme werden durch universitäre Fördermittel, Unternehmenspartnerschaften und externe Förderungen finanziert.'
   }, {
     q: 'Muss ich an jedem Event teilnehmen?',
     a: 'Nein, wir erwarten keine Teilnahme an allen Events. Wir setzen jedoch auf eine Mindestanwesenheit von zwei Veranstaltungen pro Semester, um sicherzustellen, dass die Community aktiv und lebendig bleibt.'

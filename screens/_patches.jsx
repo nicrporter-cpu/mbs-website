@@ -1,4 +1,4 @@
-/* MBS site patches — loaded ahead of every screen, patches the design system in place.
+/* ICC site patches — loaded ahead of every screen, patches the design system in place.
  *
  * The vendored bundle in design-system/_ds_bundle.js is generated output and gets
  * overwritten wholesale by a design-system refresh. Rather than edit it, this file
@@ -99,7 +99,7 @@ function LangSwitch({ lang, setLang, ui }) {
   );
 }
 
-function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Business Society', lang = 'en', setLang, ui = {}, style }) {
+function SiteHeader({ links = [], active, logoSrc, logoShortSrc, applyLabel = 'Join ICC', lang = 'en', setLang, ui = {}, style }) {
   const [open, setOpen] = React.useState(false);
   const toggleRef = React.useRef(null);
   const href = id => (R && R[id]) || '#';
@@ -123,8 +123,12 @@ function SiteHeader({ links = [], active, logoSrc, applyLabel = 'Join Munich Bus
 
   return (
     <nav className="mbs-nav" style={style} aria-label={ui.home ? undefined : 'Main navigation'}>
-      <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Munich Business Society, home'}>
-        <img src={logoSrc} alt="" width="204" height="92" />
+      <a className="mbs-nav-brand" href={href('home')} aria-label={ui.home || 'Isar Case Club, home'}>
+        {/* Main logo (ICC | ISAR CASE CLUB); the short ICC mark where the bar is narrow. */}
+        <picture>
+          {logoShortSrc && <source media="(max-width: 600px)" srcSet={logoShortSrc} width="232" height="100" />}
+          <img src={logoSrc} alt="" width="270" height="100" />
+        </picture>
       </a>
 
       <div className="mbs-nav-right">
@@ -166,9 +170,9 @@ function SocialTile({ item }) {
   const tile = {
     width: '40px', height: '40px', borderRadius: 'var(--mbs-r-sm)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    background: over ? 'var(--mbs-gold-tile)' : 'var(--mbs-on-navy-fill-hi)',
-    border: '1px solid ' + (over ? 'var(--mbs-gold-tile-border)' : 'var(--mbs-on-navy-border)'),
-    color: over ? 'var(--mbs-gold-on-navy)' : 'var(--mbs-on-navy-50)',
+    background: over ? 'var(--mbs-accent-tile)' : 'var(--mbs-on-dark-fill-hi)',
+    border: '1px solid ' + (over ? 'var(--mbs-accent-tile-border)' : 'var(--mbs-on-dark-border)'),
+    color: over ? 'var(--mbs-accent-on-dark)' : 'var(--mbs-on-dark-50)',
     textDecoration: 'none', transition: 'all var(--mbs-dur) var(--mbs-ease)'
   };
   if (!item.href) {
@@ -242,10 +246,10 @@ function Newsletter({ nl = {} }) {
     <div className="mbs-footer-news" id="newsletter">
       <div>
         <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '18px', fontWeight: 600, color: 'var(--mbs-white)', margin: '0 0 6px' }}>{nl.h}</h2>
-        <p style={{ fontSize: '13px', color: 'var(--mbs-on-navy-50)', lineHeight: 1.6, margin: 0, maxWidth: '420px' }}>{nl.body}</p>
+        <p style={{ fontSize: '13px', color: 'var(--mbs-on-dark-50)', lineHeight: 1.6, margin: 0, maxWidth: '420px' }}>{nl.body}</p>
       </div>
       {done ? (
-        <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-gold-on-navy-fill)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
+        <p ref={doneRef} tabIndex={-1} role="status" className="mbs-status" style={{ fontSize: '13px', color: 'var(--mbs-accent-on-dark)', margin: 0, alignSelf: 'center' }}>{nl.done}</p>
       ) : (
         <form ref={formRef} onSubmit={onSubmit} noValidate className="mbs-news-form">
           {/* Optional name, stored with the confirmed signup (worker/src/newsletter.js). */}
@@ -253,7 +257,7 @@ function Newsletter({ nl = {} }) {
           <input id={nameId} name="news_name" type="text" maxLength={100} autoComplete="name" placeholder={nl.namePlaceholder}
             className="mbs-news-input mbs-news-name" />
           <label htmlFor={id} className="mbs-sr">{nl.srEmail}</label>
-          <input id={id} name="news_email" type="email" maxLength={254} inputMode="email" placeholder={nl.placeholder}
+          <input id={id} name="news_email" type="email" maxLength={254} inputMode="email" autoComplete="email" placeholder={nl.placeholder}
             aria-invalid={error ? 'true' : undefined} aria-describedby={error ? id + '-err' : undefined}
             className="mbs-news-input" />
           {/* Honeypot — see worker/src/lib/spam.js. */}
@@ -270,7 +274,7 @@ function Newsletter({ nl = {} }) {
             onChange={() => setConsentError(null)}
             aria-invalid={consentError ? 'true' : undefined}
             aria-describedby={consentError ? consentId + '-err' : undefined}
-            style={{ flexBasis: '100%', alignItems: 'flex-start', fontSize: '12px', lineHeight: 1.5, color: 'var(--mbs-on-navy-50)' }}
+            style={{ flexBasis: '100%', alignItems: 'flex-start', fontSize: '12px', lineHeight: 1.5, color: 'var(--mbs-on-dark-50)' }}
             label={<span>{nl.consent}<a href={R.datenschutz} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>{nl.consentLink}</a>{nl.consentEnd}</span>} />
           {consentError && <span id={consentId + '-err'} role="alert" className="mbs-news-err">{consentError}</span>}
           <button type="submit" className="mbs-nav-cta mbs-news-btn" disabled={submitting}>{submitting ? (nl.sending || nl.btn) : nl.btn}</button>
@@ -291,10 +295,10 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
           return (
             <li key={it.label}>
               {h ? (
-                <a href={h} style={{ fontSize: '13px', color: 'var(--mbs-on-navy-50)', textDecoration: 'none' }}
+                <a href={h} style={{ fontSize: '13px', color: 'var(--mbs-on-dark-50)', textDecoration: 'none' }}
                   {...(/^https?:/.test(h) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{it.label}</a>
               ) : (
-                <span title={it.label + ', ' + inPrep} style={{ fontSize: '13px', color: 'var(--mbs-on-navy-35)', cursor: 'default' }}>
+                <span title={it.label + ', ' + inPrep} style={{ fontSize: '13px', color: 'var(--mbs-on-dark-35)', cursor: 'default' }}>
                   {it.label} <span style={{ fontSize: '10px' }}>({inPrep})</span>
                 </span>
               )}
@@ -307,19 +311,17 @@ function FooterCol({ col, inPrep = 'in preparation' }) {
 }
 
 function SiteFooter({
-  descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
-  copyright = '© 2026 Munich Business Society', tagline = 'Every campus. One network.', style
+  logoSrc, logoAlt = '', descriptor = '', columns = [], social = [], newsletter = {}, inPrep = 'in preparation',
+  copyright = '© 2026 ICC', tagline = 'The case club for every Munich university.', style
 }) {
   return (
-    <footer data-on-navy="" style={{ background: 'var(--mbs-navy)', borderTop: '1px solid var(--mbs-on-navy-border)', ...style }}>
+    <footer data-on-navy="" style={{ background: 'var(--mbs-primary)', borderTop: '1px solid var(--mbs-on-dark-border)', ...style }}>
       <div className="mbs-footer-inner">
         <div className="mbs-footer-top">
           <div>
-            <div style={{
-              fontFamily: 'var(--mbs-font-serif)', fontSize: '14px', fontWeight: 'var(--mbs-fw-bold)',
-              color: 'var(--mbs-white)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '8px'
-            }}>Munich Business <span style={{ color: 'var(--mbs-gold-on-navy)' }}>Society</span></div>
-            <p style={{ fontSize: '12px', color: 'var(--mbs-on-navy-35)', lineHeight: 1.6, maxWidth: '320px', margin: 0 }}>{descriptor}</p>
+            {logoSrc && <img src={logoSrc} alt={logoAlt} width="151" height="56"
+              style={{ display: 'block', height: '56px', width: 'auto', marginBottom: '16px' }} />}
+            <p style={{ fontSize: '12px', color: 'var(--mbs-on-dark-35)', lineHeight: 1.6, maxWidth: '320px', margin: 0 }}>{descriptor}</p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
             {social.map(s => <SocialTile key={s.label} item={s} />)}
@@ -334,11 +336,11 @@ function SiteFooter({
 
         <Newsletter nl={newsletter} />
 
-        <div style={{ height: '1px', background: 'var(--mbs-on-navy-border)', margin: '32px 0 24px' }} />
+        <div style={{ height: '1px', background: 'var(--mbs-on-dark-border)', margin: '32px 0 24px' }} />
 
         <div className="mbs-footer-bottom">
-          <span style={{ fontSize: '11px', color: 'var(--mbs-on-navy-25)' }}>{copyright}</span>
-          <span style={{ fontSize: '11px', color: 'var(--mbs-gold-on-navy)', letterSpacing: '.3px' }}>{tagline}</span>
+          <span style={{ fontSize: '11px', color: 'var(--mbs-on-dark-25)' }}>{copyright}</span>
+          <span style={{ fontSize: '11px', color: 'var(--mbs-accent-on-dark)', letterSpacing: '.3px' }}>{tagline}</span>
         </div>
       </div>
     </footer>
@@ -363,7 +365,7 @@ function PageHeader({ title, subtitle, height = 300, imageSrc, style }) {
           color: 'var(--mbs-white)', letterSpacing: 'var(--mbs-tr-title)', margin: '0 0 10px'
         }}>{title}</h1>
         {subtitle && <p style={{
-          fontSize: 'var(--mbs-fs-body)', color: 'var(--mbs-on-navy-50)',
+          fontSize: 'var(--mbs-fs-body)', color: 'var(--mbs-on-dark-50)',
           maxWidth: '480px', margin: '0 auto', lineHeight: 'var(--mbs-lh-body)'
         }}>{subtitle}</p>}
       </div>
@@ -419,7 +421,7 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
   return (
     <div onClick={e => { if (e.target === e.currentTarget && onClose) onClose(); }}
       style={{
-        position: 'absolute', inset: 0, background: 'var(--mbs-scrim-navy)',
+        position: 'absolute', inset: 0, background: 'var(--mbs-scrim)',
         backdropFilter: 'var(--mbs-blur-scrim)', display: 'flex', alignItems: 'center',
         justifyContent: 'center', padding: '24px', zIndex: 200
       }}>
@@ -429,21 +431,21 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
           width: '100%', maxHeight: '90%', overflowY: 'auto', boxShadow: 'var(--mbs-sh-xl)', ...style
         }}>
         <div style={{
-          background: 'var(--mbs-navy)', padding: '32px 36px',
+          background: 'var(--mbs-primary)', padding: '32px 36px',
           borderRadius: 'var(--mbs-r-lg) var(--mbs-r-lg) 0 0', position: 'relative'
         }} data-on-navy="">
           {onClose && (
             <button type="button" onClick={onClose} aria-label={closeLabel} style={{
               position: 'absolute', top: '16px', right: '16px', width: '36px', height: '36px',
-              borderRadius: '50%', background: 'rgba(255,255,255,.12)', border: 'none',
-              color: 'var(--mbs-on-navy-70)', cursor: 'pointer',
+              borderRadius: '50%', background: 'var(--mbs-on-dark-control)', border: 'none',
+              color: 'var(--mbs-on-dark-70)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}><Icon name="close" size="18px" /></button>
           )}
           {tag && <span style={{
             display: 'inline-block', fontSize: 'var(--mbs-fs-badge)', fontWeight: 'var(--mbs-fw-semibold)',
-            letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase', color: 'var(--mbs-navy)',
-            background: 'var(--mbs-gold-surface)', padding: '4px 12px',
+            letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase', color: 'var(--mbs-primary)',
+            background: 'var(--mbs-accent-surface)', padding: '4px 12px',
             borderRadius: 'var(--mbs-r-pill)', marginBottom: '14px'
           }}>{tag}</span>}
           <h2 id={titleId} style={{
@@ -452,7 +454,7 @@ function Modal({ open = true, tag, title, meta = [], children, footer, onClose, 
           }}>{title}</h2>
           {meta.length > 0 && <div style={{
             display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: 'var(--mbs-fs-ui)',
-            color: 'var(--mbs-on-navy-50)', marginTop: '12px'
+            color: 'var(--mbs-on-dark-50)', marginTop: '12px'
           }}>{meta.map((m, i) => <span key={i}>{m}</span>)}</div>}
         </div>
         <div style={{ padding: '32px 36px' }}>
@@ -487,7 +489,7 @@ function Field({ label, children, help, error, required, htmlFor, style }) {
       {label && (
         <label htmlFor={id} style={{
           fontSize: '13.5px', fontWeight: 'var(--mbs-fw-semibold)', lineHeight: 1.4,
-          color: 'var(--mbs-navy)'
+          color: 'var(--mbs-primary)'
         }}>
           {label}
           {required && <span aria-hidden="true" style={{ color: 'var(--mbs-danger)', marginLeft: '4px' }}>*</span>}
@@ -496,7 +498,7 @@ function Field({ label, children, help, error, required, htmlFor, style }) {
       {control}
       {(error || help) && (
         <span id={msgId} role={error ? 'alert' : undefined}
-          style={{ fontSize: '12px', color: error ? 'var(--mbs-danger)' : 'var(--mbs-gray)' }}>
+          style={{ fontSize: '12px', color: error ? 'var(--mbs-danger)' : 'var(--mbs-secondary)' }}>
           {error || help}
         </span>
       )}
@@ -523,15 +525,15 @@ function SectionHeading({ label, title, desc, divider = true, tone = 'light', al
         fontFamily: 'var(--mbs-font-serif)', fontSize: 'var(--mbs-fs-h2)',
         fontWeight: 'var(--mbs-fw-bold)', lineHeight: 'var(--mbs-lh-title)',
         letterSpacing: 'var(--mbs-tr-title)', margin: 0,
-        color: light ? 'var(--mbs-navy)' : 'var(--mbs-white)'
+        color: light ? 'var(--mbs-primary)' : 'var(--mbs-white)'
       }}>{heading}</h2>}
       {divider && <div style={{
-        width: 'var(--mbs-divider-w)', height: '2px', background: 'var(--mbs-gold)',
+        width: 'var(--mbs-divider-w)', height: '2px', background: 'var(--mbs-accent)',
         borderRadius: '2px', margin: center ? '18px auto 28px' : '18px 0 28px'
       }} />}
       {desc && <p style={{
         fontSize: 'var(--mbs-fs-body)', lineHeight: 'var(--mbs-lh-prose)', maxWidth: '560px',
-        margin: center ? '0 auto' : 0, color: light ? 'var(--mbs-gray)' : 'var(--mbs-on-navy-50)'
+        margin: center ? '0 auto' : 0, color: light ? 'var(--mbs-secondary)' : 'var(--mbs-on-dark-50)'
       }}>{desc}</p>}
     </div>
   );
@@ -548,18 +550,18 @@ const BTN_SIZES = {
   lg: { padding: '15px 34px', fontSize: '14px' }
 };
 const BTN_VARIANTS = {
-  gold: { background: 'var(--mbs-gold-surface)', color: 'var(--mbs-navy)', borderColor: 'transparent' },
-  navy: { background: 'var(--mbs-navy)', color: 'var(--mbs-white)', borderColor: 'transparent' },
-  outline: { background: 'transparent', color: 'var(--mbs-navy)', borderColor: 'var(--mbs-border)' },
-  ghost: { background: 'transparent', color: 'var(--mbs-gray)', borderColor: 'transparent' },
-  onNavy: { background: 'var(--mbs-on-navy-fill-hi)', color: 'var(--mbs-on-navy-70)', borderColor: 'var(--mbs-on-navy-border)' }
+  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary)', borderColor: 'transparent' },
+  navy: { background: 'var(--mbs-primary)', color: 'var(--mbs-white)', borderColor: 'transparent' },
+  outline: { background: 'transparent', color: 'var(--mbs-primary)', borderColor: 'var(--mbs-border)' },
+  ghost: { background: 'transparent', color: 'var(--mbs-secondary)', borderColor: 'transparent' },
+  onNavy: { background: 'var(--mbs-on-dark-fill-hi)', color: 'var(--mbs-on-dark-70)', borderColor: 'var(--mbs-on-dark-border)' }
 };
 const BTN_HOVER = {
-  gold: { background: 'var(--mbs-gold-pale)' }, /* brand gold under navy text was 4.00:1 */
-  navy: { background: 'var(--mbs-navy-mid)' },
-  outline: { borderColor: 'var(--mbs-gold)', color: 'var(--mbs-gold-text)' },
-  ghost: { color: 'var(--mbs-navy)' },
-  onNavy: { borderColor: 'var(--mbs-gold-border)', color: 'var(--mbs-white)' }
+  gold: { background: 'var(--mbs-accent-light)' }, /* brand gold under navy text was 4.00:1 */
+  navy: { background: 'var(--mbs-primary-hover)' },
+  outline: { borderColor: 'var(--mbs-accent)', color: 'var(--mbs-accent-text)' },
+  ghost: { color: 'var(--mbs-primary)' },
+  onNavy: { borderColor: 'var(--mbs-accent-border)', color: 'var(--mbs-white)' }
 };
 
 function Button({ children, variant = 'gold', size = 'md', href, block, disabled, onClick, type, style, ...rest }) {
@@ -606,13 +608,13 @@ function Card({ children, tone = 'light', hover = true, accent, padding = '28px'
   const base = {
     position: 'relative',
     overflow: accent ? 'hidden' : undefined,
-    background: dark ? (lit ? 'var(--mbs-navy-mid)' : 'var(--mbs-navy)') : 'var(--mbs-surface-card)',
+    background: dark ? (lit ? 'var(--mbs-primary-hover)' : 'var(--mbs-primary)') : 'var(--mbs-surface-card)',
     borderWidth: '1px', borderStyle: 'solid',
-    borderColor: dark ? 'transparent' : (lit ? 'var(--mbs-gold-border)' : 'var(--mbs-border)'),
+    borderColor: dark ? 'transparent' : (lit ? 'var(--mbs-accent-border)' : 'var(--mbs-border)'),
     borderRadius: 'var(--mbs-r)',
     padding,
     boxShadow: dark ? 'var(--mbs-sh-sm)' : (lit ? 'var(--mbs-sh-md)' : 'var(--mbs-sh-xs)'),
-    color: dark ? 'var(--mbs-on-navy-50)' : undefined,
+    color: dark ? 'var(--mbs-on-dark-50)' : undefined,
     transition: 'all var(--mbs-dur-slow) var(--mbs-ease)',
     cursor: onClick ? 'pointer' : undefined,
     transform: (!dark && !accent && lit) ? 'translateY(var(--mbs-lift-card))' : 'none',
@@ -623,7 +625,7 @@ function Card({ children, tone = 'light', hover = true, accent, padding = '28px'
       onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)} {...rest}>
       {accent && <span style={{
         position: 'absolute', top: 0, left: 0, width: '3px', height: '100%',
-        transform: over ? 'scaleY(1)' : 'scaleY(0)', transformOrigin: 'top', background: 'var(--mbs-gold)',
+        transform: over ? 'scaleY(1)' : 'scaleY(0)', transformOrigin: 'top', background: 'var(--mbs-accent)',
         borderRadius: '0 0 2px 2px', transition: 'transform var(--mbs-dur-slow) var(--mbs-ease)'
       }} />}
       {children}
@@ -636,12 +638,12 @@ function Card({ children, tone = 'light', hover = true, accent, padding = '28px'
    surface gold. Status chips keep their hues via the lifted --mbs-ok / --mbs-warn. */
 
 const BADGE_VARIANTS = {
-  tag: { background: 'var(--mbs-navy)', color: 'var(--mbs-gold-on-navy)' },
-  gold: { background: 'var(--mbs-gold-surface)', color: 'var(--mbs-navy)' },
-  goldSoft: { background: 'var(--mbs-gold-soft)', color: 'var(--mbs-gold-text)', border: '1px solid var(--mbs-gold-border)' },
-  navy: { background: 'var(--mbs-navy)', color: 'var(--mbs-white)' },
-  neutral: { background: 'var(--mbs-off)', color: 'var(--mbs-gray)' },
-  outline: { background: 'transparent', color: 'var(--mbs-gray)', border: '1px solid var(--mbs-border)' },
+  tag: { background: 'var(--mbs-primary)', color: 'var(--mbs-accent-on-dark)' },
+  gold: { background: 'var(--mbs-accent-surface)', color: 'var(--mbs-primary)' },
+  goldSoft: { background: 'var(--mbs-accent-soft)', color: 'var(--mbs-accent-text)', border: '1px solid var(--mbs-accent-border)' },
+  navy: { background: 'var(--mbs-primary)', color: 'var(--mbs-white)' },
+  neutral: { background: 'var(--mbs-cream)', color: 'var(--mbs-secondary)' },
+  outline: { background: 'transparent', color: 'var(--mbs-secondary)', border: '1px solid var(--mbs-border)' },
   ok: { background: 'var(--mbs-ok-bg)', color: 'var(--mbs-ok)' },
   warn: { background: 'var(--mbs-warn-bg)', color: 'var(--mbs-warn)' },
   info: { background: 'var(--mbs-info-bg)', color: 'var(--mbs-info)' },
@@ -672,20 +674,20 @@ function PrincipleCard({ icon, title, children, style }) {
   return (
     <div data-on-navy="" onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)} style={{
       display: 'flex', gap: '14px', alignItems: 'flex-start', padding: '18px',
-      borderRadius: 'var(--mbs-r)', background: over ? 'var(--mbs-navy-mid)' : 'var(--mbs-navy)',
+      borderRadius: 'var(--mbs-r)', background: over ? 'var(--mbs-primary-hover)' : 'var(--mbs-primary)',
       boxShadow: 'var(--mbs-sh-sm)', transition: 'background var(--mbs-dur) var(--mbs-ease)', ...style
     }}>
       <div style={{
-        width: '32px', height: '32px', borderRadius: 'var(--mbs-r-sm)', background: 'var(--mbs-gold-tile)',
-        border: '1px solid var(--mbs-gold-tile-border)', display: 'flex', alignItems: 'center',
-        justifyContent: 'center', flexShrink: 0, fontSize: '14px', color: 'var(--mbs-gold-on-navy)'
+        width: '32px', height: '32px', borderRadius: 'var(--mbs-r-sm)', background: 'var(--mbs-accent-tile)',
+        border: '1px solid var(--mbs-accent-tile-border)', display: 'flex', alignItems: 'center',
+        justifyContent: 'center', flexShrink: 0, fontSize: '14px', color: 'var(--mbs-accent-on-dark)'
       }}>{icon}</div>
       <div>
         <h3 style={{
           fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-ui)',
           fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-white)', margin: '0 0 3px'
         }}>{title}</h3>
-        <p style={{ fontSize: 'var(--mbs-fs-meta)', color: 'var(--mbs-on-navy-50)', lineHeight: 'var(--mbs-lh-tight)', margin: 0 }}>{children}</p>
+        <p style={{ fontSize: 'var(--mbs-fs-meta)', color: 'var(--mbs-on-dark-50)', lineHeight: 'var(--mbs-lh-tight)', margin: 0 }}>{children}</p>
       </div>
     </div>
   );
@@ -694,21 +696,21 @@ function PrincipleCard({ icon, title, children, style }) {
 function StepCard({ number, title, children, style }) {
   return (
     <div data-on-navy="" style={{
-      textAlign: 'center', padding: '32px 16px', background: 'var(--mbs-navy)',
-      border: '1px solid var(--mbs-navy)', borderRadius: 'var(--mbs-r)',
+      textAlign: 'center', padding: '32px 16px', background: 'var(--mbs-primary)',
+      border: '1px solid var(--mbs-primary)', borderRadius: 'var(--mbs-r)',
       boxShadow: 'var(--mbs-sh-sm)', ...style
     }}>
       <div className="mbs-tabular" style={{
         width: '48px', height: '48px', borderRadius: 'var(--mbs-r-sm)',
-        background: 'var(--mbs-gold-surface)', display: 'flex', alignItems: 'center',
+        background: 'var(--mbs-accent-surface)', display: 'flex', alignItems: 'center',
         justifyContent: 'center', margin: '0 auto 14px', fontFamily: 'var(--mbs-font-serif)',
-        fontSize: '18px', fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-navy)'
+        fontSize: '18px', fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-primary)'
       }}>{number}</div>
       <h3 style={{
         fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-ui)',
         fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-white)', margin: '0 0 6px'
       }}>{title}</h3>
-      <p style={{ fontSize: 'var(--mbs-fs-meta)', color: 'var(--mbs-on-navy-50)', lineHeight: 1.6, margin: 0 }}>{children}</p>
+      <p style={{ fontSize: 'var(--mbs-fs-meta)', color: 'var(--mbs-on-dark-50)', lineHeight: 1.6, margin: 0 }}>{children}</p>
     </div>
   );
 }
@@ -732,11 +734,11 @@ function FaqItem({ question, children, defaultOpen = false, style }) {
             justifyContent: 'space-between', alignItems: 'center', gap: '16px',
             background: 'transparent', border: 0, textAlign: 'left',
             fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-h4)',
-            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-navy)'
+            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-primary)'
           }}>
           {question}
           <Icon name="chevronDown" size="18px" style={{
-            color: 'var(--mbs-gold-text)', flexShrink: 0,
+            color: 'var(--mbs-accent-text)', flexShrink: 0,
             transform: open ? 'rotate(180deg)' : 'none',
             transition: 'transform var(--mbs-dur) var(--mbs-ease)'
           }} />
@@ -744,7 +746,7 @@ function FaqItem({ question, children, defaultOpen = false, style }) {
       </h3>
       {open && (
         <div id={id} style={{ padding: '0 24px 20px' }}>
-          <p style={{ fontSize: 'var(--mbs-fs-body-sm)', color: 'var(--mbs-gray)', lineHeight: 'var(--mbs-lh-prose)', margin: 0 }}>{children}</p>
+          <p style={{ fontSize: 'var(--mbs-fs-body-sm)', color: 'var(--mbs-secondary)', lineHeight: 'var(--mbs-lh-prose)', margin: 0 }}>{children}</p>
         </div>
       )}
     </div>
@@ -764,21 +766,21 @@ function Timeline({ items = [], style }) {
         <li key={i} style={{ position: 'relative', marginBottom: i === items.length - 1 ? 0 : '24px' }}>
           <span aria-hidden="true" style={{
             position: 'absolute', left: '-32px', top: '5px', width: '12px', height: '12px',
-            borderRadius: '50%', background: it.upcoming ? 'var(--mbs-white)' : 'var(--mbs-gold)',
+            borderRadius: '50%', background: it.upcoming ? 'var(--mbs-white)' : 'var(--mbs-accent)',
             border: it.upcoming ? '2px solid var(--mbs-border)' : 'none',
             boxShadow: '0 0 0 3px var(--mbs-white)'
           }} />
           <div style={{
             fontSize: 'var(--mbs-fs-label)', fontWeight: 'var(--mbs-fw-bold)',
             letterSpacing: 'var(--mbs-tr-badge)', textTransform: 'uppercase',
-            color: it.upcoming ? 'var(--mbs-gray-light)' : 'var(--mbs-gold-text)',
+            color: it.upcoming ? 'var(--mbs-muted)' : 'var(--mbs-accent-text)',
             marginBottom: '4px'
           }}>{it.date}</div>
           <h3 style={{
             fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-h4)',
-            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-navy)', margin: '0 0 4px'
+            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-primary)', margin: '0 0 4px'
           }}>{it.title}</h3>
-          {it.description && <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-gray)', lineHeight: 1.6, margin: 0 }}>{it.description}</p>}
+          {it.description && <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-secondary)', lineHeight: 1.6, margin: 0 }}>{it.description}</p>}
         </li>
       ))}
     </ol>
@@ -799,7 +801,7 @@ function EventListItem({ day, month, title, tag, status, children, location, tim
       onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)}
       style={{
         background: 'var(--mbs-white)',
-        border: '1px solid ' + (over ? 'var(--mbs-gold-tile-border)' : 'var(--mbs-border)'),
+        border: '1px solid ' + (over ? 'var(--mbs-accent-tile-border)' : 'var(--mbs-border)'),
         borderRadius: 'var(--mbs-r)', overflow: 'hidden', boxShadow: 'var(--mbs-sh-xs)',
         transition: 'all var(--mbs-dur-slow) var(--mbs-ease)', ...style
       }}>
@@ -811,7 +813,7 @@ function EventListItem({ day, month, title, tag, status, children, location, tim
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
           <h3 style={{
             fontFamily: 'var(--mbs-font-serif)', fontSize: 'var(--mbs-fs-card-title)',
-            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-navy)', margin: 0
+            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-primary)', margin: 0
           }}>
             {onClick
               ? <button type="button" className="mbs-rowcard-target" onClick={onClick}>{title}</button>
@@ -820,8 +822,8 @@ function EventListItem({ day, month, title, tag, status, children, location, tim
           {tag && <Badge variant="gold">{tag}</Badge>}
           {status && <Badge variant="tag">{status}</Badge>}
         </div>
-        <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-gray)', lineHeight: 1.6, margin: '0 0 8px' }}>{children}</p>
-        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--mbs-gray-light)' }}>
+        <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-secondary)', lineHeight: 1.6, margin: '0 0 8px' }}>{children}</p>
+        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--mbs-muted)' }}>
           {location && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><Icon name="pin" size="12px" />{location}</span>}
           {time && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><Icon name="clock" size="12px" />{time}</span>}
         </div>
@@ -841,9 +843,9 @@ function EventCard({ icon, title, children, tags = [], onClick, style }) {
       {icon && <div style={{ fontSize: '24px', marginBottom: '14px', lineHeight: 1 }}>{icon}</div>}
       <h3 style={{
         fontFamily: 'var(--mbs-font-serif)', fontSize: 'var(--mbs-fs-card-title)',
-        fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-navy)', margin: '0 0 8px'
+        fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-primary)', margin: '0 0 8px'
       }}>{title}</h3>
-      <p style={{ fontSize: 'var(--mbs-fs-card)', color: 'var(--mbs-gray)', lineHeight: 'var(--mbs-lh-body)', margin: 0 }}>{children}</p>
+      <p style={{ fontSize: 'var(--mbs-fs-card)', color: 'var(--mbs-secondary)', lineHeight: 'var(--mbs-lh-body)', margin: 0 }}>{children}</p>
       {tags.length > 0 && (
         <div style={{ display: 'flex', gap: '6px', marginTop: '14px', flexWrap: 'wrap' }}>
           {tags.map(t => <Badge key={t} variant="tag">{t}</Badge>)}
@@ -861,10 +863,10 @@ function Checkbox({ label, style, ...rest }) {
   return (
     <label style={{
       display: 'inline-flex', alignItems: 'center', gap: '10px', minHeight: '24px',
-      padding: '2px 0', fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-gray)',
+      padding: '2px 0', fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-secondary)',
       cursor: 'pointer', ...style
     }}>
-      <input type="checkbox" style={{ accentColor: 'var(--mbs-gold-text)', width: '18px', height: '18px', margin: 0, flexShrink: 0 }} {...rest} />
+      <input type="checkbox" style={{ accentColor: 'var(--mbs-accent-text)', width: '18px', height: '18px', margin: 0, flexShrink: 0 }} {...rest} />
       {label}
     </label>
   );
@@ -879,11 +881,11 @@ function StatTile({ value, label, tone = 'navy', style }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', ...style }}>
       <span className="mbs-tabular" style={{
         fontFamily: 'var(--mbs-font-serif)', fontWeight: 'var(--mbs-fw-bold)', fontSize: '40px',
-        lineHeight: 1, color: tone === 'gold' ? 'var(--mbs-gold-text)' : 'var(--mbs-navy)'
+        lineHeight: 1, color: tone === 'gold' ? 'var(--mbs-accent-text)' : 'var(--mbs-primary)'
       }}>{value}</span>
       <span style={{
         fontSize: 'var(--mbs-fs-label)', textTransform: 'uppercase', letterSpacing: '1.5px',
-        fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-gray)'
+        fontWeight: 'var(--mbs-fw-bold)', color: 'var(--mbs-secondary)'
       }}>{label}</span>
     </div>
   );
@@ -909,14 +911,14 @@ function MemberCard({ name, role, initials, description, photoSrc, photoStyle, s
     }}>
       <div style={{
         textAlign: 'center', borderRadius: 'var(--mbs-r)', background: 'var(--mbs-white)', overflow: 'hidden',
-        border: '1px solid ' + (over ? 'var(--mbs-gold-border)' : 'var(--mbs-border)'),
+        border: '1px solid ' + (over ? 'var(--mbs-accent-border)' : 'var(--mbs-border)'),
         boxShadow: over ? 'var(--mbs-sh-lg)' : 'var(--mbs-sh-xs)',
         transition: 'all var(--mbs-dur-slow) var(--mbs-ease)'
       }}>
         <div style={{
-          width: '100%', aspectRatio: photoSrc ? '4 / 5' : '1 / 1', background: photoSrc ? 'var(--mbs-white)' : 'var(--mbs-navy)', display: 'flex',
+          width: '100%', aspectRatio: photoSrc ? '4 / 5' : '1 / 1', background: photoSrc ? 'var(--mbs-white)' : 'var(--mbs-primary)', display: 'flex',
           flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px',
-          borderBottom: '3px solid var(--mbs-gold)', overflow: 'hidden', position: 'relative'
+          borderBottom: '3px solid var(--mbs-accent)', overflow: 'hidden', position: 'relative'
         }}>
           {photoSrc ? (
             <img src={window.MBS_URL ? window.MBS_URL(photoSrc) : photoSrc} alt={name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', ...photoStyle }} />
@@ -924,10 +926,10 @@ function MemberCard({ name, role, initials, description, photoSrc, photoStyle, s
             <React.Fragment>
               <span aria-hidden="true" style={{
                 fontFamily: 'var(--mbs-font-serif)', fontSize: '40px', fontWeight: 'var(--mbs-fw-bold)',
-                color: 'var(--mbs-gold-on-navy)', letterSpacing: '2px', opacity: .5
+                color: 'var(--mbs-accent-on-dark)', letterSpacing: '2px', opacity: .5
               }}>{initials}</span>
               <span style={{
-                fontSize: '10px', fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-on-navy-35)',
+                fontSize: '10px', fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-on-dark-35)',
                 letterSpacing: '2px', textTransform: 'uppercase'
               }}>Foto</span>
             </React.Fragment>
@@ -936,13 +938,13 @@ function MemberCard({ name, role, initials, description, photoSrc, photoStyle, s
         <div style={{ padding: '24px 20px 28px' }}>
           <h3 style={{
             fontFamily: 'var(--mbs-font-sans)', fontSize: 'var(--mbs-fs-h4)',
-            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-navy)', margin: '0 0 4px'
+            fontWeight: 'var(--mbs-fw-semibold)', color: 'var(--mbs-primary)', margin: '0 0 4px'
           }}>{name}</h3>
           <div style={{
-            fontSize: 'var(--mbs-fs-badge)', color: 'var(--mbs-gold-text)', fontWeight: 'var(--mbs-fw-bold)',
+            fontSize: 'var(--mbs-fs-badge)', color: 'var(--mbs-accent-text)', fontWeight: 'var(--mbs-fw-bold)',
             letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '10px'
           }}>{role}</div>
-          <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-gray)', lineHeight: 'var(--mbs-lh-tight)', margin: 0 }}>{description}</p>
+          <p style={{ fontSize: 'var(--mbs-fs-ui)', color: 'var(--mbs-secondary)', lineHeight: 'var(--mbs-lh-tight)', margin: 0 }}>{description}</p>
         </div>
       </div>
     </div>

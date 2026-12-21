@@ -76,7 +76,7 @@ function JoinScreen({ C }) {
           {sent ? (
             <Card padding="40px" hover={false} style={{ textAlign: 'center' }}>
               <div ref={successRef} tabIndex={-1} role="status" className="mbs-status">
-                <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
+                <div style={{ color: 'var(--mbs-accent-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
                 <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '22px', margin: '0 0 8px' }}>{J.successTitle}</h2>
                 <p style={{ fontSize: '14px', lineHeight: 1.8, maxWidth: '420px', margin: '0 auto 24px' }}>
                   {J.successA}
@@ -174,7 +174,7 @@ function JoinScreen({ C }) {
               <FormNote tone="alt">{J.note}</FormNote>
 
               {/* Information only: the legal basis is not consent, so nothing to tick. */}
-              <p style={{ fontSize: '13px', lineHeight: 1.7, color: 'var(--mbs-gray)', margin: '20px 0' }}>
+              <p style={{ fontSize: '13px', lineHeight: 1.7, color: 'var(--mbs-secondary)', margin: '20px 0' }}>
                 {J.privacy}<a href={ROUTES.datenschutz} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>{J.privacyLink}</a>{J.privacyEnd}
               </p>
               <Button variant="navy" block type="submit" disabled={submitting}>{submitting ? J.submitting : J.submit}</Button>

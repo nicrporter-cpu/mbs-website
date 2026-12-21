@@ -70,7 +70,7 @@ function NewsletterScreen({ C, mode = 'confirm' }) {
           <Card padding="40px" hover={false}>
             {finished ? (
               <div ref={statusRef} tabIndex={-1} role="status" className="mbs-status" style={{ textAlign: 'center' }}>
-                <div style={{ color: 'var(--mbs-gold-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
+                <div style={{ color: 'var(--mbs-accent-text)', marginBottom: '14px' }}><Icon name="check" size="34px" /></div>
                 <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '20px', margin: '0 0 8px' }}>
                   {unsubscribe ? P.unsubDoneTitle : P.confirmedTitle}
                 </h2>
@@ -103,7 +103,7 @@ function NewsletterScreen({ C, mode = 'confirm' }) {
                 )}
               </div>
             )}
-            <p style={{ marginTop: '20px', marginBottom: 0, fontSize: '12px', color: 'var(--mbs-gray)', textAlign: 'center' }}>
+            <p style={{ marginTop: '20px', marginBottom: 0, fontSize: '12px', color: 'var(--mbs-secondary)', textAlign: 'center' }}>
               {P.privacyNote}<a href={window.MBS_ROUTES.datenschutz} style={{ color: 'inherit', textDecoration: 'underline' }}>{P.privacyLink}</a>{P.privacyEnd}
             </p>
           </Card>

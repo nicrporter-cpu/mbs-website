@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the MBS website pages.
+"""Generate the Isar Case Club website pages.
 
 Each page is one HTML file that inlines the shared patch layer, exactly one screen
 from ../screens, and a small shell (header, footer, event dialog) in one <script>.
@@ -61,7 +61,7 @@ PAGES = [
      '<CompaniesScreen C={C} />'),
     ('team/index.html',         'team',       'TeamScreen',       'Team',
      '<TeamScreen C={C} />'),
-    ('join/index.html',         'join',       'JoinScreen',       'Join Munich Business Society',
+    ('join/index.html',         'join',       'JoinScreen',       'Apply for membership',
      '<JoinScreen C={C} />'),
     ('register/index.html',     'register',   'RegisterScreen',   'Event registration',
      '<RegisterScreen C={C} />'),
@@ -118,7 +118,7 @@ function Page() {
 
   React.useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = 'Munich Business Society, ' + C.title[ACTIVE];
+    document.title = 'Isar Case Club, ' + C.title[ACTIVE];
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', C.brand.metaDescription);
   }, [lang]);
@@ -137,12 +137,12 @@ function Page() {
   return (
     <div style={{ position: 'relative' }}>
       <a className="mbs-skip" href="#main">{C.ui.skip}</a>
-      <SiteHeader links={C.nav} active={ACTIVE} logoSrc={window.MBS_URL('/assets/mbs-logo-horizontal.png')}
+      <SiteHeader links={C.nav} active={ACTIVE} logoSrc={window.MBS_URL('/assets/icc-logo.svg')} logoShortSrc={window.MBS_URL('/assets/icc-logo-short.svg')}
         applyLabel={C.ui.join} lang={lang} setLang={setLang} ui={C.ui} />
       <main id="main">
         __SCREEN__
       </main>
-      <SiteFooter descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
+      <SiteFooter logoSrc={window.MBS_URL('/assets/icc-logo.svg')} logoAlt="Isar Case Club" descriptor={C.brand.footerDescriptor} columns={C.ui.footerCols} social={C.ui.social}
         newsletter={C.ui.newsletter} inPrep={C.ui.inPrep}
         copyright={C.ui.copyright} tagline={C.brand.tagline} />
       {ev && (
@@ -158,7 +158,7 @@ function Page() {
             <p style={{ fontSize: '14px', lineHeight: 1.8 }}>{ev.expect}</p>
             <h3 style={{ fontFamily: 'var(--mbs-font-sans)', fontSize: '14px', margin: '24px 0 8px' }}>{dlg.who}</h3>
             <p style={{ fontSize: '14px', lineHeight: 1.8 }}>{ev.audience}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--mbs-border)', fontSize: '13px', color: 'var(--mbs-gray)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--mbs-border)', fontSize: '13px', color: 'var(--mbs-secondary)' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="pin" size="15px" />{ev.location}</span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="clock" size="15px" />{ev.time}</span>
               {ev.capacity && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Icon name="users" size="15px" />{ev.capacity}</span>}
@@ -181,11 +181,32 @@ PAGE = '''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Munich Business Society, __TITLE__</title>
+<title>Isar Case Club, __TITLE__</title>
+<link rel="icon" type="image/svg+xml" href="__ROOT__assets/favicon.svg">
 <link rel="icon" type="image/png" href="__ROOT__assets/favicon.png">
 <link rel="apple-touch-icon" href="__ROOT__assets/apple-touch-icon.png">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Isar Case Club">
+<meta property="og:title" content="Isar Case Club, __TITLE__">
+<meta property="og:description" content="__DESCRIPTION__">
+<meta property="og:url" content="https://isar-case-club.com/__PATH__">
+<meta property="og:image" content="https://isar-case-club.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Isar Case Club logo">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="__DESCRIPTION__">__ROBOTS__
-<link rel="stylesheet" href="__ROOT__design-system/styles.css?v=__STAMP__">
+<!-- The design system's parts are linked one by one rather than through
+     styles.css, whose @imports carry no version: a cached tokens file would
+     otherwise outlive a rebuild that renames its variables. -->
+<link rel="stylesheet" href="__ROOT__design-system/tokens/fonts.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__design-system/tokens/colors.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__design-system/tokens/typography.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__design-system/tokens/spacing.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__design-system/tokens/elevation.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__design-system/tokens/motion.css?v=__STAMP__">
+<link rel="stylesheet" href="__ROOT__design-system/base.css?v=__STAMP__">
 <link rel="stylesheet" href="__ROOT__site.css?v=__STAMP__">
 <style>__STYLE__</style>
 <noscript><style>__NOSCRIPT_STYLE__</style></noscript>
@@ -195,7 +216,7 @@ PAGE = '''<!DOCTYPE html>
 <div id="root">__STATIC__</div>
 <noscript>
 <footer class="mbs-noscript-footer">
-<a href="/">Munich Business Society</a>
+<a href="/">Isar Case Club</a>
 <a href="/impressum/"><span lang="de">Impressum</span> / <span lang="en">Imprint</span></a>
 <a href="/datenschutz/"><span lang="de">Datenschutzerklärung</span> / <span lang="en">Privacy policy</span></a>
 </footer>
@@ -310,23 +331,29 @@ NOT_FOUND = """<!DOCTYPE html>
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Munich Business Society, Seite nicht gefunden / Page not found</title>
+<title>Isar Case Club, Seite nicht gefunden / Page not found</title>
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/design-system/styles.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/fonts.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/colors.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/typography.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/spacing.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/elevation.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/tokens/motion.css?v=__STAMP__">
+<link rel="stylesheet" href="/design-system/base.css?v=__STAMP__">
 <link rel="stylesheet" href="/site.css?v=__STAMP__">
 <style>__STYLE__</style>
 </head>
 <body>
 <!-- Generated by build/build.py (NOT_FOUND), edit that, not this file. -->
 <main id="main" class="mbs-static-legal">
-<p><a href="/"><img src="/assets/mbs-logo-horizontal.png" alt="Munich Business Society" height="40"></a></p>
+<p><a href="/"><img src="/assets/icc-logo.svg" alt="Isar Case Club" height="40"></a></p>
 <h1>Seite nicht gefunden <span lang="en">/ Page not found</span></h1>
 <p>Diese Seite gibt es nicht oder nicht mehr. <a href="/">Zur Startseite</a></p>
 <p lang="en">This page does not exist or has moved. <a href="/">Go to the home page</a></p>
 </main>
 <footer class="mbs-noscript-footer">
-<a href="/">Munich Business Society</a>
+<a href="/">Isar Case Club</a>
 <a href="/impressum/">Impressum <span lang="en">/ Imprint</span></a>
 <a href="/datenschutz/">Datenschutzerklärung <span lang="en">/ Privacy policy</span></a>
 </footer>
@@ -453,7 +480,40 @@ def stamp():
 EVENT_TEXT = ('tag', 'title', 'teaser', 'about', 'expect', 'audience')
 # Optional custom texts for the confirmed/declined emails. Only the Worker needs them.
 EVENT_NOTES = ('confirmNote', 'declineNote')
-EVENT_KEYS = {'id', 'iso', 'time', 'location', 'capacity', 'access', 'registration', 'en', 'de'}
+EVENT_KEYS = {'id', 'iso', 'time', 'location', 'address', 'capacity', 'access', 'registration', 'en', 'de'}
+# Optional extras for the event page (/register/?for=<id>). Each is either in
+# both languages or in neither. [Brackets] show as a fill-in placeholder.
+EVENT_EXTRAS = ('subtitle', 'topics', 'plus', 'schedule', 'speaker', 'details', 'venueNote', 'faq')
+
+
+def extra_problem(field, value):
+    """What's wrong with one optional event-page field, or None."""
+    def text(v):
+        return isinstance(v, str) and v.strip()
+
+    def pairs(v):
+        return isinstance(v, list) and v and all(
+            isinstance(p, list) and len(p) == 2 and all(text(x) for x in p) for p in v)
+
+    if field in ('subtitle', 'plus', 'venueNote'):
+        return None if text(value) else 'must be a text'
+    if field == 'topics':
+        return None if isinstance(value, list) and value and all(text(t) for t in value) \
+            else 'must be a list of texts: ["…", "…"]'
+    if field == 'schedule':
+        return None if pairs(value) and all(re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', p[0]) for p in value) \
+            else 'must be a list like [["18:45", "Doors open"], ["19:00", "…"]]'
+    if field == 'details':
+        return None if pairs(value) else 'must be a list like [["Language", "German"], ["Cost", "Free"]]'
+    if field == 'speaker':
+        return None if isinstance(value, dict) and text(value.get('name')) \
+            and set(value) <= {'name', 'role', 'bio'} and all(text(v) for v in value.values()) \
+            else 'must look like {"name": "…", "role": "…", "bio": "…"} (role and bio optional)'
+    if field == 'faq':
+        return None if isinstance(value, list) and value and all(
+            isinstance(f, dict) and set(f) == {'q', 'a'} and text(f['q']) and text(f['a']) for f in value) \
+            else 'must be a list like [{"q": "…", "a": "…"}]'
+    return 'unknown field'
 
 
 def load_events():
@@ -506,12 +566,14 @@ def load_events():
         check(times and times.group(1) < times.group(2),
               'time must look like 18:30–21:00 (with the long dash –), and end after it starts')
         check_mail_text(ev.get('location'), 'location')
+        if 'address' in ev:
+            check_mail_text(ev.get('address'), 'address')
         for lang in ('en', 'de'):
             text = ev.get(lang)
             if not isinstance(text, dict):
                 check(False, f'{lang} is missing')
                 continue
-            extra = sorted(set(text) - set(EVENT_TEXT) - set(EVENT_NOTES))
+            extra = sorted(set(text) - set(EVENT_TEXT) - set(EVENT_NOTES) - set(EVENT_EXTRAS))
             check(not extra, f'unknown field(s) in {lang}: {", ".join(extra)}')
             check_mail_text(text.get('title'), f'{lang}.title')
             for field in EVENT_TEXT:
@@ -521,8 +583,12 @@ def load_events():
             for field in EVENT_NOTES:
                 if field in text:
                     check_mail_text(text[field], f'{lang}.{field}', limit=600)
+            for field in EVENT_EXTRAS:
+                if field in text:
+                    problem = extra_problem(field, text[field])
+                    check(not problem, f'{lang}.{field} {problem}')
         if isinstance(ev.get('en'), dict) and isinstance(ev.get('de'), dict):
-            for field in EVENT_NOTES:
+            for field in EVENT_NOTES + EVENT_EXTRAS:
                 check((field in ev['en']) == (field in ev['de']),
                       f'{field} must be in both languages, or in neither')
 
@@ -579,6 +645,7 @@ def build():
                     .replace('__LANG__', lang)
                     .replace('__TITLE__', title)
                     .replace('__DESCRIPTION__', DESCRIPTION)
+                    .replace('__PATH__', filename[:-len('index.html')])
                     .replace('__SCREEN_FILE__', component + '.jsx')
                     .replace('__STATIC__', static)
                     .replace('<script>\n__CODE__\n</script>', '<script>' + script + '</script>'))
