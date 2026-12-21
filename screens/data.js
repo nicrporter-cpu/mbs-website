@@ -348,7 +348,7 @@ window.MBS_CONTENT = {
         { label: 'Email us', icon: 'mail', href: 'mailto:munichbusinesssociety@gmail.com' }
       ],
       footerCols: [
-        { title: 'Club', items: [
+        { title: 'ICC', items: [
           { label: 'About', to: 'about' }, { label: 'Team', to: 'team' } ] },
         { title: 'Get involved', items: [
           { label: 'Membership', to: 'membership' }, { label: 'Events', to: 'calendar' },
@@ -743,7 +743,7 @@ window.MBS_CONTENT = {
         { label: 'Schreib uns', icon: 'mail', href: 'mailto:munichbusinesssociety@gmail.com' }
       ],
       footerCols: [
-        { title: 'Club', items: [
+        { title: 'ICC', items: [
           { label: 'Über uns', to: 'about' }, { label: 'Team', to: 'team' } ] },
         { title: 'Mitmachen', items: [
           { label: 'Mitgliedschaft', to: 'membership' }, { label: 'Termine', to: 'calendar' },
