@@ -14,7 +14,7 @@
  * in both trees on purpose, so the two stay in lock-step.
  */
 
-const MBS_DOMAIN = 'munichbusinesssociety.com';
+const MBS_DOMAIN = 'isar-case-club.com';
 
 /* Munich universities for the join form, proper nouns, so only the trailing
    "other" option is localised. */
