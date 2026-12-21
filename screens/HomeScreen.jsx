@@ -109,7 +109,10 @@ function HomeScreen({ C }) {
           <div data-on-navy="" style={{ padding: '40px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-primary)' }}>
             <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', fontWeight: 700, color: 'var(--mbs-white)', margin: '0 0 12px' }}>{H.companyH}</h2>
             <p style={{ fontSize: '14px', lineHeight: 1.8, color: 'var(--mbs-on-dark-50)', margin: '0 0 24px' }}>{H.companyText}</p>
-            <Button variant="gold" href={ROUTES.companies}>{H.partnerBtn}</Button>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <Button variant="gold" href={ROUTES.companies}>{H.partnerBtn}</Button>
+              <Button variant="onNavy" href={ROUTES.contact}>{H.companyContactBtn}</Button>
+            </div>
           </div>
         </div>
       </Section>
