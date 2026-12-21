@@ -13,7 +13,7 @@ NOTIFY_TO_EMAIL = "munichbusinesssociety@gmail.com"
 # Comma-separated list of origins allowed to call this Worker. No trailing
 # slashes. Add other localhost ports here too if you ever run the dev server
 # on a different port than .claude/launch.json's default.
-ALLOWED_ORIGINS = "https://munich-business-society.com,http://localhost:8765"
+ALLOWED_ORIGINS = "https://isar-case-club.com,https://munich-business-society.com,http://localhost:8765"
 # Fill in once the target Google Sheet exists (see README step 3) — the long
 # ID from the Sheet's URL, e.g. https://docs.google.com/spreadsheets/d/THIS_PART/edit
 SPREADSHEET_ID = "1yQRg-ybbmaSl88SWm201mrUihs242h6ZVSMDoBcqhB4"

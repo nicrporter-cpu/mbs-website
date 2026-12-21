@@ -52,7 +52,7 @@ export function calendarAttachment(event, lang) {
     `DTEND:${stamp(end)}`,
     `SUMMARY:${escapeText(event[lang].title)}`,
     `LOCATION:${escapeText(event.location)}`,
-    `URL:https://munich-business-society.com/calendar/?event=${event.id}`,
+    `URL:https://isar-case-club.com/calendar/?event=${event.id}`,
     'END:VEVENT',
     'END:VCALENDAR'
   ].map(fold).join('\r\n') + '\r\n';

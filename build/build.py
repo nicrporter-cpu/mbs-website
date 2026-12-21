@@ -160,8 +160,8 @@ PAGE = '''<!DOCTYPE html>
 <meta property="og:site_name" content="Isar Case Club">
 <meta property="og:title" content="Isar Case Club, __TITLE__">
 <meta property="og:description" content="__DESCRIPTION__">
-<meta property="og:url" content="https://munich-business-society.com/__PATH__">
-<meta property="og:image" content="https://munich-business-society.com/assets/og-image.png">
+<meta property="og:url" content="https://isar-case-club.com/__PATH__">
+<meta property="og:image" content="https://isar-case-club.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Isar Case Club logo">
