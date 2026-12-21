@@ -63,10 +63,6 @@ window.MBS_EVENT_LIST = [
           "Free"
         ],
         [
-          "Dress code",
-          "[Business casual]"
-        ],
-        [
           "Places",
           "Limited, confirmed by email"
         ]
@@ -148,10 +144,6 @@ window.MBS_EVENT_LIST = [
         [
           "Kosten",
           "Kostenlos"
-        ],
-        [
-          "Dresscode",
-          "[Business Casual]"
         ],
         [
           "Plätze",

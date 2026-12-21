@@ -63,10 +63,6 @@ export default [
           "Free"
         ],
         [
-          "Dress code",
-          "[Business casual]"
-        ],
-        [
           "Places",
           "Limited, confirmed by email"
         ]
@@ -148,10 +144,6 @@ export default [
         [
           "Kosten",
           "Kostenlos"
-        ],
-        [
-          "Dresscode",
-          "[Business Casual]"
         ],
         [
           "Plätze",

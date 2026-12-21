@@ -37,7 +37,6 @@
       "details": [
         ["Language", "German"],
         ["Cost", "Free"],
-        ["Dress code", "[Business casual]"],
         ["Places", "Limited, confirmed by email"]
       ],
       "venueNote": "We'll send you the exact room with your confirmation email.",
@@ -79,7 +78,6 @@
       "details": [
         ["Sprache", "Deutsch"],
         ["Kosten", "Kostenlos"],
-        ["Dresscode", "[Business Casual]"],
         ["Plätze", "Begrenzt, Zusage per E-Mail"]
       ],
       "venueNote": "Den genauen Raum schicken wir dir mit der Zusage per E-Mail.",
