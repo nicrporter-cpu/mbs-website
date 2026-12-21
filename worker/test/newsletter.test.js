@@ -233,7 +233,7 @@ test('signup email link, then the button POST, gives one row', async () => {
   const res = await worker.fetch(submitRequest(forms.newsletter({ news_email: 'flow@example.org' })), env);
   assert.equal(res.status, 200);
   assert.equal(subscribers().length, 0);
-  const link = calls.emails()[0].html.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&');
+  const link = calls.emails()[0].html.match(/href="([^"]*\/newsletter\/[^"]*)"/)[1].replace(/&amp;/g, '&');
   const token = new URL(link).hash.slice('#t='.length);
   assert.equal((await post(env, 'confirm', token)).status, 200);
   assert.equal(subscribers().length, 1);
@@ -448,7 +448,7 @@ async function signupAndConfirm(env, extra) {
   const res = await worker.fetch(submitRequest(forms.newsletter(extra), { ip: freshIp() }), env);
   const body = await res.json();
   if (res.status !== 200) return { status: res.status, body };
-  const link = calls.emails().at(-1).html.match(/href="([^"]+)"/)[1].replace(/&amp;/g, '&');
+  const link = calls.emails().at(-1).html.match(/href="([^"]*\/newsletter\/[^"]*)"/)[1].replace(/&amp;/g, '&');
   const token = new URL(link).hash.slice('#t='.length);
   const confirmed = await post(env, 'confirm', token);
   return { status: confirmed.status, body: confirmed.body, row: subscribers().at(-1), token };
@@ -491,7 +491,7 @@ test('the name is not shown in the confirmation email text', async () => {
   const env = await makeEnv();
   await worker.fetch(submitRequest(forms.newsletter({ news_name: 'Zebulon Quux' }), { ip: freshIp() }), env);
   const html = calls.emails().at(-1).html;
-  const link = html.match(/href="([^"]+)"/)[1];
+  const link = html.match(/href="([^"]*\/newsletter\/[^"]*)"/)[1];
   assert.ok(!html.replace(link, '').includes('Zebulon'));
 });
 

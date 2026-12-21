@@ -1,4 +1,5 @@
 import { formatEventDate } from '../lib/events.js';
+import { emailLayout, button } from './layout.js';
 
 // Short auto-reply sent to whoever submitted a form, in whichever site
 // language they were using (lang: 'en' | 'de', sent by
@@ -6,12 +7,10 @@ import { formatEventDate } from '../lib/events.js';
 // in screens/data.js (successTitle/sentTitle/nl.done) — keep it that short
 // and direct if you edit this later.
 
-function wrap(bodyHtml) {
-  return `<div style="font-family:sans-serif;font-size:14px;color:#1B4332;line-height:1.6">
-    <p style="font-weight:700;font-size:16px;margin:0 0 4px">Isar Case Club</p>
-    ${bodyHtml}
-    <p style="margin-top:24px;color:#4F5F57;font-size:12px">munichbusinesssociety@gmail.com</p>
-  </div>`;
+// Bare <p> in the copy below gets the layout's paragraph spacing here, so the
+// copy itself stays plain.
+function wrap(bodyHtml, lang) {
+  return emailLayout(bodyHtml.replace(/<p>/g, '<p style="margin:0 0 18px">'), lang);
 }
 
 const COPY = {
@@ -36,7 +35,7 @@ const NEWSLETTER_CONFIRM = {
     subject: 'Please confirm your newsletter signup',
     body: url => `<p>Someone, hopefully you, entered this email address on isar-case-club.com to receive the Isar Case Club newsletter.</p>
     <p>To confirm, open this link and click “Confirm signup” on the page:</p>
-    <p><a href="${url}" style="color:#1B4332;font-weight:700">Confirm my newsletter signup</a></p>
+    ${button(url, 'Confirm my newsletter signup')}
     <p>The link works for 48 hours.</p>
     <p>If you didn’t sign up, ignore this email. Without the confirmation, your address is not added to the list.</p>`
   },
@@ -44,7 +43,7 @@ const NEWSLETTER_CONFIRM = {
     subject: 'Bitte bestätige deine Newsletter-Anmeldung',
     body: url => `<p>Jemand, hoffentlich du, hat diese E-Mail-Adresse auf isar-case-club.com für den Newsletter des Isar Case Club eingetragen.</p>
     <p>Zum Bestätigen öffne diesen Link und klicke auf der Seite auf „Anmeldung bestätigen“:</p>
-    <p><a href="${url}" style="color:#1B4332;font-weight:700">Newsletter-Anmeldung bestätigen</a></p>
+    ${button(url, 'Newsletter-Anmeldung bestätigen')}
     <p>Der Link ist 48 Stunden gültig.</p>
     <p>Wenn du dich nicht angemeldet hast, ignoriere diese E-Mail. Ohne Bestätigung wird deine Adresse nicht in die Liste aufgenommen.</p>`
   }
@@ -52,7 +51,7 @@ const NEWSLETTER_CONFIRM = {
 
 export function newsletterConfirmEmail(lang, url) {
   const copy = NEWSLETTER_CONFIRM[lang] || NEWSLETTER_CONFIRM.en;
-  return { subject: copy.subject, html: wrap(copy.body(esc(url))) };
+  return { subject: copy.subject, html: wrap(copy.body(esc(url)), lang === 'de' ? 'de' : 'en') };
 }
 
 // Event auto-reply: the Resend templates event-received-de / event-received-en
@@ -86,5 +85,5 @@ export function confirmationFor(formType, lang, event) {
   const entry = COPY[formType];
   if (!entry) return null;
   const localized = entry[lang] || entry.en;
-  return { subject: localized.subject, html: wrap(localized.body) };
+  return { subject: localized.subject, html: wrap(localized.body, entry[lang] ? lang : 'en') };
 }

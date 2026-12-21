@@ -7,6 +7,7 @@ import worker from '../src/index.js';
 import { MAX_LENGTH } from '../src/lib/validate.js';
 import { downloadName } from '../src/lib/files.js';
 import { formatEventDate } from '../src/lib/events.js';
+import { emailLayout } from '../src/templates/layout.js';
 import { makeEnv, stubFetch, forms, submitRequest, tokenRequest, fakeEvent, file, bytes } from './helpers.js';
 
 const realFetch = globalThis.fetch;
@@ -147,7 +148,7 @@ function assertRowHolds(row, value, ctx, { trim = false } = {}) {
   assert.ok(found, `${ctx}: ${JSON.stringify(v)} not found in row ${JSON.stringify(row)}`);
 }
 
-const TAG_ALLOWED = /^<\/?(div|h2|p|table|tr|td|br|a)(\s[^<>]*)?>$/;
+const TAG_ALLOWED = /^<\/?(div|h1|h2|p|table|tr|td|br|a)(\s[^<>]*)?>$/;
 const LINK_ALLOWED = /^<a href="https:\/\/(worker\.example\/files\/join%2F[^"<>\s]+|docs\.google\.com\/spreadsheets\/d\/[^"<>\s]+|munich-business-society\.com\/newsletter\/\?lang=(en|de)#t=[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"( style="[^"<>]*")?>$/;
 
 const SUBJECTS = new Set([
@@ -158,8 +159,20 @@ const SUBJECTS = new Set([
   "We've received your registration: Test Event"
 ]);
 
-function assertHtmlIsSafe(html, ctx) {
-  assert.equal(typeof html, 'string', `${ctx}: no html`);
+// Every email the Worker builds sits in the fixed ICC layout
+// (src/templates/layout.js): its frame is compared byte for byte, and only what
+// is inside it, where form values can end up, goes through the checks below.
+const LAYOUT_FRAMES = ['en', 'de'].map(lang => emailLayout('\u0000', lang).split('\u0000'));
+
+function stripLayout(html, ctx) {
+  const frame = LAYOUT_FRAMES.find(([pre, post]) => html.startsWith(pre) && html.endsWith(post));
+  assert.ok(frame, `${ctx}: html is not wrapped in the ICC layout: ${html}`);
+  return html.slice(frame[0].length, html.length - frame[1].length);
+}
+
+function assertHtmlIsSafe(fullHtml, ctx) {
+  assert.equal(typeof fullHtml, 'string', `${ctx}: no html`);
+  const html = stripLayout(fullHtml, ctx);
   assert.ok(!/<\s*\/?\s*(script|img|svg|iframe|object|embed|style|form|input|base|meta|link)\b/i.test(html), `${ctx}: dangerous tag in ${html}`);
   const tags = html.match(/<[^>]*>/g) || [];
   for (const tag of tags) {
@@ -243,8 +256,8 @@ async function assertNewsletterAcceptedAndSafe(field, value) {
   assertEmailsAreSafe(emails, ctx);
   const address = field === 'news_email' ? value.trim() : 'erika@example.org';
   assert.equal(emails[0].to, address, ctx);
-  const link = emails[0].html.match(/href="([^"]+)"/)[1];
-  const text = emails[0].html.replace(link, '');
+  const link = emails[0].html.match(/href="([^"]*\/newsletter\/[^"]*)"/)[1];
+  const text = stripLayout(emails[0].html, ctx).replace(link, '');
   for (const shown of [address, received(String(value)).trim()]) assert.ok(!text.includes(shown), `${ctx}: form text in the email`);
   const res = await worker.fetch(tokenRequest('confirm', new URL(link).hash.slice('#t='.length)), env);
   assert.equal(res.status, 200, ctx);
