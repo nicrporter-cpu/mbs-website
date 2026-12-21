@@ -23,7 +23,7 @@ SPREADSHEET_ID = "1yQRg-ybbmaSl88SWm201mrUihs242h6ZVSMDoBcqhB4"
 EVENTS_SPREADSHEET_ID = "17vqwfF6XnHrH1sLNmgP63sOViVeCCAmo2eY5NpacUc0"
 # The "From" address used for outgoing mail. Must be on a domain verified in
 # Resend (see README step 2) before this will actually send anything.
-FROM_EMAIL = "Isar Case Club <no-reply@mail.munich-business-society.com>"
+FROM_EMAIL = "Isar Case Club <no-reply@mail.isar-case-club.com>"
 # How many days a signed CV/certificate link (GET /files/...) stays valid.
 # Board decision: 183 days, about the 6-month retention in the privacy notice.
 # The retention job deletes a rejected applicant's files 181 days after the
