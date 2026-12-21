@@ -1,5 +1,7 @@
 // Thin wrapper around Resend's HTTP API. https://resend.com/docs/api-reference/emails/send-email
 
+import { ProviderError, discardBody } from './log.js';
+
 const RESEND_URL = 'https://api.resend.com/emails';
 
 // opts: { to, subject, replyTo?, attachments?, idempotencyKey? } plus either html or template. `to` can be a
@@ -22,10 +24,11 @@ export async function sendEmail(env, opts) {
       ...(opts.replyTo ? { reply_to: opts.replyTo } : {})
     })
   });
+  // Resend's error text can quote the recipient, so it is never put into the
+  // error. The status is enough to tell a limit (429) from other failures.
   if (!res.ok) {
-    const error = new Error(`Resend send failed: ${res.status} ${await res.text()}`);
-    error.status = res.status;
-    throw error;
+    await discardBody(res);
+    throw new ProviderError('resend_send_failed', res.status);
   }
   return res.json();
 }

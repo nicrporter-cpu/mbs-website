@@ -8,21 +8,21 @@ import { jsonResponse } from './lib/cors.js';
 import { sendEmail } from './lib/email.js';
 import { findEvent, formatEventDate } from './lib/events.js';
 import { EMAIL_RE } from './lib/validate.js';
+import { safeEqual } from './lib/secure.js';
+import { reserveEmail } from './lib/budget.js';
+import { LOG_EVENTS, logEvent, errorFields } from './lib/log.js';
 
 const TEMPLATE = { zugesagt: 'event-confirmed', abgesagt: 'event-declined' };
 const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-// Compares hashes, so the time taken says nothing about the secret.
-async function authorized(request, env) {
+// Compares hashes, so the time taken says nothing about the secret. Returns
+// null when authorized, otherwise a short reason for the log.
+async function authProblem(request, env) {
   const secret = env.DECISION_SECRET || '';
-  if (secret.length < 32) return false; // not set up (or too weak): stay closed
-  const hash = text => crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  const [a, b] = (await Promise.all([
-    hash(request.headers.get('Authorization') || ''), hash(`Bearer ${secret}`)
-  ])).map(buffer => new Uint8Array(buffer));
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-  return diff === 0;
+  if (secret.length < 32) return 'not_configured'; // not set up (or too weak): stay closed
+  const given = request.headers.get('Authorization') || '';
+  if (!given) return 'missing';
+  return (await safeEqual(given, `Bearer ${secret}`)) ? null : 'mismatch';
 }
 
 function decisionEmail(event, status, lang) {
@@ -50,7 +50,11 @@ function decisionEmail(event, status, lang) {
 
 export async function handleDecision(request, env) {
   const reply = (body, status) => jsonResponse(body, status, request, env);
-  if (!(await authorized(request, env))) return reply({ ok: false, error: 'unauthorized' }, 401);
+  const problem = await authProblem(request, env);
+  if (problem) {
+    logEvent(LOG_EVENTS.DECISION_AUTH_REJECTED, { code: problem });
+    return reply({ ok: false, error: 'unauthorized' }, 401);
+  }
 
   let body;
   try {
@@ -78,6 +82,13 @@ export async function handleDecision(request, env) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' });
   if (event.iso < today) return reply({ ok: false, error: 'event_past' }, 409);
 
+  // Decisions may use the whole daily email budget, including the reserve the
+  // forms can't touch (lib/budget.js). When it is used up, the answer is the
+  // same as for Resend's own limit, so the Sheet's script stops and says so.
+  if (!(await reserveEmail(env, { pool: 'decision', log: { route: '/event-decision', mail: 'decision' } }))) {
+    return reply({ ok: false, error: 'email_limit' }, 429);
+  }
+
   const { subject, variables, attachments } = decisionEmail(event, status, lang);
   try {
     await sendEmail(env, {
@@ -91,7 +102,7 @@ export async function handleDecision(request, env) {
       idempotencyKey: `event-decision/${id}/${status}/${previous.replace(/ /g, '_') || 'first'}`
     });
   } catch (e) {
-    console.error('Decision email failed:', e);
+    logEvent(LOG_EVENTS.DECISION_EMAIL_FAILED, errorFields(e));
     return reply({ ok: false, error: e.status === 429 ? 'email_limit' : 'email_failed' }, e.status === 429 ? 429 : 502);
   }
   return reply({ ok: true }, 200);

@@ -192,6 +192,43 @@ footer :focus-visible,
   outline-color: var(--mbs-accent-on-dark);
 }
 
+/* Form controls draw their own focus as a faint inline box-shadow (about
+   1.9:1 on white) and set outline: none inline. A solid ring on top makes the
+   focused field obvious; !important is the only way past an inline style. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--mbs-accent-text) !important;
+  outline-offset: 1px;
+}
+footer input:focus-visible,
+[data-on-navy] input:focus-visible { outline-color: var(--mbs-accent-on-dark) !important; }
+
+/* Success messages take focus after a form is sent (tabindex="-1"), so a
+   keyboard user lands on them; the ring shows where focus went. */
+.mbs-status:focus-visible { outline-offset: 6px; }
+
+/* FAQ cards clip their overflow (rounded corners), which cut the ring off
+   the full-width question button. The ring sits inside the button instead. */
+.mbs-faq-btn:focus-visible { outline-offset: -4px; }
+
+/* Long words (German compounds such as "Hochschulübergreifend" or
+   "Datenschutzerklärung") wider than a 320px screen broke out of their column
+   and made the page scroll sideways. They break inside the word now, with a
+   hyphen where the browser knows the language. */
+h1, h2, h3 { overflow-wrap: break-word; }
+@media (max-width: 480px) {
+  h1, h2, h3 { hyphens: auto; -webkit-hyphens: auto; }
+}
+
+/* Buttons keep their label on one line, which at 320px pushed the longer
+   ones ("Apply for membership →") past their card. On narrow screens the
+   label may wrap; !important is needed against the inline style. */
+@media (max-width: 400px) {
+  .mbs-btn { white-space: normal !important; text-align: center; line-height: 1.3 !important; }
+  .mbs-home-card { padding: 28px 22px !important; }
+}
+
 /* Skip link — first stop for a keyboard user on every page. */
 .mbs-skip {
   position: absolute;
@@ -358,7 +395,7 @@ select { caret-color: var(--mbs-accent-text); }
   transition: background var(--mbs-dur) var(--mbs-ease);
 }
 .mbs-nav-cta:hover {
-  background: var(--mbs-accent);
+  background: var(--mbs-accent-light);
   color: var(--mbs-primary);
 }
 .mbs-nav-toggle {
@@ -724,7 +761,7 @@ button.mbs-calendar-cell { cursor: pointer; }
 button.mbs-calendar-cell:hover { background: var(--mbs-cream); }
 button.mbs-calendar-cell.has-event {
   font-weight: var(--mbs-fw-semibold);
-  color: var(--mbs-accent-text);
+  color: var(--mbs-accent-text); 
   background: var(--mbs-accent-dim);
 }
 button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
@@ -797,8 +834,9 @@ button.mbs-calendar-cell.has-event:hover { background: var(--mbs-accent-soft); }
   max-width: 520px; /* keeps the consent line from pushing the form below the copy */
 }
 .mbs-news-form > * { grid-column: 1 / -1; }
-.mbs-news-form > .mbs-news-input { grid-column: 1; grid-row: 1; }
-.mbs-news-form > .mbs-news-btn { grid-column: 2; grid-row: 1; white-space: nowrap; margin-left: 0; }
+.mbs-news-form > .mbs-news-name { grid-column: 1 / -1; grid-row: 1; }
+.mbs-news-form > .mbs-news-input:not(.mbs-news-name) { grid-column: 1; grid-row: 2; }
+.mbs-news-form > .mbs-news-btn { grid-column: 2; grid-row: 2; white-space: nowrap; margin-left: 0; }
 .mbs-news-input {
   height: 44px;
   min-width: 220px;
@@ -1517,3 +1555,65 @@ button.mbs-calendar-cell.is-past { color: var(--mbs-muted); background: var(--mb
   .mbs-evt-hero-cta > * { width: 100%; }
   .mbs-evt-card-row { gap: 14px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Static legal text and no-JS footer (written by build/build.py).
+   .mbs-static-legal is the Impressum / Datenschutz text that sits in #root
+   before React renders; React's first render replaces it. The footer sits in
+   <noscript>, so it only shows when JavaScript is off.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.mbs-static-legal {
+  display: block;
+  max-width: var(--mbs-prose-max);
+  margin: 0 auto;
+  padding: 64px 24px 48px;
+  font-family: var(--mbs-font-body);
+  font-size: 15px;
+  line-height: var(--mbs-lh-prose);
+  color: var(--mbs-secondary);
+}
+.mbs-static-legal h1 {
+  font-family: var(--mbs-font-serif);
+  font-size: var(--mbs-fs-h1);
+  line-height: var(--mbs-lh-heading);
+  color: var(--mbs-primary);
+  margin: 0 0 8px;
+}
+.mbs-static-legal-sub { margin: 0 0 40px; }
+.mbs-static-legal h2 {
+  font-family: var(--mbs-font-serif);
+  font-size: var(--mbs-fs-h2);
+  line-height: var(--mbs-lh-heading);
+  color: var(--mbs-primary);
+  margin: 56px 0 20px;
+  padding-top: 32px;
+  border-top: 1px solid var(--mbs-border);
+}
+.mbs-static-legal h3,
+.mbs-static-legal h2.mbs-static-legal-sub-h {
+  font-family: var(--mbs-font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--mbs-primary);
+  margin: 32px 0 10px;
+}
+/* Impressum: `### ` blocks are h2 (no `## ` level), styled like h3. */
+.mbs-static-legal h2.mbs-static-legal-sub-h { line-height: var(--mbs-lh-heading); padding-top: 0; border-top: 0; }
+.mbs-static-legal p { margin: 0 0 16px; overflow-wrap: anywhere; }
+.mbs-static-legal a,
+.mbs-legal-body a { text-decoration: underline; }
+/* Placeholders in legal text can be long, so they wrap (a class rather than a
+   style attribute: the Content Security Policy blocks inline style attributes). */
+.mbs-static-legal .mbs-ph { white-space: normal; }
+
+.mbs-noscript-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  padding: 32px 24px;
+  border-top: 1px solid var(--mbs-border);
+  font-family: var(--mbs-font-body);
+  font-size: 14px;
+}
+.mbs-noscript-footer a { text-decoration: underline; }

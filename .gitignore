@@ -1,4 +1,15 @@
-# nothing to ignore — the site is deliberately self-contained (React, Babel,
+# almost nothing to ignore — the site is deliberately self-contained (React, Babel,
 # fonts and the design system are vendored so it runs with no network). Keeping
 # them tracked is what makes a fresh clone open by double-click.
 .DS_Store
+
+# build/build_single.py writes the one-file bundle here. The repo root is the
+# published site, so the bundle stays out of git and off the live domain.
+dist/
+
+# Python bytecode from running build/ scripts and tests.
+__pycache__/
+
+# build/publish.py copies the files visitors need here; the Pages workflow
+# deploys this folder. Never commit it.
+_site/

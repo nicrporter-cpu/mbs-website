@@ -1,0 +1,78 @@
+# Builds the website into _site/ (build/build.py, then build/publish.py) and
+# deploys only that folder to GitHub Pages. See "Publishing" in README.md.
+#
+# Runs only when started by hand (Actions > Publish site > Run workflow), and
+# does nothing useful until Settings > Pages > Source is "GitHub Actions".
+# Once it is, uncomment the push trigger below so every push to main publishes.
+
+name: Publish site
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer run waits instead of cancelling a deploy
+# that is already under way.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Plain git instead of actions/checkout, so this job runs no third-party
+      # code. Anonymous fetch works because the repository is public; a private
+      # repository would need the token passed as an http.extraheader.
+      - name: Check out this commit
+        run: |
+          git init -q .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+
+      # Python standard library plus Node.js, which compiles the JSX with the
+      # vendored vendor/babel.min.js (no npm packages). The runner has both.
+      - name: Build pages
+        run: python3 build/build.py
+
+      - name: Warn if the committed pages are out of date
+        run: |
+          if ! git diff --quiet; then
+            echo "::warning::build.py changed committed files. Run python3 build/build.py locally and commit the result."
+            git status --short
+          fi
+
+      - name: Collect the files visitors need into _site/
+        run: python3 build/publish.py
+
+      # Official GitHub action. Pin to the full commit SHA of its latest
+      # release, and put the version in the comment, before the first run.
+      - name: Upload _site/ as the Pages artifact
+        uses: actions/upload-pages-artifact@<PIN-SHA> # vX.Y.Z
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may deploy: write access to Pages and an OIDC token that
+    # proves the deployment comes from this workflow. No repository access.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Official GitHub action. Pin to the full commit SHA of its latest
+      # release, and put the version in the comment, before the first run.
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@<PIN-SHA> # vX.Y.Z

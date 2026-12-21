@@ -11,9 +11,10 @@ compatibility_date = "2026-09-01"
 [vars]
 NOTIFY_TO_EMAIL = "munichbusinesssociety@gmail.com"
 # Comma-separated list of origins allowed to call this Worker. No trailing
-# slashes. Add other localhost ports here too if you ever run the dev server
-# on a different port than .claude/launch.json's default.
-ALLOWED_ORIGINS = "https://isar-case-club.com,https://munich-business-society.com,http://localhost:8765"
+# slashes. Production origins only: for `wrangler dev`, .dev.vars sets
+# ALLOWED_ORIGINS to the local dev server (see .dev.vars.example), and
+# .dev.vars overrides this value locally.
+ALLOWED_ORIGINS = "https://isar-case-club.com,https://munich-business-society.com"
 # Fill in once the target Google Sheet exists (see README step 3) — the long
 # ID from the Sheet's URL, e.g. https://docs.google.com/spreadsheets/d/THIS_PART/edit
 SPREADSHEET_ID = "1yQRg-ybbmaSl88SWm201mrUihs242h6ZVSMDoBcqhB4"
@@ -23,9 +24,101 @@ EVENTS_SPREADSHEET_ID = "17vqwfF6XnHrH1sLNmgP63sOViVeCCAmo2eY5NpacUc0"
 # The "From" address used for outgoing mail. Must be on a domain verified in
 # Resend (see README step 2) before this will actually send anything.
 FROM_EMAIL = "Isar Case Club <no-reply@mail.munich-business-society.com>"
+# How many days a signed CV/certificate link (GET /files/...) stays valid.
+# Board decision: 183 days, about the 6-month retention in the privacy notice.
+# The retention job deletes a rejected applicant's files 181 days after the
+# decision and leftover files 181 days after upload; members' files stay, and
+# a new link for them can be made with scripts/sign-file-link.mjs.
+# Links that claim a later expiry than this plus one day are refused, so
+# lowering the value also shortens links already sent. Whole days, 1 to 3650.
+FILE_LINK_DAYS = "183"
+# Retention job (src/retention.js, README "Retention"). Off until a person turns
+# it on. "true" runs the daily job; anything else does nothing.
+RETENTION_ENABLED = "false"
+# Anything but "false" only counts what would be deleted. Set to "false" only
+# after a dry-run log has been checked.
+RETENTION_DRY_RUN = "true"
+# Periods in days, from the privacy notice. 6 months = 181 days (the shortest
+# 6-month span, so nothing is kept past the 6-month mark), 12 months = 365.
+# Allowed: 30 to 3650. Changing them is a board decision.
+EVENT_RETENTION_DAYS = "181"
+CONTACT_RETENTION_DAYS = "365"
+# Join tab rows with Status "abgelehnt", counted from "Entschieden am", with
+# their R2 files; and R2 files under join/ that no Join row refers to, counted
+# from the upload. Rows "aufgenommen" and undecided rows are kept, with their
+# files (board decision of 16 Dec 2026).
+JOIN_FILE_RETENTION_DAYS = "181"
+# Newsletter-Abmeldungen rows, counted from the date in column A (board
+# decision of 16 Dec 2026: one year). Undated rows are kept.
+BLOCKLIST_RETENTION_DAYS = "365"
+# The website, without a trailing slash. Newsletter confirmation and
+# unsubscribe links point at its /newsletter/ pages.
+SITE_URL = "https://isar-case-club.com"
+# Daily email budget (src/lib/budget.js, README "Daily email budget"), counted
+# per UTC day. Whole numbers. Resend's free plan sends 100 emails a day.
+# All emails the Worker may send in one day.
+EMAIL_DAILY_LIMIT = "100"
+# Of those, how many only POST /event-decision may use, so the confirmed and
+# declined emails still go out after the forms have used up their share.
+EMAIL_DECISION_RESERVE = "10"
+# At most this many auto-replies and newsletter confirmations a day to one
+# mailbox (lower case, "+tag" removed).
+EMAIL_PER_RECIPIENT_DAILY = "2"
 
 # Private file storage for Join-form uploads (CV, enrollment certificate).
 # Create the bucket first: `wrangler r2 bucket create mbs-form-uploads`
 [[r2_buckets]]
 binding = "UPLOADS"
 bucket_name = "mbs-form-uploads"
+
+# Request limits for POST /submit, /newsletter/confirm and
+# /newsletter/unsubscribe (see src/lib/ratelimit.js). Needs Wrangler
+# 4.36 or later. Counts are per Cloudflare location and per minute (the
+# binding allows only 10 or 60 seconds). namespace_id must be a number that no
+# other rate limiter in the Cloudflare account uses.
+# Per visitor IP: enough to send two or three forms in a minute.
+[[ratelimits]]
+name = "SUBMIT_IP_LIMITER"
+namespace_id = "2026121501"
+simple = { limit = 5, period = 60 }
+
+# Per address an auto-reply goes to: at most 2 a minute, from any number of IPs.
+[[ratelimits]]
+name = "SUBMIT_EMAIL_LIMITER"
+namespace_id = "2026121502"
+simple = { limit = 2, period = 60 }
+
+# The daily email budget: one Durable Object with SQLite storage (works on the
+# Workers Free plan). The class is exported from src/index.js.
+[[durable_objects.bindings]]
+name = "EMAIL_BUDGET"
+class_name = "EmailBudget"
+
+# Creates the EmailBudget class on the first deploy. Never edit or remove an
+# applied migration; a later change to the class list needs a new [[migrations]]
+# entry with a new tag.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["EmailBudget"]
+
+# Deletion of old form data (src/retention.js, README "Retention"). The cron
+# runs daily at 03:17 UTC. Nothing is deleted until a person sets
+# RETENTION_ENABLED = "true" AND RETENTION_DRY_RUN = "false" and deploys.
+[triggers]
+crons = ["17 3 * * *"]
+
+# Workers Logs: keeps the Worker's console lines so failures can be searched
+# and alerted on (see src/lib/log.js for the event names). Those lines hold no
+# form content, addresses, IPs or tokens. Invocation logs are off, because
+# they would store each request's URL, headers and IP, and a /files/ link
+# carries the file token in its query string. Cloudflare keeps the logs for 3
+# days (Free plan) or 7 days (Paid plan); the privacy notice should say so.
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = false

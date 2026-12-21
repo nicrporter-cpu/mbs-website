@@ -23,11 +23,37 @@ const COPY = {
     en: { subject: 'Message received', body: "<p>Thanks for writing in — we've got your message and will get back to you soon.</p>" },
     de: { subject: 'Nachricht erhalten', body: '<p>Danke für deine Nachricht — wir melden uns bald bei dir.</p>' }
   },
-  newsletter: {
-    en: { subject: "You're on the list", body: "<p>You're on the list. First email lands at the start of next month.</p>" },
-    de: { subject: 'Du bist auf der Liste', body: '<p>Du bist auf der Liste. Die erste E-Mail kommt Anfang nächsten Monats.</p>' }
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Double opt-in email for the newsletter (see ../newsletter.js). It goes to
+// whatever address was typed in, possibly by someone else, so it holds no
+// advertising and no text from the form, only the link. Opening the link
+// confirms nothing: the page asks for a click on "Confirm".
+const NEWSLETTER_CONFIRM = {
+  en: {
+    subject: 'Please confirm your newsletter signup',
+    body: url => `<p>Someone, hopefully you, entered this email address on isar-case-club.com to receive the Isar Case Club newsletter.</p>
+    <p>To confirm, open this link and click “Confirm signup” on the page:</p>
+    <p><a href="${url}" style="color:#1B4332;font-weight:700">Confirm my newsletter signup</a></p>
+    <p>The link works for 48 hours.</p>
+    <p>If you didn’t sign up, ignore this email. Without the confirmation, your address is not added to the list.</p>`
+  },
+  de: {
+    subject: 'Bitte bestätige deine Newsletter-Anmeldung',
+    body: url => `<p>Jemand, hoffentlich du, hat diese E-Mail-Adresse auf isar-case-club.com für den Newsletter des Isar Case Club eingetragen.</p>
+    <p>Zum Bestätigen öffne diesen Link und klicke auf der Seite auf „Anmeldung bestätigen“:</p>
+    <p><a href="${url}" style="color:#1B4332;font-weight:700">Newsletter-Anmeldung bestätigen</a></p>
+    <p>Der Link ist 48 Stunden gültig.</p>
+    <p>Wenn du dich nicht angemeldet hast, ignoriere diese E-Mail. Ohne Bestätigung wird deine Adresse nicht in die Liste aufgenommen.</p>`
   }
 };
+
+export function newsletterConfirmEmail(lang, url) {
+  const copy = NEWSLETTER_CONFIRM[lang] || NEWSLETTER_CONFIRM.en;
+  return { subject: copy.subject, html: wrap(copy.body(esc(url))) };
+}
 
 // Event auto-reply: the Resend templates event-received-de / event-received-en
 // (copies in ../../resend-templates). Both must be published in Resend, or no
@@ -53,7 +79,8 @@ function eventConfirmation(lang, event) {
 }
 
 // Returns { subject, html } ({ subject, template } for events) or null if formType/lang is unrecognized (caller
-// should skip sending the auto-reply rather than throw).
+// should skip sending the auto-reply rather than throw). The newsletter has
+// no auto-reply here: it gets newsletterConfirmEmail() instead.
 export function confirmationFor(formType, lang, event) {
   if (formType === 'event') return eventConfirmation(lang, event);
   const entry = COPY[formType];
