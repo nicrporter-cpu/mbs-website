@@ -38968,7 +38968,7 @@ window.MBS_CONTENT = {
         { label: 'Email us', icon: 'mail', href: 'mailto:munichbusinesssociety@gmail.com' }
       ],
       footerCols: [
-        { title: 'Club', items: [
+        { title: 'ICC', items: [
           { label: 'About', to: 'about' }, { label: 'Team', to: 'team' } ] },
         { title: 'Get involved', items: [
           { label: 'Membership', to: 'membership' }, { label: 'Events', to: 'calendar' },
@@ -39011,7 +39011,7 @@ window.MBS_CONTENT = {
     ],
     formats: [
       { icon: 'target', title: 'Case Night',
-        text: 'A team case, ninety to a hundred-twenty minutes, pitch and feedback at the end. The core of what we do.' },
+        text: 'Our core format. As a team you take on a business case: understand the problem, structure it, run the analysis and pitch your recommendation, all in 90 to 120 minutes. Feedback comes straight after.' },
       { icon: 'trophy', title: 'Case Competition',
         text: 'Our own cross-university competition: a preliminary round in teams, then a final in front of a jury of practitioners. If you stick with the Case Nights, you can also apply for our Competition Team and represent us at external competitions.' },
       { icon: 'building', title: 'Events & Workshops with Partners',
@@ -39041,10 +39041,10 @@ window.MBS_CONTENT = {
       formatsLabel: 'What we do', formatsTitle: 'Our six formats',
       formatsText: "Case Nights, plus Case Competitions, Events & Workshops with Partners, Guest Speakers, Skillnights and the social formats that hold the community together. Everything is free.",
       formatsLink: 'See the full programme →',
-      studentH: 'Two ways to get involved, both free', studentText: "Apply for membership: it's free, for students from every Munich university. Members are chosen through an application and a short interview. Not a member yet but want to come to an event? Register directly for the event.",
+      studentH: 'Two ways to get involved, both free', studentText: 'Apply for membership: free for students from every Munich university, with a short application and interview. Or come to an event first and register for it directly.',
       eventsBtn: 'To the events →',
-      companyH: "Looking for direct access to Munich's talent?", companyText: "We're building a cross-university network connecting companies with business talent from across Munich. Reach out to find out more.",
-      partnerBtn: 'Learn more →'
+      companyH: "Looking for direct access to Munich's talent?", companyText: "We connect companies with business talent from every Munich university, through Case Nights, workshops and partner projects. Tell us what you have in mind and we'll find the right format together.",
+      partnerBtn: 'Learn more →', companyContactBtn: 'Get in touch →'
     },
     about: {
       subtitle: 'One case club for all of Munich: student-run, free, every campus.',
@@ -39363,7 +39363,7 @@ window.MBS_CONTENT = {
         { label: 'Schreib uns', icon: 'mail', href: 'mailto:munichbusinesssociety@gmail.com' }
       ],
       footerCols: [
-        { title: 'Club', items: [
+        { title: 'ICC', items: [
           { label: 'Über uns', to: 'about' }, { label: 'Team', to: 'team' } ] },
         { title: 'Mitmachen', items: [
           { label: 'Mitgliedschaft', to: 'membership' }, { label: 'Termine', to: 'calendar' },
@@ -39406,7 +39406,7 @@ window.MBS_CONTENT = {
     ],
     formats: [
       { icon: 'target', title: 'Case Night',
-        text: 'Team-Case, 90–120 Minuten mit Pitch & Feedback. Das Herzstück von dem, was wir tun.' },
+        text: 'Unser Kernformat. Im Team knackst du einen Business Case: Problem verstehen, strukturieren, analysieren und am Ende deine Empfehlung pitchen, alles in 90 bis 120 Minuten. Feedback gibt es direkt im Anschluss.' },
       { icon: 'trophy', title: 'Case Competition',
         text: 'Unser eigener hochschulübergreifender Wettbewerb: Vorrunde in Teams, Finale vor einer Jury aus der Praxis. Wer bei den Case Nights dranbleibt, kann sich außerdem für unser Competition Team bewerben und uns bei externen Wettbewerben vertreten.' },
       { icon: 'building', title: 'Events & Workshops mit Partnern',
@@ -39436,10 +39436,10 @@ window.MBS_CONTENT = {
       formatsLabel: 'Was wir tun', formatsTitle: 'Unsere sechs Formate',
       formatsText: 'Case Nights, dazu Case Competitions, Events & Workshops mit Partnern, Guest Speaker, Skillnights und die Social-Formate, die die Community zusammenhalten. Alles kostenlos.',
       formatsLink: 'Zum ganzen Programm →',
-      studentH: 'Zwei Wege, dabei zu sein, beide kostenlos', studentText: 'Bewirb dich für die Mitgliedschaft: kostenlos, für Studierende jeder Münchner Hochschule. Ausgewählt wird über eine Bewerbung und ein kurzes Interview. Noch kein Mitglied, willst aber zu einem Event kommen? Melde dich direkt beim Event an.',
+      studentH: 'Zwei Wege, dabei zu sein, beide kostenlos', studentText: 'Bewirb dich für die Mitgliedschaft: kostenlos für Studierende jeder Münchner Hochschule, mit kurzer Bewerbung und Interview. Oder komm erst zu einem Event und melde dich direkt dafür an.',
       eventsBtn: 'Zu den Terminen →',
-      companyH: 'Sie suchen den direkten Draht zu Münchens Talenten?', companyText: 'Wir bauen ein hochschulübergreifendes Netzwerk auf, das Unternehmen mit Wirtschaftstalenten aus ganz München verbindet. Sprechen Sie uns an, um mehr zu erfahren.',
-      partnerBtn: 'Mehr erfahren →'
+      companyH: 'Sie suchen den direkten Draht zu Münchens Talenten?', companyText: 'Wir verbinden Unternehmen mit Wirtschaftstalenten aller Münchner Hochschulen, über Case Nights, Workshops und Partnerprojekte. Erzählen Sie uns, was Sie vorhaben, und wir finden gemeinsam das passende Format.',
+      partnerBtn: 'Mehr erfahren →', companyContactBtn: 'Kontakt aufnehmen →'
     },
     about: {
       subtitle: 'Ein Case Club für ganz München: studentisch geführt, kostenlos, jeder Campus.',
@@ -40911,7 +40911,10 @@ function HomeScreen({ C }) {
           <div data-on-navy="" style={{ padding: '40px', borderRadius: 'var(--mbs-r-lg)', background: 'var(--mbs-primary)' }}>
             <h2 style={{ fontFamily: 'var(--mbs-font-serif)', fontSize: '24px', fontWeight: 700, color: 'var(--mbs-white)', margin: '0 0 12px' }}>{H.companyH}</h2>
             <p style={{ fontSize: '14px', lineHeight: 1.8, color: 'var(--mbs-on-dark-50)', margin: '0 0 24px' }}>{H.companyText}</p>
-            <Button variant="gold" href={ROUTES.companies}>{H.partnerBtn}</Button>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <Button variant="gold" href={ROUTES.companies}>{H.partnerBtn}</Button>
+              <Button variant="onNavy" href={ROUTES.contact}>{H.companyContactBtn}</Button>
+            </div>
           </div>
         </div>
       </Section>
